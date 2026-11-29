@@ -1,6 +1,6 @@
 # 0004 Normal-season yield as the baseline; MapSPAM rescaled once
 
-**Status:** Draft, 25 Nov 2026. Pete decided the direction on 25 Nov 2026: losses and yield effects are measured against normal-season yield, MapSPAM is rescaled once to a normal-season equivalent, and average yield is run as a sensitivity case. Not accepted as written, and nothing is built. Every value below is Pending expert review. This answers the systematic review's open question Q4 and the method proposal's D8 (OneDrive `Technical Development/Adaptation & Production Benefits/`). Builds on decisions 0001 (stress tiers), 0002 (loss functions per crop) and 0003 (moderators, including the compound heat-and-drought class).
+**Status:** Draft, 25 Nov 2026. Pete decided the direction on 25 Nov 2026: losses and yield effects are measured against normal-season yield, MapSPAM is rescaled once to a normal-season equivalent, and average yield is run as a sensitivity case. On 29 Nov 2026 Pete ruled on two open points: dry pixels are flagged and a cap is tested only as a sensitivity case ("Flag, test cap"), and E[L] averages over the full record with 2019–2021 as a check ("Full record, 2019-21 check"); see Decided below. Not accepted as written, and nothing is built. Every value below is Pending expert review. This answers the systematic review's open question Q4 and the method proposal's D8 (OneDrive `Technical Development/Adaptation & Production Benefits/`). Builds on decisions 0001 (stress tiers), 0002 (loss functions per crop) and 0003 (moderators, including the compound heat-and-drought class).
 
 Drafted by stream C (yield benefit and context) for the orchestrator, with points from stream B (hazard and loss).
 
@@ -42,20 +42,30 @@ MapSPAM therefore gives the mean yield, `B_mean`, not `B`. Q4 asked which way to
    This follows from the engine's own assumptions: if each season's yield is B_norm × (1 − L_t), the mean over seasons is B_norm × (1 − E[L]). The adaptation factor science review of 29 Oct 2026 derived the same form.
 
 3. **E[L] comes from stream B's yearly loss functions, not from the tier table.** For each pixel and crop:
-   - E[L] is the mean, over the years of the pipeline's season series, of the yearly combined loss 1 − (1 − Ld)(1 − Lh).
+   - E[L] is the mean, over the seasons of 1981–2025 (point 8), of the yearly combined loss 1 − (1 − Ld)(1 − Lh).
    - Ld and Lh are the drought and heat losses from 0002's functions for that year, with the drought-season heat slope when the year is also a drought year.
    - Co-occurring heat and drought are thus handled inside each year, not counted twice.
    - The tier table cannot stand in for this. Its tier losses are medians within each tier (0002, point 3), so a frequency-weighted sum of them is not the mean of the yearly losses.
 
 4. **Rainfed only.** `L` assumes rainfed production (0003, `water_regime` is a stratum). The rescaling applies to MapSPAM's rainfed yield. Irrigated yield is left as reported until there is a water-supply metric.
 
-5. **Two sensitivity runs:**
+5. **Three sensitivity runs:**
    - **average yield:** B = B_mean, with no rescaling;
-   - **high loss parameters:** E[L] from 0002's high ky and k, which gives the largest rescaling.
+   - **high loss parameters:** E[L] from 0002's high ky and k, which gives the largest rescaling;
+   - **capped rescaling:** E[L] capped at 0.5 for rescaling only, so B_norm is at most 2 × B_mean (point 7).
 
-   Both are reported beside the central run.
+   All three are reported beside the central run.
 
 6. **Both baselines are stored.** `B_mean`, `B_norm` and E[L] are kept side by side, as the adaptation factor exploration already does, so the correction can be audited.
+
+7. **Dry pixels are flagged, not capped** (Pete, 29 Nov 2026: "Flag, test cap"). The central run applies no cap. Every pixel and crop with E[L] above 0.5 carries a flag in the outputs. The cap at 0.5 runs only as the sensitivity case in point 5.
+
+8. **E[L] averages over the full record, with 2019–2021 as a check** (Pete, 29 Nov 2026: "Full record, 2019-21 check").
+   - Central case: all seasons of 1981–2025 in the pipeline series.
+   - Check: E[L] over the 2019–2021 seasons behind MapSPAM 2020.
+   - A pixel and crop is flagged where the two give B_norm values more than 10 % apart: the larger B_norm exceeds the smaller by more than 10 %, that is max(r, 1/r) > 1.10 with r = (1 − E[L]_full) ÷ (1 − E[L]_2019–21). Stream C's proposed threshold, Pending expert review.
+   - Why that form: the flag is on what the engine uses, B_norm, not on E[L] itself. The same gap in E[L] matters more where E[L] is high. At E[L]_full = 0.1 the flag trips when E[L]_2019–21 is about 0.18 or more, or about 0.01 or less.
+   - No published basis for 10 % was found. It is a working threshold to size the flagged area, to be revisited once the Kenya maize series shows how often it trips.
 
 ## Why
 
@@ -80,23 +90,27 @@ MapSPAM therefore gives the mean yield, `B_mean`, not `B`. Q4 asked which way to
 ## Consequences
 
 - **The rescaling waits on the hazard pipeline.** E[L] needs a per-year series of drought and heat values for each pixel and crop. As of 25 Nov 2026 the pipeline (`cc4a-hazards`) delivers that only for Kenya maize. Until it covers a crop and area, the engine uses B_mean there and reports the baseline as not rescaled.
-- `B_norm` inherits the uncertainty of stream B's loss functions. Both baselines and both sensitivity runs are reported, so this is visible, not hidden.
+- `B_norm` inherits the uncertainty of stream B's loss functions. Both baselines, all three sensitivity runs and the two flags (points 7 and 8) are reported, so this is visible, not hidden.
 - **The adaptation factor code must be checked against this form before anything is adopted** (method proposal D8). As of 25 Nov 2026:
   - **The exploration** (`cc4adapt`, branch `explore/af-formulations`, `code/explore/af_formulations/05_compute.R`) applies B_norm = B_obs ÷ (1 − E[L]). Its E[L] is computed per hazard, from placeholder tier losses weighted by tier frequency. It treats a season as normal for one hazard even when another hazard occurred, so its B_norm differs by hazard and cannot be summed. This decision instead uses one E[L] per pixel and crop, from the yearly combined loss.
   - **The production step** (`code/activity2/step3_adaptation.R`, note [F]) does not apply the correction.
 - The systematic review's Q4 is answered. Namita's extraction changes only in labelling: losses are recorded against the normal season, the review's existing `loss_reference` value `vs_normal_season`. Any protocol wording goes to her through the orchestrator.
 
+## Decided (29 Nov 2026)
+
+Both were Open in the 25 Nov draft. Pete ruled on question cards relayed by the orchestrator.
+
+- **Dry pixels: flag, test cap.** Pete's words: "Flag, test cap". Recorded as Decision point 7, with the cap run in point 5.
+  - The problem: dividing by (1 − E[L]) blows up as E[L] grows. E[L] = 0.5 doubles the yield, and any error in `L` is amplified. This bites in arid pixels and under the high loss parameters.
+  - Stream B had suggested a cap at 0.5 or a flag above a threshold.
+  - No published support for a specific value was found. The nearest analogue is US federal crop insurance: when a farm's recorded yield in a year falls below 60 % of the county transitional yield, the producer may replace it with 60 % of that yield (7 U.S.C. § 1508(g)(4)(B)). That bounds how far extreme years move a baseline, but in the opposite direction (a baseline pulled down by bad years). It supports bounding, not a value, which fits testing the cap rather than adopting it.
+- **Years: full record, 2019–2021 check.** Pete's words: "Full record, 2019-21 check". Recorded as Decision point 8.
+  - The relation in point 2 holds exactly for the seasons behind MapSPAM's statistics (2019–2021), but with one or two seasons a year that is a small sample.
+  - The full 1981–2025 record is smoother, but it does not match `B_mean` where 2019–2021 were unusual. The flag in point 8 marks those pixels.
+  - The 10 % flag threshold is stream C's proposal. Pending expert review.
+
 ## Open
 
-- **A cap or flag on E[L] for rescaling (for Pete).**
-  - Dividing by (1 − E[L]) blows up as E[L] grows: E[L] = 0.5 doubles the yield. It also amplifies any error in `L`. This bites in arid pixels and under the high loss parameters.
-  - Stream B suggests capping E[L] for rescaling, for example at 0.5, or flagging pixels above a threshold. That is a new method choice, and no value is adopted here.
-  - No published support for a specific value was found. The nearest analogue is US federal crop insurance. When a farm's recorded yield in a year falls below 60 % of the county transitional yield, the producer may replace it with 60 % of that yield (7 U.S.C. § 1508(g)(4)(B)). That bounds how far extreme years move a baseline, but it guards the opposite direction (a baseline pulled down by bad years), so it is support for bounding, not for a value.
-- **Which years E[L] averages over.**
-  - The relation in point 2 holds exactly for the seasons behind MapSPAM's statistics (2019–2021), but with one or two seasons a year that is a small sample.
-  - The whole pipeline series is smoother, but it does not match `B_mean` where 2019–2021 were unusual.
-  - Stream C's suggestion: the whole series as the central case, the 2019–2021 seasons as a check, and a flag where they differ much.
-  - Pending expert review.
 - **Fill years.** MapSPAM fills gaps from other years where statistics are missing; SPAM2010 used years from 2005 to 2015 (Yu et al. 2020, p. 3552). Where that happens, the reference seasons differ by country. Whether SPAM 2020 does the same is not checked here.
 - **Perennials.** Perennials whose losses are `deferred` (0002) get no rescaling until their loss metric exists.
 - **Every value above:** Pending expert review.
