@@ -1,6 +1,8 @@
 # 0006 Perennial and fruit crops: what a loss rule has to handle (scoping)
 
-**Status:** Draft scoping note, 27 Nov 2026. Pending expert review. Drafted by stream B for the orchestrator. It lists options only and sets no values. Nothing in `loss_functions` changes.
+**Status:** Draft scoping note, 27 Nov 2026. Drafted by stream B for the orchestrator. It lists options only and sets no values. Nothing in `loss_functions` changes.
+
+**Ruling (29 Nov 2026):** "Find evidence first". No option is chosen yet. The perennial rows stay `deferred_perennial`. Pilot 4 target B5 looks for field evidence on coffee and cocoa, in sub-Saharan Africa first and then other tropical regions. It covers yields against weather from earlier seasons or years (options 1a to 1c) and tree mortality or dieback in drought or heat (options 3b to 3d). The options are revisited when B5 is reviewed.
 
 ## Why this note
 

@@ -39,7 +39,10 @@ read_depth,abstract,,,The finding was read from the abstract only. Re-read again
 read_depth,secondary,,,"The finding comes from another source's summary (for example a review or ERA record), not the original."
 
 loss_form,ky_shortfall,,,"Drought: loss = ky x (1 - season supply / requirement), between 0 and 100 % (Doorenbos and Kassam 1979)."
-loss_form,log_yield_degree_days,,,"Heat: loss = 1 - exp(-k x degree days above the crop's moderate threshold over its heat window), the log-yield form of Lobell et al. 2011."
+loss_form,exp_dd,,,"Heat: loss = 1 - exp(-k x degree days above metric_base_c, or the crop's heat_moderate_c when metric_base_c is empty, summed over its heat window); the log-yield form of Lobell et al. 2011 and Dong et al. 2023 (decision 0005)."
+loss_form,linear_dd,,,"Heat: loss = b x degree days above metric_base_c over the heat window, capped at 100 %; the linear form of Lyman et al. 2013 (decision 0005)."
+loss_form,exposure_days,,,"Heat: loss = sum over temperature bins of b_i x days in bin i, capped at 100 %; metric_base_c is the lower edge of the first bin (Jian et al. 2026; decision 0005)."
+loss_form,piecewise,,,"Heat: loss = 0 below a break point, b x (window mean temperature - break) above it, capped at 100 %; metric_base_c is the break point (Tack et al. 2017; decision 0005)."
 loss_form,none,,,No loss from this hazard for this crop (evidence of no effect).
 loss_form,deferred_perennial,,,Not computed yet: a perennial whose losses lag and carry over between years; needs a multi-season metric.
 loss_basis,own,,,Parameters from evidence for this crop.

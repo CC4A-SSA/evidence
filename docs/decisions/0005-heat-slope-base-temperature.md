@@ -1,6 +1,8 @@
 # 0005 Per-crop heat-loss equations and their base temperatures
 
-**Status:** Draft, 27 Nov 2026, revised the same day. Pending expert review. Drafted by stream B for the orchestrator. Nothing here changes `loss_functions` or the `cc4a-hazards` threshold table, which belongs to the pipeline's own session.
+**Status:** Accepted, option B, 29 Nov 2026. Drafted by stream B for the orchestrator on 27 Nov and revised the same day. Nothing here changes the `cc4a-hazards` threshold table, which belongs to the pipeline's own session.
+
+**Ruling (29 Nov 2026):** the reviewer chose "Rice's own slope", which is option B: Dong et al. 2023, k 0.003 counted from 30 °C, per-crop equations, and rice stress levels unchanged. Option C (moving the rice tiers) is a separate question for the pipeline's session and is not raised here. Wheat and sorghum keep the general rule.
 
 **Revision (27 Nov):** the first draft offered three ways to deal with one mismatch: a rice slope fitted above 30 °C against a rice tier at 26 °C. The review answer was to visualise and test the options, and to allow custom equations for different crops. Perennial tree crops and fruits probably need different rules again; they are scoped in draft decision 0006. This revision:
 
@@ -60,7 +62,7 @@ Convert each paper's k to the pipeline's base. Keep the mean loss equal over a s
   - It works only for degree-day slopes; Jian's and Tack's forms cannot be converted this way.
   - A true refit needs the papers' data, which we do not have.
 
-### B. A per-crop equation with its own base (recommended for review)
+### B. A per-crop equation with its own base (accepted 29 Nov 2026)
 
 Each crop's heat loss uses the equation and base temperature its source paper fitted. The tiers keep the pipeline's thresholds.
 
@@ -107,23 +109,20 @@ Set rice `heat_moderate_c` to 30 °C in the `cc4a-hazards` threshold table, movi
 
 Option B with per-crop forms. It keeps each slope on the base and form it was fitted to, and it takes new crops one at a time. Whether rice tiers should also move (C) is a separate question about the tier definition, for the pipeline's session. B does not need it.
 
-Until there is a decision:
+Before the ruling, rice, sorghum and wheat kept the general maize rule (k 0.01, high 0.017) at their own `heat_moderate_c`. The test shows this overstates rice loss in Kenya by about ten times in the extreme tier. Sorghum and wheat still do.
 
-- `loss_functions` is unchanged. E-0540 to E-0543 are registered but not cited by any `loss_functions` row; their notes record each base temperature.
-- Rice, sorghum and wheat keep the general maize rule (k 0.01, high 0.017) at their own `heat_moderate_c`. The test shows this overstates rice loss in Kenya by about ten times in the extreme tier.
-
-## Consequences if B is accepted
+## Consequences (B accepted, 29 Nov 2026)
 
 - **Here:**
-  - Stream B adds `metric_base_c`, renames `log_yield_degree_days` to `exp_dd` and adds the three new forms to `definitions.csv`.
-  - Stream B adds the rice row: `exp_dd`, k 0.003, base 30 °C, basis `own`, low and high to be set.
-  - The orchestrator updates build.py (one evaluator per form) and the dictionary.
+  - Done by stream B: `loss_functions` has a `metric_base_c` column (30 for maize and rice; empty for rows on the general rule, which count from the crop's `heat_moderate_c`). `log_yield_degree_days` is renamed `exp_dd`, and `definitions.csv` lists `linear_dd`, `exposure_days` and `piecewise`. `dictionary.csv` describes the new column.
+  - Done by stream B: the rice heat row is `exp_dd`, k 0.003, base 30 °C, low 0.0007, high 0.0054 (Dong's 95 % interval), basis `own`, E-0540, accepted.
+  - The orchestrator updates build.py (one evaluator per form, `exp_dd` in place of `log_yield_degree_days`).
 - **In `cc4a-hazards`:** a decision record for counting exposure above a second base, or per bin, per crop. That is for the pipeline's own session.
 - **Perennials and fruit trees:** forms for multi-year and flowering-stage effects are not in this list; see draft decision 0006.
 
 ## Open
 
-- Rice low and high. Dong et al. 2023's 95 % interval is 0.0007–0.0054. Lyman et al. 2013 agrees on magnitude (0.003) but uses a combined day and night base. The high under drought (decision 0001 uses 1.7× for maize) has no rice evidence.
+- Rice high under drought. The rice row's low and high are Dong et al. 2023's 95 % interval (0.0007–0.0054), not a value under drought: decision 0001 uses 1.7× for maize, and there is no rice evidence for that multiplier. Lyman et al. 2013 agrees on magnitude (0.003) but uses a combined day and night base.
 - Whether night temperature needs its own term for rice (Peng et al. 2004; Lyman et al. 2013). That would mean a night base next to `metric_base_c`.
 - Wheat has no heat tier in `crop_thresholds`, and no window in `cc4a-hazards`. Its slope needs a degree-day base: Shew et al. 2020 (hours above 30 °C, target B2 seed, not extracted) is the next source. Tack's `piecewise` form needs a break point.
 - Sorghum has no usable field slope from pilot 4.
