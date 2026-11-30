@@ -63,6 +63,12 @@ The paper prints no coefficients for its segmented model, so the line was read o
 - **Pooled species.** Mortality is in TLU (cattle, camels, sheep and goats), so the slope is for a mixed pastoral herd, not for one species (I-075).
 - **The break depends on the index.** Kahiu et al. 2024 (E-0554) put the break near 0 for a cumulative forage index (NDVI or leaf area). That is not a different finding but a different index scale. The break must be read with the index it was fitted on.
 - **Noise.** High mortality also occurs in good seasons (disease), and R² is at most about 0.5.
+- **Cross-check on the same data (Miller et al. 2020; E-0556, E-0557).**
+  - Miller et al. use the same Marsabit household data (2010-2015) and a cumulative-NDVI z-score. They find r = −0.45 between the index and seasonal mortality.
+  - Mean mortality is 11 % in seasons with no insurance payout (index above the 20th percentile) and 30 % in seasons with a full payout (index at or below the 1st percentile).
+  - The 11 % matches this rule's normal-season level.
+  - The 30 % is below the rule's line at z = −2.3 (about 47 % total). That z takes the 1st percentile as −2.3 under a normal approximation; the paper gives no z for it.
+  - So the central slope may run high in the worst seasons. Because the data are the same, this is a check on the reading, not independent evidence.
 - **All causes.** Household-reported deaths include every cause. The excess below the break is read as drought, which E-0553 (66 % drought) supports but does not prove for each season.
 
 ## Deaths are an asset loss
@@ -95,3 +101,4 @@ Seasonal flow losses under drought (milk, body condition such as E-0555, prices)
 - Chantarat S, Mude AG, Barrett CB, Carter MR (2013). Designing index-based livestock insurance for managing asset risk in northern Kenya. *Journal of Risk and Insurance* 80(1): 205-237. <https://doi.org/10.1111/j.1539-6975.2012.01463.x> (Crossref-checked 29 Nov 2026; publisher version closed. A repository copy exists, <https://hdl.handle.net/10568/17235>; it was not read for this draft, and no values come from it.)
 - Kahiu N, Anchang J, Alulu V, Fava FP, Jensen N, Hanan NP (2024). Leveraging browse and grazing forage estimates to optimize index-based livestock insurance. *Scientific Reports* 14: 14834. <https://doi.org/10.1038/s41598-024-62893-4>
 - Kenduiywo BK, Carter MR, Ghosh A, Hijmans RJ (2021). Evaluating the quality of remote sensing products for agricultural index insurance. *PLOS ONE* 16(10): e0258215. <https://doi.org/10.1371/journal.pone.0258215>
+- Miller SE, Adams EC, Markert KN, Ndungu L, Ellenburg WL, Anderson ER, et al. (2020). Assessment of a spatially and temporally consistent MODIS derived NDVI product for application in index-based drought insurance. *Remote Sensing* 12(18): 3031. <https://doi.org/10.3390/rs12183031>
