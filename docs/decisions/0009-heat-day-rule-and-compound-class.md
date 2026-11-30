@@ -1,0 +1,117 @@
+# 0009 Heat day rule per tier, and the compound heat-and-drought class
+
+**Status:** Draft, 30 Nov 2026. Pending expert review. Drafted by stream B at the orchestrator's request (D12, 30 Nov). It confirms the LTE session's interim rules with two refinements and changes no value in `loss_functions`. Decision 0008 is taken by D12.
+
+## Context
+
+Two rules are open, and the LTE session (D12) runs on interim versions of both:
+
+1. **The heat day rule per tier.** The pipeline's decision 0007 sets one heat window per crop and three temperature thresholds, and proposes that each tier has its own day rule. The numbers are its open point 4. Decision 0001 (point 2) takes the day rule from the pipeline. The LTE interim: moderate when at least 10 % of the window's days are above the moderate threshold; severe and extreme when at least 5 days are above their thresholds.
+2. **The compound heat-and-drought class.** Decision 0003 (point 4, last row) gives stream B the job of defining a compound class, so that the practice effect `m` can be tiered on it. The LTE interim: a season is compound when it is at least moderate on both heat and drought, and its tier is the higher of the two.
+
+Two facts frame both rules:
+
+- **The tier does not set the heat loss.** Heat loss comes from degree days over the window: L = 1 − exp(−k × degree days above the crop's base), with k per crop (decisions 0001 as amended on 24 Nov, and 0005). The day rule only decides which seasons count at each tier. That matters for tiering `m` and for the per-tier summaries in `hazard_loss`.
+- **Compound loss is already in `L`.** Decision 0002 (point 7): when the season is also in a drought tier, heat uses the drought-season slope (k = 0.017 against 0.01 for maize; Lobell et al. 2011, E-0006), and the losses combine as 1 − (1 − Ld)(1 − Lh).
+
+## Decision (proposed)
+
+### 1. Day rule per tier
+
+| Tier | A season reaches it when |
+|---|---|
+| Moderate | days with Tmax above `heat_moderate_c` in the window ≥ 10 % of the window's days, rounded up, and at least 3 days |
+| Severe | at least 5 days above `heat_severe_c` in the window |
+| Extreme | at least 5 days above `heat_extreme_c` in the window |
+
+A season takes the highest tier it reaches.
+
+The interim rule is confirmed. There are two refinements:
+
+- **"Rounded up, at least 3 days."** The interim rule did not say how to round. The floor of 3 stops two hot days from making a short window moderate. Reproductive windows of 30 to 73 days (pipeline 0007) need 3 to 8 days. Whole-season windows need 9 or more: yam at 85 days needs 9, and a 300-day cassava season needs 30.
+- **Severe uses the same count as extreme.** Severe and extreme then differ only in temperature.
+
+**Why a share for moderate and a count for the top tiers.**
+
+- *Moderate is chronic exposure.* Yield losses track degree days over the season above a crop's threshold, not single days (Schlenker and Roberts 2009; Lobell et al. 2011). A share of the window scales with window length, so short reproductive windows and whole-season windows are treated alike.
+- *Severe and extreme are acute exposure.* A few hot days at flowering cause losses the crop cannot recover from (Zinn et al. 2010). One hour at anthesis above about 33.7 °C causes spikelet sterility in rice (Jagadish et al. 2007). Five days is the count Gourdji et al. (2013) used for exposure to critical temperatures in the reproductive period. They also found that trends in that exposure correspond only weakly with trends in mean season temperature (r = 0.19), so it is a separate signal from the moderate share.
+- *Five rather than fewer.* The pipeline has daily air Tmax over a window placed only roughly in the season (pipeline 0007, open point 3). A count of 1 or 2 days would mostly pick up timing error. Five is conservative: it understates acute events, which is the safer error for a credit baseline.
+
+**What would change it.** These are for the pipeline session, on the Kenya cube:
+
+- if moderate is reached in nearly every season for a crop, it is a constant, not a hazard (as for rice, pipeline 0007 open point 1);
+- if severe or extreme never occurs in a crop's area;
+- if the count of 5 against 3 changes tier frequencies by more than about a third.
+
+The share and the counts are judgements, not fitted values. No study found so far fits a day count per tier against yield.
+
+### 2. Compound heat-and-drought class
+
+- **Class.** A season is `hot_dry` when it reaches at least the moderate heat tier and at least the moderate drought tier in the same crop season. Heat is counted in the crop's heat window and drought over the season, as each is defined now.
+- **Tier.** A `hot_dry` season takes the higher of its heat tier and its drought tier. This is the LTE interim, confirmed. There is no tier bump for coincidence.
+- **A flag, not a fourth tier.** `hot_dry` is recorded beside the tier as a class label. Then `m` can be tiered on it (decision 0003, point 4): `m` for a hot-dry severe season can differ from `m` for a drought-only severe season. Until a source reports `m` for compound seasons, those cells go down the D6 gap ladder, as 0003 already says.
+- **Loss is unchanged.** The drought-season heat slope and the product rule of decision 0002 (point 7) apply.
+
+**Why no tier bump.**
+
+- The extra loss in a hot, dry season already enters `L` through the steeper heat slope. Raising the tier as well would count the interaction twice, against decision 0003's home rule.
+- The evidence for an interaction is real but uneven across crops:
+  - Across the top producing countries, 1961-2014, heat was more damaging in dry than in normal conditions for maize and wheat. Combined heat and drought cut maize, soybean and wheat yields by 11.6, 12.4 and 9.2 % (Matiu et al. 2017).
+  - The global effects for rice were not significant (Matiu et al. 2017).
+  - In US soybean, hot-dry summers (temperature above the 95th percentile, soil moisture below the 5th) cut yields with 4 times the sensitivity to hot conditions alone and 3 times that to dry conditions alone (Hamed et al. 2021).
+  - Canopy temperature can exceed 2 m air temperature by up to 7 °C, depending on soil moisture (Siebert et al. 2014). So a station Tmax understates heat at the crop in dry seasons, one reason the heat slope is steeper there.
+- **Factorial trials bracket the product rule rather than exceed it.**
+  - West African maize landraces under managed stress, two years: yield fell 46 % under drought, 55 % under heat and 66 % under both. The authors call this hypo-additive (Nelimor et al. 2019). The product rule would give 76 %, so it overstates this case.
+  - A meta-analysis of 141 heat × drought factorials in wheat, field and controlled environments, found 22 % and 27 % losses alone and 49 % together, so no interaction on average (Chisaka et al. 2026). The product rule gives 43 %, a slight understatement.
+  - The same meta-analysis found that moderate stresses combined worse than expected, while severe ones combined less.
+  - **Reading.** Observed-yield panels show heat hurting more in dry seasons; severe factorial stress shows less than the product. Neither supports raising the tier as well. The product rule with a steeper heat slope is a middle position. It may overstate the most severe seasons, which is what B7 should check crop by crop.
+
+### 3. The interaction term in `loss_functions` (design note for build.py)
+
+The orchestrator asked whether a compound loss form or an interaction term fits the build.py forms. An interaction term fits, as a per-crop heat slope for drought seasons. No new form is needed.
+
+**The problem today.** On heat rows, `param_high` does two jobs: it is the upper uncertainty bound, and it is the slope used in a drought season (0.017). For maize these happen to be the same number. For crops with their own heat value (rice, k 0.003 with a high of 0.0054 from the spread of field estimates; E-0540 to E-0542), they are not the same thing.
+
+**Proposal.**
+
+- Add a column `param_drought` on heat rows: the heat slope in a season that is also at a drought tier.
+  - Maize: 0.017 (E-0006).
+  - Crops with no evidence: `param_central` × 1.7, Lobell's ratio, with `basis` `proxy` and `proxy_commodity` maize.
+- `param_high` goes back to being only an uncertainty bound.
+- build.py uses `param_drought` in place of k for `hot_dry` seasons. It keeps the product rule.
+
+**What target B7 tests.**
+
+- **The ratio.** Is the drought-season heat slope over the normal one about 1.7 for crops other than maize? B7 asks for heat slopes fitted separately in dry and wet seasons (or irrigated and rainfed), regression interaction terms, and factorial yields (control, heat only, drought only, both).
+- **Is the product rule enough?** With factorial yields, stream B can compute whether the combined loss exceeds 1 − (1 − Ld)(1 − Lh) beyond what the steeper slope gives.
+  - If it does, the remainder needs a second term. That would be a multiplier on the combined loss, or a drought ky raised in hot seasons, for the crops where it holds.
+  - That choice waits for B7's numbers.
+
+## What changes if accepted
+
+- **cc4a-hazards (pipeline session):** the day rule in section 1, and a `hot_dry` flag per crop and season. It closes pipeline 0007 open point 4, subject to the Kenya-cube checks.
+- **`definitions.csv` (orchestrator):** the `hot_dry` class, and the day rule as text.
+- **`dictionary.csv` and build.py (orchestrator):** the `param_drought` column, and its use in place of `param_high` in `hot_dry` seasons. Until it exists, build.py keeps using `param_high`, so nothing changes for maize.
+- **`loss_functions` (stream B):** `param_drought` filled for every heat row (section 3), once the column exists.
+- **LTE session (D12):** the interim rules stand, with "rounded up, at least 3 days" added to moderate.
+
+## Open
+
+- The 10 % share and the 5-day counts: Pending expert review, and the Kenya-cube checks.
+- Whether drought tiers need their own timing rule, for example drought in the heat window only, once the pipeline has a water balance (decision 0003, point 4, drought timing).
+- Per-crop `param_drought` values from B7.
+
+## References
+
+All DOIs looked up on Crossref on 30 Nov 2026 and matched. Each paper is cited for what its abstract states, read the same day, except Lobell et al. 2011, which is cited through E-0006 (full text read 24 Nov 2026, decision 0001 amendment).
+
+- Chisaka A, Hammond JP, Nakagawa S, Bishop J (2026). Interactive effects of heat and drought on wheat yield change from synergistic to antagonistic as their severity increases. *Agricultural and Forest Meteorology* 385: 111189. <https://doi.org/10.1016/j.agrformet.2026.111189>
+- Gourdji SM, Sibley AM, Lobell DB (2013). Global crop exposure to critical high temperatures in the reproductive period: historical trends and future projections. *Environmental Research Letters* 8(2): 024041. <https://doi.org/10.1088/1748-9326/8/2/024041>
+- Hamed R, Van Loon AF, Aerts J, Coumou D (2021). Impacts of compound hot–dry extremes on US soybean yields. *Earth System Dynamics* 12(4): 1371-1391. <https://doi.org/10.5194/esd-12-1371-2021>
+- Jagadish SVK, Craufurd PQ, Wheeler TR (2007). High temperature stress and spikelet fertility in rice (*Oryza sativa* L.). *Journal of Experimental Botany* 58(7): 1627-1635. <https://doi.org/10.1093/jxb/erm003> (as summarised in cc4a-hazards decision 0007, abstract read 21 Nov 2026)
+- Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
+- Matiu M, Ankerst DP, Menzel A (2017). Interactions between temperature and drought in global and regional crop yield variability during 1961-2014. *PLOS ONE* 12(5): e0178339. <https://doi.org/10.1371/journal.pone.0178339>
+- Nelimor C, Badu-Apraku B, Tetteh AY, N'guetta ASP (2019). Assessment of genetic diversity for drought, heat and combined drought and heat stress tolerance in early maturing maize landraces. *Plants* 8(11): 518. <https://doi.org/10.3390/plants8110518>
+- Schlenker W, Roberts MJ (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *PNAS* 106(37): 15594-15598. <https://doi.org/10.1073/pnas.0906865106> (as summarised in cc4a-hazards decision 0007)
+- Siebert S, Ewert F, Eyshi Rezaei E, Kage H, Graß R (2014). Impact of heat stress on crop yield: on the importance of considering canopy temperature. *Environmental Research Letters* 9(4): 044012. <https://doi.org/10.1088/1748-9326/9/4/044012>
+- Zinn KE, Tunc-Ozdemir M, Harper JF (2010). Temperature stress and plant sexual reproduction: uncovering the weakest links. *Journal of Experimental Botany* 61(7): 1959-1968. <https://doi.org/10.1093/jxb/erq053> (as summarised in cc4a-hazards decision 0007)
