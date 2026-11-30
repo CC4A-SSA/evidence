@@ -61,18 +61,26 @@ def loss_at(form, param, x):
     """Percent yield loss for one season's hazard value x under a loss function (decision 0002)."""
     if form == "ky_shortfall":      # x = season supply as a fraction of the requirement
         return min(100.0, max(0.0, param * (1 - x) * 100))
-    if form == "log_yield_degree_days":     # x = degree days; Lobell et al. 2011 fit log(yield)
+    if form == "exp_dd":            # x = degree days above the base; log-yield fit (Lobell 2011, Dong 2023)
         return (1 - math.exp(-param * x)) * 100
+    if form == "linear_dd":         # x = degree days above the base; param = fraction lost per degree day
+        return min(100.0, max(0.0, param * x * 100))
     if form == "none":
         return 0.0
+    if form in ("exposure_days", "piecewise"):
+        # Defined in decision 0005 but need a second parameter or a window mean; no row uses them yet.
+        raise SystemExit(f"loss_functions: form {form!r} is defined but build.py does not evaluate it yet")
     raise SystemExit(f"loss_functions: no rule for form {form!r}")
 
 
-def hazard_loss(functions, bands):
+def hazard_loss(functions, bands, heat_moderate=None):
     """Tier losses derived from each crop's loss function (decision 0002), evaluated at the hazard
     values of seasons in each tier. A crop without its own bands uses the general bands. Per form:
       ky_shortfall:          low at the wetter band edge, central at central_at, high at the band middle
-      log_yield_degree_days: low at the 25th percentile, central at the median, high at the 75th
+      exp_dd, linear_dd:     low at the 25th percentile, central at the median, high at the 75th
+    A function with its own metric_base_c (decision 0005, option B) counts exposure from that base,
+    so it needs its own bands in that base; it falls back to the general bands (counted from each
+    crop's heat_moderate_c) only when metric_base_c is empty or equals the crop's heat_moderate_c.
     Deferred functions (perennials) produce no rows. Formulas: docs/hazard_loss_rule.md."""
     by = {}
     for b in bands:
@@ -81,7 +89,11 @@ def hazard_loss(functions, bands):
     for f in functions:
         if f["form"] == "deferred_perennial":
             continue
-        tiers = by.get((f["commodity"], f["hazard"])) or by.get(("general", f["hazard"]))
+        tiers = by.get((f["commodity"], f["hazard"]))
+        base = f.get("metric_base_c", "")
+        same_base = base == "" or (heat_moderate or {}).get(f["commodity"]) == float(base)
+        if not tiers and same_base:
+            tiers = by.get(("general", f["hazard"]))
         if not tiers:
             raise SystemExit(f"hazard_loss_rule: no bands for {f['commodity']} {f['hazard']}")
         pc, pl, ph = (float(f[k]) if f[k] != "" else 0.0 for k in ("param_central", "param_low", "param_high"))
@@ -126,7 +138,8 @@ def build(out):
     definitions = read(DATA, "definitions")
     bands = read(DATA, "hazard_loss_rule")
     cols = lambda t: [d["field"] for d in dictionary if d["table"] == t]
-    write(out, "hazard_loss", cols("hazard_loss"), hazard_loss(read(DATA, "loss_functions"), bands))
+    write(out, "hazard_loss", cols("hazard_loss"), hazard_loss(read(DATA, "loss_functions"), bands,
+        {r["commodity"]: float(r["heat_moderate_c"]) for r in read(DATA, "crop_thresholds_inputs") if r["heat_moderate_c"]}))
     write(out, "crop_thresholds", cols("crop_thresholds"), crop_thresholds(read(DATA, "crop_thresholds_inputs"), bands))
     write(out, "data_dictionary", ["table", "field", "type", "required", "allowed_values", "description"],
           [[d["table"], d["field"], d["type"], d["required"],
