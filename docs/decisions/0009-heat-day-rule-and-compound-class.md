@@ -87,6 +87,24 @@ The orchestrator asked whether a compound loss form or an interaction term fits 
   - If it does, the remainder needs a second term. That would be a multiplier on the combined loss, or a drought ky raised in hot seasons, for the crops where it holds.
   - That choice waits for B7's numbers.
 
+### 4. Checks before the tiers go into tables
+
+Added 30 Nov 2026, after the D12 trial-season analysis (stream A1, draft decision 0008). The trial data are internal, so the numbers are kept in the internal notes, not here.
+
+- **Drought.**
+  - In a field check on long-term maize trial control arms, the rain-ratio tiers ranked severe and extreme seasons below normal ones. But losses were well below the ky prediction, and moderate seasons showed no loss.
+  - The likely causes are in the metric:
+    - ky relates yield to evapotranspiration, not rainfall;
+    - the requirement is fixed rather than scaled to site crop ET;
+    - the window total ignores stored soil water and how the rain is spread;
+    - the rainfall product matters in mountain terrain.
+  - **Proposed check, before drought tiers enter tables:** on the same seasons, compare the rain ratio, a rain ratio over site crop ET, and a simple water balance (ETa/ETc). The pass rule is that losses rise with tier and the fitted slope's interval covers the ky in use. If no metric passes, the fitted slope becomes a supply-based ky (`basis` `own`), as for cassava (E-0539).
+  - Until then, the moderate drought tier carries a note that its loss was not distinguishable from zero in field checks.
+- **Heat.**
+  - The same analysis shows that the heat class of a season changes with the temperature source by more than the correction's stated uncertainty. Seasons near a threshold flip.
+  - **Proposed:** compute tiers at the corrected level ±1 standard error of the correction (cc4a-hazards decision 0010), and carry a `tier_stable` flag per cell and crop. Per-tier summaries in `hazard_loss` use stable cells only.
+  - This is flagged to the pipeline's session for 0010.
+
 ## What changes if accepted
 
 - **cc4a-hazards (pipeline session):** the day rule in section 1, and a `hot_dry` flag per crop and season. It closes pipeline 0007 open point 4, subject to the Kenya-cube checks.
