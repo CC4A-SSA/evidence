@@ -105,12 +105,23 @@ def main(rule=None):
                     "ext_days": C.HEAT_EXTREME_DAYS}
     thr, sha = thresholds()
     s = pd.read_csv(C.OUT / "site_seasons.csv", parse_dates=["window_start", "window_end"])
+    # IDW offsets (first run) are kept for comparison; the 0010 regression-kriging offsets
+    # (step 3a) are used when present (orchestrator, 30 Nov 2026).
     off = site_offsets(sorted({(a, b) for a, b in zip(s["lat"], s["lon"])}))
     india = s.groupby(["lat", "lon"])["region"].first()
     off["tmax_offset_c"] = [0.0 if india[(a, b)] == "India" else v
                             for a, b, v in zip(off["lat"], off["lon"], off["tmax_offset_c"])]
-    off.to_csv(C.OUT / "site_tmax_offsets.csv", index=False)
-    offd = {(r.lat, r.lon): r.tmax_offset_c for r in off.itertuples()}
+    off.to_csv(C.OUT / "site_tmax_offsets_idw.csv", index=False)
+    k10 = C.OUT / "site_tmax_offsets_0010.csv"
+    if k10.exists():
+        o = pd.read_csv(k10)
+        offd = {(r.lat, r.lon): r.tmax_offset_c for r in o.itertuples()}
+        sed = {(r.lat, r.lon): (0.0 if pd.isna(r.se_c) else r.se_c) for r in o.itertuples()}
+        offset_method = "0010_regression_kriging"
+    else:
+        offd = {(r.lat, r.lon): r.tmax_offset_c for r in off.itertuples()}
+        sed = {k: 0.0 for k in offd}
+        offset_method = "idw_flagged"
     rows = []
     for r in s.itertuples():
         clim = pd.read_csv(C.CLIMATE / f"{r.lat:.4f}_{r.lon:.4f}.csv", parse_dates=["date"]).set_index("date")
@@ -130,9 +141,15 @@ def main(rule=None):
             a = r.window_start + pd.Timedelta(days=hw[0])
             hwin = w.loc[a:min(a + pd.Timedelta(days=hw[1] - 1), r.window_end)]
         pre80 = r.window_start < pd.Timestamp("1981-01-01")  # CHIRTS-ERA5 mirror starts 1981
+        o, se = offd[(r.lat, r.lon)], sed[(r.lat, r.lon)]
         temps = {
-            "main": ((hwin["tmax_era5l"] if pre80 else hwin["tmax_chirts"] - offd[(r.lat, r.lon)]),
+            "main": ((hwin["tmax_era5l"] if pre80 else hwin["tmax_chirts"] - o),
                      hwin["tmin_era5l"] if pre80 else hwin["tmin_chirts"]),
+            # Stability: offset +/- 1 SE of the cell's correction (a larger offset is cooler).
+            "off_plus_se": ((hwin["tmax_era5l"] if pre80 else hwin["tmax_chirts"] - (o + se)),
+                            hwin["tmin_era5l"] if pre80 else hwin["tmin_chirts"]),
+            "off_minus_se": ((hwin["tmax_era5l"] if pre80 else hwin["tmax_chirts"] - (o - se)),
+                             hwin["tmin_era5l"] if pre80 else hwin["tmin_chirts"]),
             "chirts_raw": (hwin.get("tmax_chirts"), hwin.get("tmin_chirts")),
             "era5l": (hwin["tmax_era5l"], hwin["tmin_era5l"]),
         }
@@ -142,6 +159,8 @@ def main(rule=None):
                "heat_window_days": len(hwin), "temp_source": "era5_land" if pre80 else "chirts_era5_corrected",
                # Heat tiers from uncorrected ERA5-Land Tmax are not comparable (orchestrator, 30 Nov).
                "climate_flag": "era5land_pre1981" if pre80 else "",
+               "tmax_offset_c": o, "tmax_offset_se_c": se, "offset_method": offset_method,
+               "tmax_uncorrected_no_station": r.region == "India",
                "thresholds_commit": sha}
         for k, (tx, tn) in temps.items():
             if tx is None or tx.isna().all():
@@ -157,6 +176,9 @@ def main(rule=None):
             out[f"tmax_mean_{k}"] = round(float(tx.mean()), 2)
         h = out["heat_tier_main"]
         out["compound_tier"] = compound(dt_, h)
+        for k in ("off_plus_se", "off_minus_se"):
+            out[f"compound_tier_{k}"] = compound(dt_, out[f"heat_tier_{k}"])
+        out["heat_tier_flips_1se"] = (out["heat_tier_off_plus_se"] != h) or (out["heat_tier_off_minus_se"] != h)
         dn = dt_ in ("none",) and not excess
         hn = h in ("none", "unclassified")
         # Irrigated trials (Mbita): drought is not classified, so normal means no heat tier.
@@ -166,7 +188,8 @@ def main(rule=None):
     res.to_csv(C.OUT / "season_tiers.csv", index=False)
     print(res.groupby(["region", "drought_tier"]).size().unstack(fill_value=0))
     print(res.groupby(["heat_tier_main"]).size())
-    print("normal:", int(res["normal"].sum()), "of", len(res))
+    print("normal:", int(res["normal"].sum()), "of", len(res), "| offsets:", offset_method,
+          "| heat tier flips at +/-1 SE:", int(res["heat_tier_flips_1se"].sum()))
     return res
 
 

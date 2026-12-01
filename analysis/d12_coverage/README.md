@@ -8,7 +8,9 @@ Run with the climate-toolkit environment:
 PY=../../../climate-toolkit/.venv/bin/python
 $PY s01_seasons.py                                              # practice and trial mapping, site-season windows
 PYTHONPATH=../../../climate-toolkit $PY s02_fetch_climate.py CACHE_DIR   # CHIRPS v3, CHIRTS-ERA5, ERA5-Land
-$PY s03_classify.py                                             # Tmax offset, drought, heat and hot_dry tiers
+PYTHONPATH=../../../climate-toolkit $PY s02b_fetch_offset_climate.py CACHE_DIR  # 2015-2024 site cells for 0010
+../../../cc4a-hazards/.venv/bin/python s03a_offsets_0010.py      # 0010 regression-kriging offset and SE per site
+$PY s03_classify.py                                             # drought, heat (+/-1 SE) and hot_dry tiers
 $PY s04_estimate.py && $PY s04_estimate.py sens                 # g_norm, m, F1/F3; ERA5-Land sensitivity
 $PY s05_coverage.py                                             # coverage map
 ```

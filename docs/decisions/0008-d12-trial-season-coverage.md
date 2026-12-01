@@ -21,8 +21,12 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
 3. **Rainfall.** CHIRPS v3 daily (Funk et al. 2015 describe the CHIRPS method), summed over the window, read through the climate toolkit's direct cloud route.
    - Before 1981, when CHIRPS v3 does not exist, ERA5-Land precipitation (Muñoz-Sabater et al. 2021) is used. This affects 5 seasons at Ibadan.
 4. **Temperature.** CHIRTS-ERA5 daily Tmax and Tmin (Verdin et al. 2020).
-   - Tmax is level-corrected with the station offsets of cc4a-hazards decision 0010 (proposed). The offset is interpolated to each site by inverse distance weighting (Shepard 1968, power 2, stations within 500 km). That is a simplification of 0010's regression kriging, which needs the pipeline's covariate grids.
-   - India sites have no stations in the table and stay uncorrected.
+   - Tmax is level-corrected by cc4a-hazards decision 0010 (proposed). Its own code is run read-only: `OffsetModel`, a ridge regression on thirteen cell values followed by kriging of the errors with a Matérn covariance and a noise term. It is fitted on the pinned station table, as the `tmax_offset` stage does.
+     - Each site's cell values come from the same code, from 2015–2024 CHIRTS-ERA5 and CHIRPS v3 at the 0.05° cell and from ETOPO 2022.
+     - At the five Kenyan sites the offsets match the pipeline's Kenya offset map within 0.11 °C.
+     - The first run used inverse distance weighting of station offsets (Shepard 1968). That let one station 2 km away set Embu at +5.2 °C, against 0010's +3.6. It was replaced at Stream B's request; its offsets are kept for comparison.
+   - **Stability:** heat tiers are also computed at the offset ±1 SE of the cell's correction. A coverage cell whose seasons change between the three is marked unstable.
+   - India sites are outside the station table's area (no station within 500 km). They stay uncorrected and carry `tmax_uncorrected_no_station`.
    - Before 1981 (the cloud mirror's start), ERA5-Land Tmax and Tmin are used uncorrected. Those seasons carry `climate_flag = era5land_pre1981`, and their heat-based classes are reported apart as not comparable (orchestrator, 30 Nov 2026).
    - Sensitivity: the whole classification repeated with ERA5-Land temperature.
 5. **Drought tier.** Window rainfall divided by the crop's Concern requirement (`ccw_rain_low_mm`), with the tiers of decision 0001 (below 1.0, 0.8 and 0.6).
@@ -61,13 +65,13 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
 
 ## Consequences
 
-The first run, 30 Nov 2026, gives measured `m` in four cells, all C2.2 × maize:
+The second run, 30 Nov 2026, with the 0010 offsets, gives measured `m` in four cells, all C2.2 × maize:
 - drought moderate (Kabete);
 - heat moderate (Monze);
 - `hot_dry` moderate (Monze);
-- `hot_dry` severe (Monze, plus Zimuto, which is unstable).
+- `hot_dry` severe (Monze, plus Zimuto, whose `m` is unreliable at L_C 0.12).
 
-All four are descriptive. The results and the caveats are in `LTE evidence/d12/README.md`. Three findings matter beyond this record:
+All four are descriptive. Only `hot_dry` severe keeps the same seasons at ±1 SE of the offset. The results and the caveats are in `LTE evidence/d12/README.md`. Three findings matter beyond this record:
 - The hazard class of a season depends on the temperature source and on its correction.
 - F1 and F3 can differ in sign.
 - At three trials, Stream B's drought rule predicts losses the controls did not show.
@@ -75,7 +79,7 @@ All four are descriptive. The results and the caveats are in `LTE evidence/d12/R
 ## Open
 
 - Stream B: the heat day rule and the `hot_dry` class are drafts (0009). Point 9's drought-loss mismatch needs a look.
-- Pete: the temperature correction (cc4a-hazards 0010) is proposed, not accepted.
+- Pete: the temperature correction (cc4a-hazards 0010) is proposed, not accepted. Whether 0010 should apply outside the station table's area (the India sites) is its open point 2.
 - Michel Rwema: agreement before any reuse of the ERA seasons.
 - The mapping in point 1, and the treatment of residue-input and reduced-harrowing contrasts as C2.2, are judgements: Pending expert review.
 

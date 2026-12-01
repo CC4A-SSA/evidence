@@ -110,6 +110,10 @@ def main():
                      "m_era5land_pre1981": "|".join(f"{v:.2f}" for v in c["m_pre1981"]),
                      "m_unstable_low_LC": "|".join(sorted(c["unstable"]))})
     cov = pd.DataFrame(rows)
+    st = pd.read_csv(C.OUT / "cell_stability.csv")
+    unstable = {(r.practice_id, r.crop, r.hazard, r.tier) for r in st.itertuples() if r.unstable_1se}
+    cov["unstable_1se"] = [(a, b, c, d) in unstable for a, b, c, d in
+                           zip(cov["practice_id"], cov["commodity"], cov["hazard"], cov["tier"])]
     # Practices with nothing at all get one empty row so the gap shows.
     for pid in practices["practice_id"]:
         if pid not in set(cov["practice_id"]):
@@ -140,6 +144,8 @@ def plot(cov, practices):
                 labels[i][j] = str(len(str(r.evidence_ids).split("|")))
             if isinstance(getattr(r, "trials_era5land_pre1981_heat", ""), str) and r.trials_era5land_pre1981_heat:
                 labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "+pre-81"
+            if pd.notna(getattr(r, "unstable_1se", False)) and bool(getattr(r, "unstable_1se", False)):
+                labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "~1SE"
             if r.status == "era5land_pre1981":
                 labels[i][j] = "pre-81"
             elif r.status == "candidate":
@@ -171,7 +177,8 @@ def plot(cov, practices):
     ax.set_title("CC4A adaptation evidence coverage: practice x crop x hazard x tier (D12, internal, "
                  "Pending expert review)", fontsize=9, loc="left")
     fig.text(0.01, 0.002, "+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land "
-             "(before 1981), kept apart and not comparable. 'unclassified' = tier not known.",
+             "(before 1981), kept apart and not comparable. ~1SE: seasons enter or leave the cell when the Tmax "
+             "offset moves by 1 SE (cc4a-hazards 0010). 'unclassified' = tier not known.",
              fontsize=6.5, color="#6b6b68")
     fig.tight_layout(rect=(0, 0.045, 1, 1))
     fig.savefig(C.OUT / "coverage_map.png", dpi=170)

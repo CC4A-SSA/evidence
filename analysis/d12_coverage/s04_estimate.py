@@ -52,6 +52,37 @@ def predicted_loss(hz, s):
     return np.nan
 
 
+def cell_stability(p, t):
+    """Cells whose season membership changes when the Tmax offset moves by +/- 1 SE."""
+    members = {}
+    for variant in ("main", "off_plus_se", "off_minus_se"):
+        tv = t.copy()
+        if variant != "main":
+            tv["heat_tier_main"] = tv[f"heat_tier_{variant}"]
+            tv["compound_tier"] = tv[f"compound_tier_{variant}"]
+            hn = tv["heat_tier_main"].isin(["none", "unclassified"])
+            tv["normal"] = np.where(tv["irrigated_no_drought"], hn,
+                                    (tv["drought_tier"] == "none") & ~tv["excess"] & hn)
+        hc = tv.apply(hazard_class, axis=1, result_type="expand")
+        tv["hazard"], tv["tier"] = hc[0], hc[1]
+        dv = p.merge(tv[["season_key", "hazard", "tier"]], on="season_key")
+        dv = dv[dv["practice_id"].str.match(r"^[CG]\d")]
+        for (pid, crop, hz, tier), g in dv.groupby(["practice_id", "crop", "hazard", "tier"]):
+            members.setdefault((pid, crop, hz, tier), {})[variant] = set(g["season_key"])
+    rows = []
+    for (pid, crop, hz, tier), v in members.items():
+        if hz not in ("drought", "heat", "hot_dry", "normal"):
+            continue
+        base = v.get("main", set())
+        moved = sorted(set().union(*v.values()) - (base & v.get("off_plus_se", set()) & v.get("off_minus_se", set())))
+        rows.append({"practice_id": pid, "crop": crop, "hazard": hz, "tier": tier,
+                     "n_seasons_main": len(base), "n_seasons_plus_se": len(v.get("off_plus_se", set())),
+                     "n_seasons_minus_se": len(v.get("off_minus_se", set())),
+                     "unstable_1se": bool(moved), "seasons_moving": "|".join(k.split("|")[0] + ":" + k.split("|")[3][:4]
+                                                                             for k in moved)})
+    pd.DataFrame(rows).to_csv(C.OUT / "cell_stability.csv", index=False)
+
+
 def main(heat_col="heat_tier_main", tag=""):
     """heat_col='heat_tier_era5l', tag='_sens_era5l' runs the ERA5-Land temperature sensitivity."""
     rng = np.random.default_rng(C.SEED)
@@ -70,6 +101,8 @@ def main(heat_col="heat_tier_main", tag=""):
     hc = d.apply(hazard_class, axis=1, result_type="expand")
     d["hazard"], d["tier"] = hc[0], hc[1]
     d.to_csv(C.OUT / f"paired_seasons_classified{tag}.csv", index=False)
+    if not tag:
+        cell_stability(p, t)
 
     rows = []
     for gid, g in d.groupby("group_id"):
