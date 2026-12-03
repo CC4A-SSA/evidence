@@ -120,6 +120,49 @@ Added 30 Nov 2026, after the D12 trial-season analysis (stream A1, draft decisio
   - **Proposed:** compute tiers at the corrected level ±1 standard error of the correction (cc4a-hazards decision 0010), and carry a `tier_stable` flag per cell and crop. Per-tier summaries in `hazard_loss` use stable cells only.
   - This is flagged to the pipeline's session for 0010.
 
+### 5. Heat thresholds for adapted crops at hot sites
+
+Added 2 Dec 2026, after D12 (stream A1, draft decision 0008, point 10). Proposed, Pending expert review. **No threshold changes until B6 (pearl millet and small-cereal heat) and B10 (sorghum heat) are QC'd.** The threshold table belongs to cc4a-hazards. This section proposes a change; it does not make one.
+
+**Problem.**
+- The moderate threshold is the top of a stage's optimum range in the Concern table (cc4a-hazards 0007: the lowest optimum upper end in the window), applied to daily maximum temperature.
+- For pearl millet (29 °C) and sorghum (28 °C), it sits below the normal rainy-season maximum of the Sudan-Sahel and the humid lowlands.
+- So at hot sites every season is tiered, and the tier sorts places rather than seasons. The cc4a-hazards Kenya heat check found the same.
+  - In D12, a long-term pearl millet trial at Sadoré, Niger (open data, Bado et al. 2019; D12's codes provisional) is heat-tiered in every season. Every window day exceeds 29 °C.
+  - Five other trial sites have a heat tier that never changes.
+- The same threshold is the base of the heat-loss degree days in `loss_functions` (`exp_dd`, k 0.01). So it also predicts a large heat loss in every season at such sites, with nothing in the yields to say the loss is real.
+
+**Field evidence on where damage starts:**
+- Pearl millet seed set falls from a daily maximum of 42 °C at flowering (Gupta et al. 2015; field).
+- Sorghum yields in field trials start to decline at about 33 °C (Tack et al. 2017).
+- At Sadoré, control yield falls with the number of window days at 36 °C or more (the current severe threshold). It does not fall with days above 29 °C, which are constant. This holds with the time trend removed and across temperature sources (internal note, 2 Dec).
+- Yield sensitivity to high temperature differs by region: warmer US states show little sensitivity (Butler and Huybers 2015).
+
+**Options:**
+
+- **A. Keep absolute thresholds, but anchor moderate on damage onset (proposed).**
+  - For pearl millet and sorghum:
+    - moderate becomes the current severe threshold (pearl millet 36 °C; sorghum 32.5 °C, close to Tack's 33 °C);
+    - severe moves to the midpoint between the new moderate and extreme (pearl millet 39.5 °C, sorghum 34.75 °C);
+    - extreme stays at the Concern ceiling (43 °C, 37 °C).
+  - The `exp_dd` base moves with moderate.
+  - This keeps the 24 Nov ruling that crop limits are absolute temperatures (cc4a-hazards Kenya heat check).
+  - Other crops whose moderate threshold sits at the end of their optimum get the same review as B6b and B9 come in. Cowpea (28 °C), pigeon pea (26 °C) and Bambara groundnut (25 °C) are likely candidates. The window thresholds are 4.5 °C below EcoCrop's on average (0007).
+- **B. Site-relative moderate (reopens the 24 Nov ruling; for Pete).**
+  - A day counts as moderate only above both the absolute threshold and the site's own 90th percentile of window Tmax (1991-2020). This is the percentile form used for heatwaves (Perkins and Alexander 2013).
+  - It allows for local adaptation (Butler and Huybers 2015).
+  - Against it:
+    - it cannot see a hot place getting hotter at its own pace;
+    - pollen and seed-set limits are absolute;
+    - it needs a climatology per cell.
+  - Extreme would stay absolute either way.
+- **C. Keep thresholds, and mark constant tiers as not informative.** This is D12's switched-off rule. It removes the symptom in trial analyses but leaves the hazard layer and the loss unchanged. Use it for D12's `m` estimates only.
+
+**Test before adopting A (or B):**
+- Recompute D12's tiers with the new thresholds, and count the site × crop cells whose tier never changes.
+- At Sadoré, check that the new moderate days still track yield.
+- Compare the `exp_dd` loss at the new base with the B6 and B10 field slopes.
+
 ## What changes if accepted
 
 - **cc4a-hazards (pipeline session):** the day rule in section 1, and a `hot_dry` flag per crop and season. It closes pipeline 0007 open point 4, subject to the Kenya-cube checks.
@@ -138,18 +181,23 @@ Added 30 Nov 2026, after the D12 trial-season analysis (stream A1, draft decisio
 
 All DOIs looked up on Crossref on 30 Nov 2026 and matched. Each paper is cited for what its abstract states, read the same day, except Lobell et al. 2011, which is cited through E-0006 (full text read 24 Nov 2026, decision 0001 amendment).
 
+- Allen RG, Pereira LS, Raes D, Smith M (1998). *Crop evapotranspiration: guidelines for computing crop water requirements.* FAO Irrigation and Drainage Paper 56. FAO, Rome. <https://www.fao.org/4/x0490e/x0490e00.htm> (no DOI)
+- Bado V, Fatondji D, Sanoussi Manzo ML, Gangashetty P (2019). Data on long-term effects of tillage, phosphorus fertilization and crop rotation on pearl millet–cowpea productivity in the West-African Sahel. ICRISAT Dataverse. <https://doi.org/10.21421/D2/AVKD0T> (DataCite; as used in D12)
+- Butler EE, Huybers P (2015). Variations in the sensitivity of US maize yield to extreme temperatures by region and growth phase. *Environmental Research Letters* 10(3): 034009. <https://doi.org/10.1088/1748-9326/10/3/034009> (Crossref and abstract, 2 Dec 2026)
 - Chisaka A, Hammond JP, Nakagawa S, Bishop J (2026). Interactive effects of heat and drought on wheat yield change from synergistic to antagonistic as their severity increases. *Agricultural and Forest Meteorology* 385: 111189. <https://doi.org/10.1016/j.agrformet.2026.111189>
+- Doorenbos J, Kassam AH (1979). *Yield response to water.* FAO Irrigation and Drainage Paper 33. FAO, Rome. (no DOI)
 - Gourdji SM, Sibley AM, Lobell DB (2013). Global crop exposure to critical high temperatures in the reproductive period: historical trends and future projections. *Environmental Research Letters* 8(2): 024041. <https://doi.org/10.1088/1748-9326/8/2/024041>
+- Gupta S, Rai K, Singh P, Ameta V, Gupta SK, Jayalekha A, et al. (2015). Seed set variability under high temperatures during flowering period in pearl millet (*Pennisetum glaucum* L. (R.) Br.). *Field Crops Research* 171: 41-53. <https://doi.org/10.1016/j.fcr.2014.11.005> (Crossref, 2 Dec 2026; finding as summarised in cc4a-hazards decision 0007)
 - Hamed R, Van Loon AF, Aerts J, Coumou D (2021). Impacts of compound hot–dry extremes on US soybean yields. *Earth System Dynamics* 12(4): 1371-1391. <https://doi.org/10.5194/esd-12-1371-2021>
+- Hargreaves GH, Samani ZA (1985). Reference crop evapotranspiration from temperature. *Applied Engineering in Agriculture* 1(2): 96-99. <https://doi.org/10.13031/2013.26773> (Crossref, 2 Dec 2026)
 - Jagadish SVK, Craufurd PQ, Wheeler TR (2007). High temperature stress and spikelet fertility in rice (*Oryza sativa* L.). *Journal of Experimental Botany* 58(7): 1627-1635. <https://doi.org/10.1093/jxb/erm003> (as summarised in cc4a-hazards decision 0007, abstract read 21 Nov 2026)
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
 - Matiu M, Ankerst DP, Menzel A (2017). Interactions between temperature and drought in global and regional crop yield variability during 1961-2014. *PLOS ONE* 12(5): e0178339. <https://doi.org/10.1371/journal.pone.0178339>
 - Nelimor C, Badu-Apraku B, Tetteh AY, N'guetta ASP (2019). Assessment of genetic diversity for drought, heat and combined drought and heat stress tolerance in early maturing maize landraces. *Plants* 8(11): 518. <https://doi.org/10.3390/plants8110518>
+- Perkins SE, Alexander LV (2013). On the measurement of heat waves. *Journal of Climate* 26(13): 4500-4517. <https://doi.org/10.1175/JCLI-D-12-00383.1> (Crossref, 2 Dec 2026; cited for the percentile definition of a hot day)
+- Poggio L, de Sousa LM, Batjes NH, Heuvelink GBM, Kempen B, Ribeiro E, et al. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. *SOIL* 7(1): 217-240. <https://doi.org/10.5194/soil-7-217-2021> (Crossref, 2 Dec 2026)
 - Schlenker W, Roberts MJ (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *PNAS* 106(37): 15594-15598. <https://doi.org/10.1073/pnas.0906865106> (as summarised in cc4a-hazards decision 0007)
 - Siebert S, Ewert F, Eyshi Rezaei E, Kage H, Graß R (2014). Impact of heat stress on crop yield: on the importance of considering canopy temperature. *Environmental Research Letters* 9(4): 044012. <https://doi.org/10.1088/1748-9326/9/4/044012>
-- Allen RG, Pereira LS, Raes D, Smith M (1998). *Crop evapotranspiration: guidelines for computing crop water requirements.* FAO Irrigation and Drainage Paper 56. FAO, Rome. <https://www.fao.org/4/x0490e/x0490e00.htm> (no DOI)
-- Doorenbos J, Kassam AH (1979). *Yield response to water.* FAO Irrigation and Drainage Paper 33. FAO, Rome. (no DOI)
-- Hargreaves GH, Samani ZA (1985). Reference crop evapotranspiration from temperature. *Applied Engineering in Agriculture* 1(2): 96-99. <https://doi.org/10.13031/2013.26773> (Crossref, 2 Dec 2026)
-- Poggio L, de Sousa LM, Batjes NH, Heuvelink GBM, Kempen B, Ribeiro E, et al. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. *SOIL* 7(1): 217-240. <https://doi.org/10.5194/soil-7-217-2021> (Crossref, 2 Dec 2026)
+- Tack J, Lingenfelser J, Jagadish SVK (2017). Disaggregating sorghum yield reductions under warming scenarios exposes narrow genetic diversity in US breeding programs. *PNAS* 114(35): 9296-9301. <https://doi.org/10.1073/pnas.1706383114> (Crossref and OpenAlex abstract, 1 Dec 2026)
 - Turek ME, Poggio L, Batjes NH, Armindo RA, de Jong van Lier Q, de Sousa L, et al. (2023). Global mapping of volumetric water retention at 100, 330 and 15 000 cm suction using the WoSIS database. *International Soil and Water Conservation Research* 11(2): 225-239. <https://doi.org/10.1016/j.iswcr.2022.08.001> (Crossref, 2 Dec 2026)
 - Zinn KE, Tunc-Ozdemir M, Harper JF (2010). Temperature stress and plant sexual reproduction: uncovering the weakest links. *Journal of Experimental Botany* 61(7): 1959-1968. <https://doi.org/10.1093/jxb/erq053> (as summarised in cc4a-hazards decision 0007)
