@@ -54,12 +54,14 @@ def main():
         k = (pid, crop, hz, tier)
         c = cells.setdefault(k, {"status": "empty", "trials_measured": set(), "trials_seasons": set(),
                                  "m_values": [], "evidence_ids": set(), "candidates": set(),
-                                 "trials_pre1981": set(), "m_pre1981": [], "unstable": set()})
+                                 "trials_pre1981": set(), "m_pre1981": [], "unstable": set(),
+                                 "provisional": set()})
         if RANK[status] > RANK[c["status"]]:
             c["status"] = status
         if kw.get("m_pre1981") is not None and np.isfinite(kw["m_pre1981"]):
             c["m_pre1981"].append(kw["m_pre1981"])
-        for f in ("trials_measured", "trials_seasons", "evidence_ids", "candidates", "trials_pre1981", "unstable"):
+        for f in ("trials_measured", "trials_seasons", "evidence_ids", "candidates", "trials_pre1981", "unstable",
+                  "provisional"):
             if kw.get(f):
                 c[f].add(kw[f])
         if kw.get("m") is not None and np.isfinite(kw["m"]):
@@ -75,9 +77,11 @@ def main():
             stable = r.L_C >= C.MIN_LC_POOL
             add(r.practice_id, r.crop, r.hazard, r.tier, "measured", trials_measured=r.trial_id,
                 trials_seasons=r.trial_id, m=r.m if stable else None,
-                unstable=None if stable else f"{r.trial_id} m={r.m:.2f} (L_C={r.L_C:.2f})")
+                unstable=None if stable else f"{r.trial_id} m={r.m:.2f} (L_C={r.L_C:.2f})",
+                provisional=r.trial_id if r.trial_id in C.PROVISIONAL_TRIALS else None)
         else:
-            add(r.practice_id, r.crop, r.hazard, r.tier, "seasons_only", trials_seasons=r.trial_id)
+            add(r.practice_id, r.crop, r.hazard, r.tier, "seasons_only", trials_seasons=r.trial_id,
+                provisional=r.trial_id if r.trial_id in C.PROVISIONAL_TRIALS else None)
 
     hm = reg[reg["supports"] == "hazard_mitigation"]
     for r in hm.itertuples():
@@ -89,7 +93,8 @@ def main():
 
     for r in cand.itertuples():
         txt = str(r.stress_seasons_likely).lower()
-        if not re.match(r"^[CG]\d", r.practice_id) or txt.startswith("no"):
+        if (not re.match(r"^[CG]\d", r.practice_id) or txt.startswith("no")
+                or str(r.site).startswith(C.CANDIDATES_IN_PIPELINE)):
             continue
         hz = "heat" if "heat" in txt and "drought" not in txt and "dry" not in txt else "drought"
         add(r.practice_id, crop_of(r.crop_or_livestock), hz, "unclassified", "candidate",
@@ -108,7 +113,8 @@ def main():
                      "candidate_sites": "|".join(sorted(c["candidates"])),
                      "trials_era5land_pre1981_heat": "|".join(sorted(c["trials_pre1981"])),
                      "m_era5land_pre1981": "|".join(f"{v:.2f}" for v in c["m_pre1981"]),
-                     "m_unstable_low_LC": "|".join(sorted(c["unstable"]))})
+                     "m_unstable_low_LC": "|".join(sorted(c["unstable"])),
+                     "provisional_trials": "|".join(f"{t}: {C.PROVISIONAL_TRIALS[t]}" for t in sorted(c["provisional"]))})
     cov = pd.DataFrame(rows)
     st = pd.read_csv(C.OUT / "cell_stability.csv")
     unstable = {(r.practice_id, r.crop, r.hazard, r.tier) for r in st.itertuples() if r.unstable_1se}
@@ -146,6 +152,8 @@ def plot(cov, practices):
                 labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "+pre-81"
             if pd.notna(getattr(r, "unstable_1se", False)) and bool(getattr(r, "unstable_1se", False)):
                 labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "~1SE"
+            if isinstance(getattr(r, "provisional_trials", ""), str) and r.provisional_trials:
+                labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "+prov"
             if r.status == "era5land_pre1981":
                 labels[i][j] = "pre-81"
             elif r.status == "candidate":
@@ -178,7 +186,8 @@ def plot(cov, practices):
                  "Pending expert review)", fontsize=9, loc="left")
     fig.text(0.01, 0.002, "+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land "
              "(before 1981), kept apart and not comparable. ~1SE: seasons enter or leave the cell when the Tmax "
-             "offset moves by 1 SE (cc4a-hazards 0010). 'unclassified' = tier not known.",
+             "offset moves by 1 SE (cc4a-hazards 0010). +prov: includes a trial with inferred treatment codes "
+             "(Sadore). 'unclassified' = tier not known.",
              fontsize=6.5, color="#6b6b68")
     fig.tight_layout(rect=(0, 0.045, 1, 1))
     fig.savefig(C.OUT / "coverage_map.png", dpi=170)

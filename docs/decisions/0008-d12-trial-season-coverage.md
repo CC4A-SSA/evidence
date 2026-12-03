@@ -15,8 +15,9 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
 1. **Practices and trials.**
    - Each ERA comparison is mapped by hand to a CC4A `practice_id` (`config.py`, `PRACTICE`).
    - Contrasts between two variants of one practice are labelled `within`. Contrasts of practices outside CC4A (fertiliser, organic inputs, crop intercropping, weeding) are labelled `none`.
-   - `within` and `none` comparisons give no `m`. The `none` control arms are used only to check Stream B's drought loss (point 9).
+   - `within` and `none` comparisons give no `m`. The `none` control arms are used only to check Stream B's drought loss (point 11).
    - Each LTE takes an A1 `trial_id` (`LTE evidence/trial_ids.csv`). Twelve new IDs are provisional.
+   - One open (non-ERA) trial is added: ICRISAT Sadoré (point 10).
 2. **Season window.** The trial's own window from the ERA package (observed or reported dates), not the hazard pipeline's generic window. The dates are season-specific for most trials.
 3. **Rainfall.** CHIRPS v3 daily (Funk et al. 2015 describe the CHIRPS method), summed over the window, read through the climate toolkit's direct cloud route.
    - Before 1981, when CHIRPS v3 does not exist, ERA5-Land precipitation (Muñoz-Sabater et al. 2021) is used. This affects 5 seasons at Ibadan.
@@ -51,7 +52,17 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
      - the 95 % interval is a percentile bootstrap over seasons (Efron 1979, 2,000 draws).
    - Comparisons are pooled to one value per `trial_id` by the median, because they share controls and plots. A cell's median `m` uses only trials with L_C ≥ 0.20. Below that the ratio is unstable; such trials are listed but left out.
    - Cells with fewer than 3 trials are descriptive.
-9. **Formulations and checks.**
+9. **Constant heat tier (rule written, switched off).** If a site × crop reaches the same heat tier (moderate or above) in every season, under a given temperature variant, the heat tier carries no contrast. The rule then sets it to `unclassified`, flags it `heat_not_informative`, and classifies drought alone (orchestrator, 2 Dec 2026; `config.HEAT_CONSTANT_NOT_INFORMATIVE`).
+   - The rule is off. At Sadoré the tier is not constant: 7 seasons are moderate and 15 severe.
+   - Switched on, it would change five ERA sites whose tier is constant: Embu, Ibadan (LTE0124), Gampéla, Kouvé and Akola. That needs its own decision.
+   - Pearl millet's `heat_moderate_c` (29 °C) is below Sadoré's season Tmax, so every window day exceeds it. Stream B's pearl millet heat search (B6) is asked to look at this threshold.
+10. **Open trial: ICRISAT Sadoré long-term millet trial (provisional).** Plot data are from Bado et al. (2019), CC BY 4.0, downloaded 2 Dec 2026 with Pete's approval. The design is from Bado et al. (2022).
+    - **Contrast:** millet residue mulch (CR1) against none (CR0). It is a split-plot from 1989 inside each cropping system and N level, so 10 system codes × 2 N levels give 20 comparisons, pooled to `TR-SADORE-1986`. Yields are means of the four replicates. The practice is C2.1 (soil cover), as the Mbita mulch contrasts are.
+    - **Inferred codes, Pending expert review.** The dataset does not document its codes. `Croprotation` is taken as the residue split (code 2 = CR1; plot means 622 vs 458 kg/ha) and `NApplication` 2 as N1 (613 vs 467 kg/ha). The owners are asked to confirm (`LTE evidence/data_requests/R03`). Every Sadoré row and coverage cell is marked provisional (`+prov`).
+    - **Sowing date (onset rule):** no dates are recorded. Bado et al. (2022) say millet was sown after 20 mm of rain at the start of the season. Sowing is placed on the first day from 1 May on which 3-day CHIRPS v3 rain reaches 20 mm, which is the accumulation part of Sivakumar's (1988) onset definition for the Sahel. Sivakumar's 30-day dry-spell condition is not applied, because the trial sowed on the rain event. False starts and re-sowing are not known.
+    - **Season window:** sowing + 90 days. Bado et al. (2022) describe a rainy season of about 90 days. Pending expert review.
+    - **Pearl millet heat window:** the cc4a-hazards 0007 reproductive window, at the midpoints of its ranges: start day 63 (range 44–82), 52 days long (range 30–73). It is clipped at the season window's end, which leaves days 63–89.
+11. **Formulations and checks.**
    - Avoided loss per stress season is reported under F3 (A·L·m) and F1 (L(B − (1 − m)A)) of the adaptation-factor brief. Both are computed at the observed L_C and at Stream B's predicted L: ky 1.25 for drought; k 0.01 for heat; k 0.017 with the product rule for `hot_dry`.
    - Observed control loss in drought-only seasons is compared with B's ky prediction.
    - Direction is compared with Steward et al. (2018).
@@ -71,27 +82,37 @@ The second run, 30 Nov 2026, with the 0010 offsets, gives measured `m` in four c
 - `hot_dry` moderate (Monze);
 - `hot_dry` severe (Monze, plus Zimuto, whose `m` is unreliable at L_C 0.12).
 
-All four are descriptive. Only `hot_dry` severe keeps the same seasons at ±1 SE of the offset. The results and the caveats are in `LTE evidence/d12/README.md`. Three findings matter beyond this record:
+All four are descriptive. Only `hot_dry` severe keeps the same seasons at ±1 SE of the offset.
+
+**Sadoré (2 Dec 2026, provisional, inferred codes)** adds no measured cell.
+- **Drought:** no season reaches a tier. Window rain is 325–540 mm against the 250 mm Concern requirement, a ratio of 1.30–2.16.
+- **Heat:** every season reaches at least moderate (7 moderate, 15 severe), so there is no normal season and `m` is not estimable. The cells are "seasons only" and unstable at ±1 SE (2003, 2012).
+- **Rain and yield:** window rain does not track control yield (r = −0.18), so a drought contrast relative to the site is not informative either.
+- **Residue mulch:** it raised yield by about 41 % on average, steadily across seasons. The results and the caveats are in `LTE evidence/d12/README.md`. Three findings matter beyond this record:
 - The hazard class of a season depends on the temperature source and on its correction.
 - F1 and F3 can differ in sign.
 - At three trials, Stream B's drought rule predicts losses the controls did not show.
 
 ## Open
 
-- Stream B: the heat day rule and the `hot_dry` class are drafts (0009). Point 9's drought-loss mismatch needs a look.
+- Stream B: the heat day rule and the `hot_dry` class are drafts (0009). Point 11's drought-loss mismatch needs a look. The pearl millet heat thresholds and Concern requirement appear low for Sadoré (point 10).
+- Sadoré: owners to confirm the codes (R03). The onset-based window and the 90-day cycle are Pending expert review.
 - Pete: the temperature correction (cc4a-hazards 0010) is proposed, not accepted. Whether 0010 should apply outside the station table's area (the India sites) is its open point 2.
 - Michel Rwema: agreement before any reuse of the ERA seasons.
 - The mapping in point 1, and the treatment of residue-input and reduced-harrowing contrasts as C2.2, are judgements: Pending expert review.
 
 ## References
 
-Crossref-checked on 30 Nov 2026.
+Crossref-checked on 30 Nov 2026; Bado 2022 and Sivakumar 1988 on 2 Dec 2026; the Bado 2019 dataset DOI resolved through DataCite on 2 Dec 2026.
 
+- Bado V, Fatondji D, Sanoussi Manzo ML, Gangashetty P (2019). Data on long-term effects of tillage, phosphorus fertilization and crop rotation on pearl millet–cowpea productivity in the West-African Sahel. ICRISAT Dataverse. <https://doi.org/10.21421/D2/AVKD0T> (DataCite)
+- Bado BV, Bationo A, Whitbread A, Tabo R, Sanoussi Manzo ML (2022). Improving the productivity of millet based cropping systems in the West African Sahel: experiences from a long-term experiment in Niger. *Agriculture, Ecosystems & Environment* 335: 107992. <https://doi.org/10.1016/j.agee.2022.107992>
 - Baskerville GL, Emin P (1969). Rapid estimation of heat accumulation from maximum and minimum temperatures. *Ecology* 50(3): 514-517. <https://doi.org/10.2307/1933912>
 - Efron B (1979). Bootstrap methods: another look at the jackknife. *The Annals of Statistics* 7(1): 1-26. <https://doi.org/10.1214/aos/1176344552>
 - Funk C, Peterson P, Landsfeld M, et al. (2015). The climate hazards infrared precipitation with stations: a new environmental record for monitoring extremes. *Scientific Data* 2: 150066. <https://doi.org/10.1038/sdata.2015.66>
 - Gourdji SM, Sibley AM, Lobell DB (2013). Global crop exposure to critical high temperatures in the reproductive period: historical trends and future projections. *Environmental Research Letters* 8(2): 024041. <https://doi.org/10.1088/1748-9326/8/2/024041>
 - Muñoz-Sabater J, Dutra E, Agustí-Panareda A, et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. *Earth System Science Data* 13(9): 4349-4383. <https://doi.org/10.5194/essd-13-4349-2021>
 - Shepard D (1968). A two-dimensional interpolation function for irregularly-spaced data. *Proceedings of the 1968 23rd ACM National Conference*: 517-524. <https://doi.org/10.1145/800186.810616>
+- Sivakumar MVK (1988). Predicting rainy season potential from the onset of rains in Southern Sahelian and Sudanian climatic zones of West Africa. *Agricultural and Forest Meteorology* 42(4): 295-305. <https://doi.org/10.1016/0168-1923(88)90039-1>
 - Steward PR, Dougill AJ, Thierfelder C, et al. (2018). The adaptive capacity of maize-based conservation agriculture systems to climate stress in tropical and subtropical environments: a meta-regression of yields. *Agriculture, Ecosystems & Environment* 251: 194-202. <https://doi.org/10.1016/j.agee.2017.09.019>
 - Verdin A, Funk C, Peterson P, et al. (2020). Development and validation of the CHIRTS-daily quasi-global high-resolution daily temperature data set. *Scientific Data* 7: 303. <https://doi.org/10.1038/s41597-020-00643-7>

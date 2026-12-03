@@ -26,11 +26,21 @@ CLIMATE = OUT / "climate"
 DROUGHT_EDGES = {"moderate": 1.0, "severe": 0.8, "extreme": 0.6}
 # Heat window per crop from cc4a-hazards decision 0007 (midpoints of the ranges), in
 # days after sowing: (start, length). None = whole season (roots and tubers).
-HEAT_WINDOW = {"maize": (52, 57), "sorghum": (42, 55), "rice": (95, 55), "cassava": None}
+HEAT_WINDOW = {"maize": (52, 57), "sorghum": (42, 55), "rice": (95, 55), "cassava": None,
+               # Pearl millet: 0007 reproductive window, start 44-82 and length 30-73 days ->
+               # midpoints 63 and 52 (rounded up); clipped at the season window's end.
+               "pearl_millet": (63, 52)}
 # Rice heat thresholds (26/28/30 C) are unusable (cc4a-hazards 0007 open point 1).
 # Cassava: whole-year window above 27 C on ~357 of 365 days at Ibadan, so every season is
 # "moderate" (a chronic constant, not a hazard); left unclassified, as for rice.
 HEAT_UNCLASSIFIED = {"rice", "cassava"}
+# A site whose heat tier is the same non-"none" tier in every season (e.g. pearl millet at
+# Sadore, heat_moderate_c 29 C under a 30-40 C season Tmax) has no heat contrast: its heat
+# tier is set to "unclassified" with heat_not_informative = True, per temperature variant
+# (orchestrator, 2 Dec 2026). Drought is then classified alone.
+# OFF: it does not fire at Sadore (tiers vary between moderate and severe) but would change
+# five ERA sites (Embu, Ibadan LTE0124, Gampela, Kouve, Akola); that is a separate decision.
+HEAT_CONSTANT_NOT_INFORMATIVE = False
 
 # --- Heat day rule and hot_dry class: evidence-repo decision 0009 (draft, Stream B,
 # stream/hazard c0c0e3f), Pending expert review ----------------------------------------
@@ -94,3 +104,31 @@ TRIAL = {
 INDIA = {"LTE0204", "LTE0216", "LTE0222", "LTE0223", "LTE0226", "LTE0239"}
 IRRIGATED_NO_DROUGHT = {"LTE0113", "LTE0114"}  # Mbita: supplemental irrigation, all arms
 CROP = {"Maize": "maize", "Sorghum": "sorghum", "Rice": "rice", "Cassava": "cassava"}
+
+# --- Open (non-ERA) trials ------------------------------------------------------------
+# ICRISAT Sadore long-term millet trial, open data doi:10.21421/D2/AVKD0T (CC BY 4.0),
+# downloaded 2 Dec 2026. Untrusted data: read as a table only. Codes are undocumented;
+# the inferences below are Pending expert review (Bado et al. 2022 design; R03 asks).
+SADORE = {
+    "table": LTE_DIR / "open_data" / "R03_sadore" / "sadore_data.tab",
+    "sha256": "1108cb2c28cbd6be5c4217dffe34375420c5cae787c7d864a57a00dc509fdd57",
+    "lte_id": "OPEN-SADORE",
+    "trial_id": "TR-SADORE-1986",
+    "lat": 13.258, "lon": 2.304,  # centre of the Dataverse bounding box
+    "crop": "pearl_millet",
+    "practice_id": "C2.1",
+    "residue_col": "Croprotation",  # inferred: the residue-mulch split, mislabelled
+    "residue_codes": {"CR1": 2, "CR0": 1},  # inferred from means (622 vs 458 kg/ha)
+    "n_codes": {2: "N1", 1: "N0"},  # inferred from means (613 vs 467 kg/ha)
+    # Sowing: no dates recorded. Bado et al. 2022: sown "after 20 mm of rain". Onset as
+    # Sivakumar (1988): first day from 1 May when 3-day CHIRPS rain reaches 20 mm; the
+    # 30-day dry-spell condition is not applied (the trial sowed on the 20 mm event).
+    "onset_from": (5, 1), "onset_mm": 20.0, "onset_days": 3,
+    # Season window: sowing + 90 days (Bado 2022: rainy season about 90 days). PENDING.
+    "cycle_days": 90,
+}
+TRIAL["OPEN-SADORE"] = SADORE["trial_id"]
+# Trials whose estimates rest on inferred codes: marked "+prov" on the coverage map.
+PROVISIONAL_TRIALS = {SADORE["trial_id"]: "inferred treatment codes, Pending expert review"}
+# Candidate-register sites whose data are now in the pipeline (not shown as "no data yet").
+CANDIDATES_IN_PIPELINE = ("ICRISAT Sadoré",)

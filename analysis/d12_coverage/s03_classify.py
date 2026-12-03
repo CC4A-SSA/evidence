@@ -99,6 +99,37 @@ def compound(d, h):
     return max(d, h, key=ORDER.get)
 
 
+VARIANTS = ("main", "off_plus_se", "off_minus_se", "chirts_raw", "era5l")
+
+
+def heat_not_informative(res):
+    """Per site x crop and temperature variant: a heat tier that is the same non-"none" tier in
+    every season carries no contrast. Set it to "unclassified", flag it, and recompute the
+    compound tier, the +/-1 SE flip and the normal flag (config.HEAT_CONSTANT_NOT_INFORMATIVE)."""
+    res = res.copy()
+    for k in VARIANTS:
+        col = f"heat_tier_{k}"
+        res[f"heat_not_informative_{k}"] = False
+        for _, g in res.groupby(["lat", "lon", "crop"]):
+            tiers = set(g[col])
+            if len(tiers) == 1 and tiers.pop() in ("moderate", "severe", "extreme"):
+                res.loc[g.index, col] = "unclassified"
+                res.loc[g.index, f"heat_not_informative_{k}"] = True
+    res["heat_not_informative"] = res["heat_not_informative_main"]
+    res["compound_tier"] = [compound(a, b) for a, b in zip(res["drought_tier"], res["heat_tier_main"])]
+    for k in ("off_plus_se", "off_minus_se"):
+        res[f"compound_tier_{k}"] = [compound(a, b) for a, b in zip(res["drought_tier"], res[f"heat_tier_{k}"])]
+    h = res["heat_tier_main"]
+    res["heat_tier_flips_1se"] = (res["heat_tier_off_plus_se"] != h) | (res["heat_tier_off_minus_se"] != h)
+    hn = h.isin(["none", "unclassified"])
+    res["normal"] = np.where(res["irrigated_no_drought"], hn,
+                             (res["drought_tier"] == "none") & ~res["excess"].astype(bool) & hn)
+    n = res.loc[res["heat_not_informative"], ["lat", "lon", "crop"]].drop_duplicates()
+    if len(n):
+        print("heat tier constant (not informative):", n.to_dict("records"))
+    return res
+
+
 def main(rule=None):
     rule = rule or {"share": C.HEAT_MODERATE_SHARE, "min_days": C.HEAT_MODERATE_MIN_DAYS,
                     "sev_days": C.HEAT_SEVERE_DAYS,
@@ -185,6 +216,8 @@ def main(rule=None):
         out["normal"] = bool(hn) if r.irrigated_no_drought else bool(dn and hn)
         rows.append(out)
     res = s.merge(pd.DataFrame(rows), on="season_key")
+    if C.HEAT_CONSTANT_NOT_INFORMATIVE:
+        res = heat_not_informative(res)
     res.to_csv(C.OUT / "season_tiers.csv", index=False)
     print(res.groupby(["region", "drought_tier"]).size().unstack(fill_value=0))
     print(res.groupby(["heat_tier_main"]).size())
