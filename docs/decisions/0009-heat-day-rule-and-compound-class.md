@@ -100,6 +100,21 @@ Added 30 Nov 2026, after the D12 trial-season analysis (stream A1, draft decisio
     - the rainfall product matters in mountain terrain.
   - **Proposed check, before drought tiers enter tables:** on the same seasons, compare the rain ratio, a rain ratio over site crop ET, and a simple water balance (ETa/ETc). The pass rule is that losses rise with tier and the fitted slope's interval covers the ky in use. If no metric passes, the fitted slope becomes a supply-based ky (`basis` `own`), as for cassava (E-0539).
   - Until then, the moderate drought tier carries a note that its loss was not distinguishable from zero in field checks.
+  - **Result of the check (2 Dec 2026; approved by Pete the same day; numbers in the internal note).** Code: `analysis/drought_tier_check/check.py`.
+    - *Data:* rainfed maize control arms at nine sub-Saharan long-term trials.
+    - *Metrics compared:*
+      - (a) the rain ratio as now;
+      - (b) rain over crop ET: FAO-56 maize Kc curve (Allen et al. 1998) × Hargreaves ET0 (Hargreaves and Samani 1985);
+      - (c) an FAO-56 single-Kc water balance, with available water from SoilGrids 2.0 (Poggio et al. 2021; Turek et al. 2023).
+    - *Fit:* ky with an arm-specific potential yield; bootstrap over trials; refit leaving out one trial at a time.
+    - *All three* order the losses, and all three intervals cover ky 1.25.
+    - *None is robust:* one trial carries the slope in every metric, and without it the fitted ky falls to well under half.
+    - *The water balance is the best metric.* It is the only one in which the moderate tier shows a loss, the only one whose ordering survives dropping the dominant trial, and the closest fit to losses. Its fitted ky is consistent with 1.25. It is also what ky is defined on: relative ET (Doorenbos and Kassam 1979).
+    - **Proposed (Pending expert review):**
+      - No supply-based ky: on the rain ratio it would rest on one trial.
+      - Maize ky stays 1.25.
+      - The drought tier metric moves to ETa/ETc once the pipeline has a water balance (decision 0003, point 4). Its cut-offs are recalibrated for ETa/ETc, because the 0001 cut-offs put many near-normal seasons in moderate under a water balance. It is retested on a wider trial set, aiming for at least 30 trial-seasons per tier.
+      - Until then, the rain-ratio tiers stay, with two caveats: the moderate loss is not distinguishable from zero, and severe and extreme losses ran below the ky prediction in field checks.
 - **Heat.**
   - The same analysis shows that the heat class of a season changes with the temperature source by more than the correction's stated uncertainty. Seasons near a threshold flip.
   - **Proposed:** compute tiers at the corrected level ±1 standard error of the correction (cc4a-hazards decision 0010), and carry a `tier_stable` flag per cell and crop. Per-tier summaries in `hazard_loss` use stable cells only.
@@ -132,4 +147,9 @@ All DOIs looked up on Crossref on 30 Nov 2026 and matched. Each paper is cited f
 - Nelimor C, Badu-Apraku B, Tetteh AY, N'guetta ASP (2019). Assessment of genetic diversity for drought, heat and combined drought and heat stress tolerance in early maturing maize landraces. *Plants* 8(11): 518. <https://doi.org/10.3390/plants8110518>
 - Schlenker W, Roberts MJ (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *PNAS* 106(37): 15594-15598. <https://doi.org/10.1073/pnas.0906865106> (as summarised in cc4a-hazards decision 0007)
 - Siebert S, Ewert F, Eyshi Rezaei E, Kage H, Graß R (2014). Impact of heat stress on crop yield: on the importance of considering canopy temperature. *Environmental Research Letters* 9(4): 044012. <https://doi.org/10.1088/1748-9326/9/4/044012>
+- Allen RG, Pereira LS, Raes D, Smith M (1998). *Crop evapotranspiration: guidelines for computing crop water requirements.* FAO Irrigation and Drainage Paper 56. FAO, Rome. <https://www.fao.org/4/x0490e/x0490e00.htm> (no DOI)
+- Doorenbos J, Kassam AH (1979). *Yield response to water.* FAO Irrigation and Drainage Paper 33. FAO, Rome. (no DOI)
+- Hargreaves GH, Samani ZA (1985). Reference crop evapotranspiration from temperature. *Applied Engineering in Agriculture* 1(2): 96-99. <https://doi.org/10.13031/2013.26773> (Crossref, 2 Dec 2026)
+- Poggio L, de Sousa LM, Batjes NH, Heuvelink GBM, Kempen B, Ribeiro E, et al. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. *SOIL* 7(1): 217-240. <https://doi.org/10.5194/soil-7-217-2021> (Crossref, 2 Dec 2026)
+- Turek ME, Poggio L, Batjes NH, Armindo RA, de Jong van Lier Q, de Sousa L, et al. (2023). Global mapping of volumetric water retention at 100, 330 and 15 000 cm suction using the WoSIS database. *International Soil and Water Conservation Research* 11(2): 225-239. <https://doi.org/10.1016/j.iswcr.2022.08.001> (Crossref, 2 Dec 2026)
 - Zinn KE, Tunc-Ozdemir M, Harper JF (2010). Temperature stress and plant sexual reproduction: uncovering the weakest links. *Journal of Experimental Botany* 61(7): 1959-1968. <https://doi.org/10.1093/jxb/erq053> (as summarised in cc4a-hazards decision 0007)
