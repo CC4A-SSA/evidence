@@ -66,6 +66,36 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
    - Avoided loss per stress season is reported under F3 (A·L·m) and F1 (L(B − (1 − m)A)) of the adaptation-factor brief. Both are computed at the observed L_C and at Stream B's predicted L: ky 1.25 for drought; k 0.01 for heat; k 0.017 with the product rule for `hot_dry`.
    - Observed control loss in drought-only seasons is compared with B's ky prediction.
    - Direction is compared with Steward et al. (2018).
+12. **All-ERA extension (3 Dec 2026, Pete via the orchestrator). Status: on hold, moved to sub-stream A3.** Not run. Pete asked how planting and harvest date uncertainty will be handled: the single midpoint window below is not enough, so the window rule is open and A3 decides it before any climate fetch. Not yet done: a check whether ERA codes DSR or SRI under another name (C1.2), and the release manifest checksums. D12 is extended from the ERA LTE subset to every ERA paired treatment–control comparison for the 12 in-scope practices. Every choice below is Pending expert review. Code: `analysis/d12_coverage/e01`–`e05`, `config_era_all.py`. Outputs: `LTE evidence/d12_era_all/`.
+    - **Data:** ERA compiled release `version=2026.1` (published 2 Jul 2026; agronomy 199,096 rows, livestock 6,535 rows), licence CC BY 4.0 (era-data `catalog/manifest.json` and `CITATION.cff`; era-program ADR-0005). The local copies match the release's rows and columns and are pinned by sha256; the release manifest's own checksums were not fetched. The internal reviewed release (SR463) is not used: it is marked internal opt-in, not scientifically accepted.
+    - **Screen:** Sub-Saharan Africa (World Bank region); crop yield (agronomy) or productivity (livestock) outcomes; an in-scope practice code among the treatment's codes that the control lacks (ERA `plist`).
+    - **Practice mapping:** era-aom leaf codes, taken from the systematic-review vocabulary (`CC4A_Systematic_review/catalogues/vocab_practices.csv`, read-only):
+      - C1.1: `b13`;
+      - C1.2: `b15` (DSR has no leaf);
+      - C2.1: mulch `b27*` or green manure `b11*`/`b12*` without a tillage code;
+      - C2.2: `b38`/`b39`, with or without mulch;
+      - C2.3: `b28`;
+      - C3.1: `a8`, `a8.1`, `a1`;
+      - C3.2: `a3`, `a4`, `a4.1`, `a14`;
+      - C3.3: `a12`;
+      - C4.1: none (`b32` liming is not ERW);
+      - G1.1: forage and feed codes `d11`, `d12`, `d17.1–3`, `d18.1–3`, `d20`, `d22.1–3`;
+      - G1.2: `d16`, `d19`;
+      - G2.1: `a11`, `a22`.
+      Comparisons where the practice comes bundled with other codes are kept, and the bundle is recorded.
+    - **Usable:** the commodity has Stream B thresholds; coordinates; a planting date; both arm means. Comparisons from study × site pairs already in the ERA LTE package are left out, so that no comparison is counted twice. Livestock records have no field season dates and are pen or feeding trials, so they are screened but none is used.
+    - **Season window:** from the planting midpoint (`Plant.Start`/`Plant.End`) to the harvest midpoint when that gives 40–400 days. Otherwise, planting plus the crop's median planting-to-harvest days among SSA ERA yield rows that report both (120 days when fewer than 10 rows do). Windows before 1981 follow point 3 and point 4 (ERA5-Land, flagged).
+    - **Tiers:** points 3–7 unchanged, run with the D12 code (`s03`, `s03a`). Heat windows are added for the extra crops at the midpoints of cc4a-hazards 0007's ranges, rounded up: common bean days 38 + 48; cowpea 40 + 35; groundnut 45 + 83; soybean 45 + 78; bambara groundnut 53 + 80; sunflower 75 + 55; potato and yam the whole season. Sweet potato, pigeon pea, taro, banana and sesame get no heat tier: 0007 gives no window or no severe threshold for them.
+    - **Within-comparison `m`:** comparison groups (study × site × treatment and control descriptions × commodity) with at least 3 seasons go through point 8 unchanged. `trial_id` is the ERA study code plus site.
+    - **Pooled (single-season comparisons):** for each practice × commodity × hazard, a regression of lnRR, ln(treatment ÷ control yield), on tier dummies, with normal seasons as the reference.
+      - This is the meta-regression approach of Steward et al. (2018).
+      - Weights are replicate-based, Rep ÷ 2, the equal-replicate case of Adams et al. (1997).
+      - Standard errors are cluster-robust by study (CR1), with t(G − 1) intervals (Cameron and Miller 2015).
+      - Seasons with uncorrected pre-1981 temperature are left out of the heat-based classes.
+      - δ = lnRR(stress tier) − lnRR(normal). At a control loss L_C the treatment loss is L_T = 1 − (1 − L_C)·e^δ, so the implied `m` = 1 − L_T ÷ L_C. L_C is Stream B's predicted loss for those seasons, as for `L_pred_streamB` in point 11.
+      - A tier counts as pooled only when at least 3 studies hold a season in that tier and at least 3 hold a normal season.
+      - Sensitivities: all comparisons, including the multi-season ones; and study fixed effects, where only studies with both a normal and a stress season inform δ.
+    - **Coverage** per practice × commodity × hazard: measured, pooled, seasons only, or none. Each cell gives the ERA rows and comparisons screened, usable and used, for the per-cell search record.
 
 ## Why
 
@@ -103,12 +133,15 @@ All four are descriptive. Only `hot_dry` severe keeps the same seasons at ±1 SE
 
 ## References
 
-Crossref-checked on 30 Nov 2026; Bado 2022 and Sivakumar 1988 on 2 Dec 2026; the Bado 2019 dataset DOI resolved through DataCite on 2 Dec 2026.
+Crossref-checked on 30 Nov 2026; Bado 2022 and Sivakumar 1988 on 2 Dec 2026; Adams 1997, Cameron and Miller 2015 and Steward 2018 (again) on 3 Dec 2026; the Bado 2019 dataset DOI resolved through DataCite on 2 Dec 2026. The ERA release has no DOI yet.
 
+- Adams DC, Gurevitch J, Rosenberg MS (1997). Resampling tests for meta-analysis of ecological data. *Ecology* 78(4): 1277-1283. <https://doi.org/10.1890/0012-9658(1997)078[1277:RTFMAO]2.0.CO;2>
 - Bado V, Fatondji D, Sanoussi Manzo ML, Gangashetty P (2019). Data on long-term effects of tillage, phosphorus fertilization and crop rotation on pearl millet–cowpea productivity in the West-African Sahel. ICRISAT Dataverse. <https://doi.org/10.21421/D2/AVKD0T> (DataCite)
 - Bado BV, Bationo A, Whitbread A, Tabo R, Sanoussi Manzo ML (2022). Improving the productivity of millet based cropping systems in the West African Sahel: experiences from a long-term experiment in Niger. *Agriculture, Ecosystems & Environment* 335: 107992. <https://doi.org/10.1016/j.agee.2022.107992>
 - Baskerville GL, Emin P (1969). Rapid estimation of heat accumulation from maximum and minimum temperatures. *Ecology* 50(3): 514-517. <https://doi.org/10.2307/1933912>
+- Cameron AC, Miller DL (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources* 50(2): 317-372. <https://doi.org/10.3368/jhr.50.2.317>
 - Efron B (1979). Bootstrap methods: another look at the jackknife. *The Annals of Statistics* 7(1): 1-26. <https://doi.org/10.1214/aos/1176344552>
+- ERA (2026). ERA compiled agricultural-outcome evidence (agronomy and livestock), release `version=2026.1`, 2 Jul 2026. CC BY 4.0. <https://digital-atlas.s3.amazonaws.com/era/data/releases/>
 - Funk C, Peterson P, Landsfeld M, et al. (2015). The climate hazards infrared precipitation with stations: a new environmental record for monitoring extremes. *Scientific Data* 2: 150066. <https://doi.org/10.1038/sdata.2015.66>
 - Gourdji SM, Sibley AM, Lobell DB (2013). Global crop exposure to critical high temperatures in the reproductive period: historical trends and future projections. *Environmental Research Letters* 8(2): 024041. <https://doi.org/10.1088/1748-9326/8/2/024041>
 - Muñoz-Sabater J, Dutra E, Agustí-Panareda A, et al. (2021). ERA5-Land: a state-of-the-art global reanalysis dataset for land applications. *Earth System Science Data* 13(9): 4349-4383. <https://doi.org/10.5194/essd-13-4349-2021>
