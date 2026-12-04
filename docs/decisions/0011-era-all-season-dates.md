@@ -1,6 +1,6 @@
 # 0011 Season dates for the all-ERA extension of D12
 
-**Status:** Draft, 3 Dec 2026. Pending expert review. Stream A3 wrote this before any climate download, as the orchestrator asked: Pete flagged that a single midpoint planting and harvest date is not enough. No climate data are fetched until the orchestrator approves this record.
+**Status:** Draft, 3 Dec 2026. Pending expert review. Stream A3 wrote this before any climate download, as the orchestrator asked: Pete flagged that a single midpoint planting and harvest date is not enough. The orchestrator approved it on 3 Dec 2026 and relayed Pete's answers to open points 1–3, which are now folded into points 1, 2 and 4. Every method choice remains Pending expert review.
 
 It extends decision 0008 (D12) from ERA's long-term experiments to all of ERA's paired treatment–control comparisons in sub-Saharan Africa. It covers only how each season's dates are set and how date uncertainty carries through to the stress tier. The tier rules themselves are unchanged (decisions 0001, 0009; 0008 points 4–6).
 
@@ -91,12 +91,14 @@ All points are Pending expert review.
 
 1. **Release.** Use ERA 2026.1 as published.
    - The local files match the release on rows and columns but not on bytes. The local parquet's md5 is `e78d37ff…` against the manifest's `71f2921b…`. The local CSV differs from the release CSV by 6.5 kB, probably from the release's fixes to cells that were not valid UTF-8.
-   - Before any run, the release parquet (`version=2026.1/era_compiled.parquet`, 7.97 MB, public, anonymous HTTPS) is downloaded and checked against the manifest md5, and the code pins it. This waits for approval.
+   - Pete approved the download ("Yes, download"). On 3 Dec 2026 the release parquet (`version=2026.1/era_compiled.parquet`, 7,966,255 bytes) was fetched with one anonymous HTTPS GET into its own new folder, outside the repo: `common_data/era/data/release_2026.1/`.
+   - Its md5 is `71f2921bea00d5fe5a72e29ed09295e5`, which matches the manifest. Its sha256 is `b3439c73932b1ba517222088280b9c0ec71469a58b68e9c39ae52839c50ecf03`. The code pins both and reads only this file.
+   - Every one of its 199,096 × 138 cells is identical to the local copy. Only the file encoding differs.
 
 2. **Issue #94 dates.** ERA published these on 24 Nov, but they are not part of release 2026.1. Proposed:
-   - Take the recovered planting and harvest dates for the 10 + 5 studies above from `issue94-date-audit.csv`, flagged `date_source = era_issue94`.
-   - Report `m` with and without them.
-   - Pete decides, since this goes beyond release 2026.1.
+   - Pete: "Yes, use flagged". Rows are flagged `recovered_94`, and a sensitivity run drops them.
+   - The audit file is keyed to ERA's source tables, not to compiled rows, so the dates are read from ERA's corrected source file (`agronomic_…_issue94-2026-11-23.json`, sha256 `c02bace9…`, the same object ERA published on 24 Nov).
+   - They are joined on study code, site, measurement year and crop (`Data.Out`: `B.Code`, `Site.ID`, `Time`, `Product`). A date is taken only where that key has exactly one planting range, and only for a compiled row with no planting date. Harvest is filled the same way.
    - Rows on hold (DK0117 planting) get no date and no estimate, following ERA's hold rule.
 
 3. **Which seasons can be tiered at all.** A season gets no tier, and is logged as screened but not used with its reason, if any of these applies:
@@ -104,18 +106,18 @@ All points are Pending expert review.
    - its planting year is 2 or more years from `M.Year.Start`, or its season length is negative (`date_year_conflict`). This is ERA's own "more than 1 year different" warning;
    - its planting window starts before 1981, when CHIRPS begins (`pre1981`). Drought cannot be tiered, and the heat tier would need uncorrected ERA5-Land, which the orchestrator ruled out on 30 Nov.
 
-4. **Planting range.** The plausible planting dates run from `Plant.Start` to `Plant.End`.
+4. **Planting range.** Pete: "you should have plant start and plant end dates – these capture the uncertainty in reporting (e.g. May = 1st May to 30th uncertainty window)".
+   - The plausible planting dates are exactly `Plant.Start` to `Plant.End`, as recorded. No range is reinterpreted or widened.
+   - Where start equals end, the date is precise. A lone date on the 1st is also treated as precise.
    - If `Plant.End` is missing, it is set to `Plant.Start`, as ERA does.
-   - Flags:
-     - `plant_month_only`: the range is the 1st to the last day of one month.
-     - `plant_multi_month`: the range covers two or more whole months.
-     - `plant_range_wide`: the range is over 30 days.
-   - A single date on the 1st is treated as month-only and widened to the whole month (`plant_day1_widened`). Pete to confirm this matches ERA extraction practice.
+   - The same applies to `Harvest.Start` and `Harvest.End`.
+   - Flags `plant_month_only` (the range is the 1st to the last day of one month), `plant_multi_month` (two or more whole months) and `plant_range_wide` (over 30 days) describe the data only. They change no range.
 
 5. **Narrowing planting with rainfall onset.** This follows ERA's `est_pday_rain` and `SLen`.
    - It applies where the reported range is at least 20 days wide.
    - Search CHIRPS v3 from `Plant.Start` − 5 days to `Plant.End`, using ERA's rule: the day after a 3-day sum first passes 30 mm; if none, 20 mm in the next 14 days, then 15 mm in the 14 after.
-   - The onset counts only if it falls inside the reported range, as in ERA's `SLen`.
+   - The onset counts only if it falls inside the reported range, as in ERA's `SLen`. ERA's two later 14-day windows always fall after `Plant.End`, so under that rule they never count, and they are not run.
+   - The onset day is the day after the first 3-day sum, ending on that day, passes 30 mm. ERA's `zoo::rollapply` call centres the sum and does not offset by `days_before`. This record keeps the rule as ERA describes it, not that indexing.
    - When it does, the planting range becomes onset to onset + 14 days, clipped to `Plant.End` (`plant_onset_narrowed`).
      - The 14 days allow for sowing after onset and for false starts. Farmers in the Sahel often sow over several weeks after the first rains (Marteau et al. 2011).
      - ERA's `est_pday2` uses ±14 days as its default spread.
@@ -163,9 +165,8 @@ All points are Pending expert review.
 
 ## Open points
 
-1. ERA practice for month-only and season-only dates: is "1st to last day of the month" the extraction rule, and is a lone 1st-of-month date a collapsed month? (Pete)
-2. Use the issue #94 recovered dates (point 2)? (Pete)
-3. Download the release parquet to pin 2026.1 by checksum (point 1)? (approval needed)
+Pete answered open points 1–3 on 3 Dec 2026 (points 1, 2 and 4 above).
+
 4. The 14-day spread after onset (point 5) and the 9-window grid (point 9) are judgment calls.
 5. Seasons where `M.Year` is 1 year after the planting year are kept, because the full dates carry the year. They are counted in the screen so the convention problem can go back to ERA if Pete wants.
 
