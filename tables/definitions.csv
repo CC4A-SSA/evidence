@@ -51,3 +51,19 @@ loss_basis,general,,,"The general rule, derived for maize and applied to this cr
 loss_basis,deferred,,,No parameters yet.
 review_status,Pending expert review,,,Proposed; not yet reviewed.
 review_status,accepted,,,Accepted for use.
+search_source,openalex_mistral,,,"OpenAlex through the Mistral evidence pipeline (target file, discover, screen, extract)."
+search_source,cgspace,,,"CGSpace, the CGIAR repository (cgspace.cgiar.org)."
+search_source,agris,,,"AGRIS, FAO's agricultural research database."
+search_source,dataverse_cgiar,,,CGIAR dataverses on Harvard Dataverse other than the three below.
+search_source,dataverse_cimmyt,,,CIMMYT Dataverse.
+search_source,dataverse_iita,,,IITA Dataverse.
+search_source,dataverse_icrisat,,,ICRISAT Dataverse.
+search_source,gardian,,,"GARDIAN, the CGIAR data search."
+search_source,era,,,"ERA (Evidence for Resilient Agriculture) data, queried by practice code."
+search_source,cc4a_systematic_review,,,"Namita's CC4A_Systematic_review (read-only): its source, study and effect tables."
+search_source,citation_chase,,,"Backward and forward citations of included papers and seeds (decision 0010, point 7)."
+search_source,web_search,,,"Web search or AI discovery tools. Not rerunnable: supplementary only, never counts towards the required sources (decision 0010, point 9)."
+search_source,rural_scan,,,"NbS Rural Scan registers, read at a pinned commit. Secondary."
+search_outcome,evidence,,,At least one accepted evidence-register row from a field setting with a within-site stress contrast for this cell.
+search_outcome,partial,,,"Rows exist only as proxies (artificial setting, normal dry season, pooled or meta-analysis without a stress split, mechanism, another commodity group), or the search was cut short; the note says which."
+search_outcome,searched_no_evidence,,,The search finished and found nothing usable for the cell.

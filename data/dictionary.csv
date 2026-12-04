@@ -100,3 +100,16 @@ deep_dive_log,hazard,text,yes,,"drought, heat, or both."
 deep_dive_log,why,text,yes,,Why the general rule is likely to be wrong for it.
 deep_dive_log,what_to_do,text,yes,,What the deep dive would consist of.
 deep_dive_log,status,text,yes,,"logged, in progress or done."
+search_log,search_id,text,yes,,"Identifier of the search run (SL-...). One search covering several cells has one row per cell, under the same search_id. Key: search_id, practice_id, commodity, hazard."
+search_log,practice_id,text,yes,practice register ID,Practice of the cell searched.
+search_log,commodity,text,yes,commodity list,"Commodity group of the cell, or general when the query had no commodity terms (it then covers every group the practice applies to)."
+search_log,hazard,text,yes,hazard,Hazard of the cell. A query naming both hazards is logged once per hazard.
+search_log,source,text,yes,search_source,"Database, repository or route searched (decision 0010, point 2)."
+search_log,query,text,yes,,"The query exactly as run, with filters; or, for a non-database route, what was read."
+search_log,date,text,yes,,"Date the search ran, YYYY-MM-DD."
+search_log,n_found,number,no,,Records returned after removing duplicates within this search. Empty when not recorded.
+search_log,n_screened,number,no,,Records screened on title and abstract.
+search_log,n_included,number,no,,Papers or datasets with at least one accepted evidence-register row for this cell.
+search_log,seed_recall,text,yes,,"Seeds the query retrieved, as k/n (for example 2/3); none when no seed was known."
+search_log,outcome,text,yes,search_outcome,"evidence, partial or searched_no_evidence (decision 0010, point 6)."
+search_log,notes,text,no,,"Title/abstract includes, papers extracted, why papers failed, ISSUES references, and anything cut short."
