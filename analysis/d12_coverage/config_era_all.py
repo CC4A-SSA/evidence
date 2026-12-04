@@ -44,7 +44,9 @@ SSA = set("AGO BEN BWA BFA BDI CPV CMR CAF TCD COM COD COG CIV DJI GNQ ERI SWZ E
 # mulch or green manure without tillage codes -> C2.1; no-till or min-till -> C2.2.
 PRACTICE_CODES = {
     "C1.1": {"b13"},  # AWD
-    "C1.2": {"b15"},  # SRI; DSR has no leaf
+    # C1.2: ERA has no DSR or SRI code (b15 does not exist in era_master_codes 2025-05-12). SRI
+    # appears only as treatment text under b37 (deficit irrigation) in AG0108 (Tanzania, irrigated).
+    "C1.2": set(),
     "C2.1": {"b11.1", "b11.2", "b11.3", "b12.1", "b12.2", "b12.3", "b27", "b27.1", "b27.2", "b27.3"},
     "C2.2": {"b38", "b39"},
     "C2.3": {"b28"},
