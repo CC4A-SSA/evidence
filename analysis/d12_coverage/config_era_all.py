@@ -9,19 +9,27 @@ from pathlib import Path
 import config as C
 
 ERA_DIR = Path("/Users/pstewarda/Documents/rprojects/common_data/era/data")
-# Local copies of the published ERA release version=2026.1 (era-data catalog/manifest.json,
-# published 2 Jul 2026, licence CC-BY-4.0). Matched on rows x columns; the release manifest's
-# checksums were not fetched.
-ERA_AG = ERA_DIR / "era_compiled-v1.0-mh_2025-07-24.1-sc_2025_01_30.1-ie_2025_08_11.1-2025-10-24.1.parquet"
-ERA_AG_SHA = "73351cf705f580b3a4c78a3f7479ce3ade2805f32c390116e2d959ca40c7f835"
+# ERA release version=2026.1, downloaded 3 Dec 2026 by one anonymous HTTPS GET from
+# https://digital-atlas.s3.amazonaws.com/era/data/releases/version=2026.1/era_compiled.parquet
+# into its own folder (decision 0011 point 1). md5 matches the release manifest. Untrusted data:
+# read as a table only. Cell-identical to the pipeline copy A1 used.
+ERA_AG = ERA_DIR / "release_2026.1" / "era_compiled.parquet"
+ERA_AG_MD5 = "71f2921bea00d5fe5a72e29ed09295e5"
+ERA_AG_SHA = "b3439c73932b1ba517222088280b9c0ec71469a58b68e9c39ae52839c50ecf03"
 ERA_AG_SHAPE = (199096, 138)
 ERA_LS = ERA_DIR / "era_compiled_ls-v1.0-mh_2025-03-19.2-sc_2025_01_30.1-ie_2025_05_09.2-2025-05-09.1.parquet"
 ERA_LS_SHA = "c017e4166d70b1aed857d60018909fdaddde7589f24f36f15259e407ecd86a85"
 ERA_LS_SHAPE = (6535, 138)
+# ERA issue #94 corrected source (published by ERA 24 Nov 2026; Pete: "Yes, use flagged").
+ISSUE94_JSON = Path("/Users/pstewarda/Documents/rprojects/_era-review/issue94-dates-2026-11-23/release/"
+                    "agronomic_majestic-hippo-2020-2025-04-11.1_industrious-elephant-2023-2025-05-09.2_issue94-2026-11-23.json")
+ISSUE94_SHA = "c02bace9352800d7f3c6c07303753efe36b2e5dce52728dc70ae03249da1f0cb"
+ISSUE94_HOLD_CODES = {"DK0117"}  # planting dates on hold: no date, no estimate (ERA hold rule)
 ERA_RELEASE = "2026.1"
 ERA_LICENCE = "CC-BY-4.0"
 
-OUT = C.LTE_DIR / "d12_era_all"
+# Next to (not inside) the LTE evidence folder: these rows are ERA 2026.1 (CC BY 4.0), not LTE data.
+OUT = C.LTE_DIR.parent / "d12_era_all"
 CLIMATE = OUT / "climate"
 CLIMATE_CELLS = OUT / "climate_2015_2024"
 
@@ -71,13 +79,28 @@ HEAT_WINDOW = {**C.HEAT_WINDOW,
                "potato": None, "yam": None, "sweet_potato": None}
 HEAT_UNCLASSIFIED = C.HEAT_UNCLASSIFIED | {"sweet_potato", "pigeon_pea", "taro", "banana", "sesame"}
 
-# Season window: planting midpoint to harvest midpoint; without a usable harvest date, the
-# crop's median planting-to-harvest days among SSA ERA yield rows that report both.
-MIN_CYCLE, MAX_CYCLE = 40, 400
-DEFAULT_CYCLE = 120  # crops with fewer than 10 rows reporting both dates
+# --- Season dates (decision 0011; all Pending expert review) -------------------------
+PRE_CHIRPS = "1981-01-01"     # CHIRPS v3 starts here; earlier windows get no tier
+PRECISE_DAYS = 7              # ERA: ranges <= 7 days count as precise when deriving cycle norms
+CYCLE_DERIVE_MIN = 30         # ERA: seasons < 30 days are dropped when deriving norms
+CYCLE_MIN_ROWS = 5            # ERA: a crop norm needs >= 5 rows
+CYCLE_SHORT = 50              # ERA: seasons <= 50 days are date errors
+CYCLE_REL_DIFF = 0.6          # ERA: > 60 % from the crop norm is a suspected date error
+DEFAULT_CYCLE = 120           # crops without a norm (flagged cycle_default)
+WIDE_DAYS = 30                # plant_range_wide flag
+YEAR_CONFLICT = 2             # |planting year - M.Year.Start| >= 2 -> date_year_conflict
+# Rainfall onset (ERA est_pday_rain / SLen): ranges >= 20 days; scan Plant.Start-5 .. Plant.End;
+# day after the first 3-day sum > 30 mm; must fall inside the reported range.
+ONSET_MIN_RANGE = 20
+ONSET_DAYS_BEFORE = 5
+ONSET_WIDTH = 3
+ONSET_MM = 30.0
+ONSET_SPREAD = 14             # narrowed planting range: onset .. onset + 14 (clipped to Plant.End)
 
 # Comparisons already in D12 (ERA LTE package, Sadore) are excluded by ERA study Code and site.
 MULTI_MIN_SEASONS = 3  # groups with >= 3 seasons go to the within-group m (needs 2 normal + 1 stress)
 
 # Pooled meta-regression (after Steward et al. 2018, AGEE 251:194-202).
 POOL_MIN_STUDIES = 3  # studies with a stress-tier season and studies with a normal season
+
+ISSUE94_DATES = OUT / "issue94_dates.csv"

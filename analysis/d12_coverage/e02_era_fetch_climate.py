@@ -1,26 +1,36 @@
-"""All-ERA step 2: daily climate at each point (season years) and at its 0.05 degree cell (2015-2024).
+"""All-ERA step 2: daily climate at each point for the years its season windows need, and at its
+0.05 degree cell (2015-2024, for the 0010 offsets).
 
-Same sources as D12 steps 2 and 2b: CHIRPS v3 daily RNL and CHIRTS-ERA5 from 1981 (toolkit
-fetch_direct, no GEE); ERA5-Land through Earth Engine only for points with a pre-1981 window
-(D12's pre-1981 route, flagged). Files are written once and skipped on rerun, so the job resumes.
-Split across workers with WORKER/N (point index modulo N). Run with the climate-toolkit venv:
+Sources as D12: CHIRPS v3 daily RNL and CHIRTS-ERA5 through the climate toolkit's fetch_direct (no GEE),
+called with date objects (the toolkit's fetch_data string-date bug does not apply). Pre-1981 seasons are
+not tiered (decision 0011, point 3), so there is no ERA5-Land route.
 
+Scope (decision 0011, point 10): per point, the union of every season's widest window, from
+Plant.Start - 5 days (onset search) to the latest possible window end (e01 fetch_start/fetch_end). The
+toolkit caches whole years, so each contiguous run of needed years is one request. Years between seasons
+that no window touches are not fetched.
+
+Resumable: a point file that already holds rain and Tmax for every needed day is skipped; otherwise the
+missing year runs are fetched and merged into it. Split across workers with WORKER N (point index mod N).
+
+    PY=../../../climate-toolkit/.venv/bin/python
     PYTHONPATH=../../../climate-toolkit $PY e02_era_fetch_climate.py CACHE_DIR [WORKER N]
 """
 
 import datetime as dt
 import sys
 import time
+from pathlib import Path
 
 import pandas as pd
 
-import config_era_all as E
-from climate_toolkit.fetch_data.direct_cloud import fetch_direct
-from climate_toolkit.fetch_data.fetch_data import fetch_data
-from s02b_fetch_offset_climate import cell_centre
+sys.path.insert(0, str(Path(__file__).parent))
+import config_era_all as E  # noqa: E402
+from climate_toolkit.fetch_data.direct_cloud import fetch_direct  # noqa: E402
+from s02b_fetch_offset_climate import cell_centre  # noqa: E402
 
-EE_PROJECT = "ee-peetmate"
-LAST = dt.date(2025, 12, 31)
+FIRST, LAST = dt.date(1981, 1, 1), dt.date(2025, 12, 31)
+NEED = ["rain_chirps3", "tmax_chirts", "tmin_chirts"]
 
 
 def retry(fn, tries=4):
@@ -34,32 +44,59 @@ def retry(fn, tries=4):
             time.sleep(30 * (i + 1))
 
 
+def needed_days(g):
+    days = set()
+    for a, b in zip(g["fetch_start"], g["fetch_end"]):
+        a, b = max(a.date(), FIRST), min(b.date(), LAST)
+        if a <= b:
+            days.update(pd.date_range(a, b, freq="D").date)
+    return days
+
+
+def year_runs(years):
+    runs, cur = [], []
+    for y in sorted(years):
+        if cur and y != cur[-1] + 1:
+            runs.append((cur[0], cur[-1]))
+            cur = []
+        cur.append(y)
+    if cur:
+        runs.append((cur[0], cur[-1]))
+    return runs
+
+
+def fetch_years(lat, lon, y0, y1, cache):
+    a, b = dt.date(y0, 1, 1), min(dt.date(y1, 12, 31), LAST)
+    c = retry(lambda: fetch_direct("chirps_v3_daily_rnl", location_coord=(lat, lon), date_from=a, date_to=b,
+                                   cache_dir=cache, verbose=False))
+    t = retry(lambda: fetch_direct("chirts_era5", location_coord=(lat, lon), date_from=a, date_to=b,
+                                   cache_dir=cache, verbose=False))
+    df = pd.concat([c.rename(columns={"precipitation": "rain_chirps3"}).set_index("date"),
+                    t.rename(columns={"Tmax": "tmax_chirts", "Tmin": "tmin_chirts"}).set_index("date")], axis=1)
+    df.index = pd.to_datetime(df.index)
+    return df[~df.index.duplicated()]
+
+
 def point(lat, lon, g, cache):
     out = E.CLIMATE / f"{lat:.4f}_{lon:.4f}.csv"
+    days = needed_days(g)
+    have = pd.DataFrame()
     if out.exists():
+        have = pd.read_csv(out, parse_dates=["date"]).set_index("date")
+        ok = have.dropna(subset=[c for c in NEED if c in have.columns]) if set(NEED) <= set(have.columns) else have.iloc[:0]
+        missing = days - set(ok.index.date)
+    else:
+        missing = days
+    if not missing:
         return "have"
-    a = g["window_start"].min().date().replace(month=1, day=1)
-    b = min(g["window_end"].max().date().replace(month=12, day=31), LAST)
-    frames = []
-    if a < dt.date(1981, 1, 1):
-        e = retry(lambda: fetch_data("era5_land", location_coord=(lat, lon),
-                                     variables=["precipitation", "max_temperature", "min_temperature"],
-                                     date_from=a, date_to=b, cache_dir=cache, verbose=False,
-                                     ee_project_id=EE_PROJECT))
-        frames.append(e.rename(columns={"precipitation": "rain_era5l", "max_temperature": "tmax_era5l",
-                                        "min_temperature": "tmin_era5l"}).set_index("date"))
-    if b >= dt.date(1981, 1, 1):
-        a81 = max(a, dt.date(1981, 1, 1))
-        c = retry(lambda: fetch_direct("chirps_v3_daily_rnl", location_coord=(lat, lon), date_from=a81,
-                                       date_to=b, cache_dir=cache, verbose=False))
-        frames.append(c.rename(columns={"precipitation": "rain_chirps3"}).set_index("date"))
-        t = retry(lambda: fetch_direct("chirts_era5", location_coord=(lat, lon), date_from=a81, date_to=b,
-                                       cache_dir=cache, verbose=False))
-        frames.append(t.rename(columns={"Tmax": "tmax_chirts", "Tmin": "tmin_chirts"}).set_index("date"))
-    df = pd.concat([f[~f.index.duplicated()] for f in frames], axis=1).sort_index()
-    df.index = pd.to_datetime(df.index)
-    df.to_csv(out, index_label="date")
-    return f"done {a} {b} {len(df)}"
+    runs = year_runs({d.year for d in missing})
+    frames = [fetch_years(lat, lon, y0, y1, cache) for y0, y1 in runs]
+    df = pd.concat([have[[c for c in have.columns if c in NEED]]] + frames) if len(have) else pd.concat(frames)
+    df = df[~df.index.duplicated(keep="last")].sort_index()
+    tmp = out.with_suffix(".tmp")
+    df.to_csv(tmp, index_label="date")
+    tmp.replace(out)  # atomic: an interrupted write never leaves a half file
+    return f"fetched {runs} ({len(missing)} days missing before)"
 
 
 def cell(lat, lon, cache):
@@ -71,15 +108,18 @@ def cell(lat, lon, cache):
                                    cache_dir=cache, verbose=False)).set_index("date")
     r = retry(lambda: fetch_direct("chirps_v3_daily_rnl", location_coord=(lat, lon), date_from=a, date_to=b,
                                    cache_dir=cache, verbose=False)).set_index("date")
-    t.join(r.rename(columns={"precipitation": "rain"}), how="outer").to_csv(out, index_label="date")
-    return "done"
+    tmp = out.with_suffix(".tmp")
+    t.join(r.rename(columns={"precipitation": "rain"}), how="outer").to_csv(tmp, index_label="date")
+    tmp.replace(out)
+    return "fetched"
 
 
 def main(cache, worker=0, n=1):
-    s = pd.read_csv(E.OUT / "site_seasons.csv", parse_dates=["window_start", "window_end"])
+    s = pd.read_csv(E.OUT / "site_seasons.csv", parse_dates=["fetch_start", "fetch_end"])
     E.CLIMATE.mkdir(parents=True, exist_ok=True)
     E.CLIMATE_CELLS.mkdir(parents=True, exist_ok=True)
     pts = sorted(s.groupby(["lat", "lon"]).groups.items())
+    print(f"worker {worker}/{n}: {sum(1 for i in range(len(pts)) if i % n == worker)} of {len(pts)} points", flush=True)
     for i, ((lat, lon), idx) in enumerate(pts):
         if i % n != worker:
             continue
@@ -90,6 +130,7 @@ def main(cache, worker=0, n=1):
             print(i, lat, lon, a, "| cell", b, f"| {time.time() - t0:.0f}s", flush=True)
         except Exception as e:  # keep going; a rerun retries the missing points
             print(i, lat, lon, "FAILED", type(e).__name__, str(e)[:200], flush=True)
+    print(f"worker {worker} finished", flush=True)
 
 
 if __name__ == "__main__":
