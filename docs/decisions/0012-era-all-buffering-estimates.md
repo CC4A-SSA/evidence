@@ -45,7 +45,70 @@ All points are Pending expert review.
 
 ## Results
 
-To be filled after the full run on 3 Dec 2026.
+Full run on 3 Dec 2026. All numbers are Pending expert review. Outputs are in `d12_era_all/` (main run) and its `sens_*` subfolders.
+
+**Climate.** All 255 points were fetched with no failures (CHIRPS v3, CHIRTS-ERA5), plus 243 cells for 2015–2024. Every point has a 0010 Tmax offset by regression-kriging: median +0.45 °C (range −1.36 to +3.77), SE 0.20–0.52 °C.
+
+**Seasons (1,018 site-seasons; 335 with reported harvest, 683 imputed).**
+- 736 (72 %) are date-stable over the 9 windows, and 327 were narrowed by onset. Without narrowing (full reported range), 649 are stable.
+- Drought tier stable: 833. Heat tier stable: 892.
+- Hazard class at the central window (stable count in brackets):
+
+  | Class | Central | Stable |
+  |---|---|---|
+  | normal | 296 | 235 |
+  | heat | 436 | 325 |
+  | hot_dry | 123 | 73 |
+  | drought | 93 | 56 |
+  | excess | 68 | 46 |
+
+- The heat tier moves under the ±1 SE offset in 188 seasons (119 of them date-stable). Those cells are flagged in `cell_stability.csv`.
+- 33 site-seasons use issue #94 dates, 2 use est_pday planting and 11 use the default cycle length.
+
+**Within-trial `m` (main run).** 17 trial × tier rows are estimable, from 7 practice × trial combinations at 6 ERA sites (6 studies). All are maize, and all are heat or hot_dry:
+- C2.2 (conservation agriculture) heat: 4 trials, cell median `m` 0.37. Trials range 0.21–0.54 (Zimuto, Balaka, Lemu, Manwende).
+- C2.2 hot_dry: 2 trials, median 0.48. Zimuto gives 0.48 for "any" but −0.31 for "extreme". Chikato gives 5.07, because its treatment yielded more in the stress season than in normal seasons.
+- C3.2 heat: 1 trial (IITA Mbalmayo), 0.38.
+- C2.1 heat: 1 trial (Balaka), −1.67. It has no cell median because its control loss is under 20 %.
+- No drought `m` is estimable in the main run. The drought-stressed groups lack 2 date-stable normal seasons.
+- `m` > 1 and `m` < 0 are reported as computed (D12 estimator). Pending expert review.
+
+**Attribution caveat (heat).** In heat-moderate seasons the controls lost 13–42 % against their own normal seasons. Stream B predicts 1–5 % for those seasons, so most of the observed loss is probably not heat. Because the predicted moderate-heat loss is below 10 %, no pooled `m` is implied for heat-moderate tiers (`m_implied` empty).
+
+**Pooled (main run, single-season comparisons, study random effect).** 16 practice × crop × hazard × tier rows meet the minimum of ≥3 stress and ≥3 normal studies. Most δ intervals include 0. Two lie wholly below 0, meaning the practice did relatively worse under stress:
+- C2.2 maize hot_dry: δ −0.56 [−1.04, −0.09], 6 vs 20 studies, implied `m` −0.46.
+- C3.2 maize drought: δ −0.88 [−1.75, −0.01], 3 vs 4 studies, implied `m` −0.41.
+- Other rows:
+  - C2.1 maize drought: δ −0.00 [−0.18, 0.18], 5 vs 28 studies.
+  - C2.2 maize heat: δ −0.09 [−0.27, 0.10], 16 vs 20 studies.
+  - C3.2 maize heat: δ 0.32 [−0.30, 0.94].
+- The `all` scope (multi-season groups added) gives the same signs. C3.2 maize drought stays below 0 (δ −0.61 [−1.01, −0.22], 7 vs 12 studies). C2.2 maize hot_dry moves to −0.06 [−0.25, 0.14].
+- Within-study rows (A1's specification) all include 0.
+
+**Coverage (main run, 183 practice × commodity × hazard rows).**
+
+| Hazard | measured | pooled | seasons_only | none |
+|---|---|---|---|---|
+| drought | 0 | 3 | 8 | 172 |
+| heat | 3 | 0 | 24 | 156 |
+| hot_dry | 1 | 1 | 11 | 170 |
+
+- Measured: C2.1, C2.2 and C3.2 maize heat; C2.2 maize hot_dry.
+- Pooled: C2.1, C3.2 maize drought; C2.2 rice drought; C2.1 maize hot_dry.
+- Rice: Stream B predicts total loss in drought-tier seasons (L_C = 1.0), so rice-drought `m` is 0 by construction. This goes to Stream B.
+
+**Sensitivities.**
+- `sens_no94`: same estimable set and medians as the main run. Pooled δ changes by 0.01 or less.
+- `sens_reported_range`: same within-trial set. Pooled C2.2 maize hot_dry −0.62 [−1.14, −0.09]. C2.1 hot_dry and C2.2 rice drought drop below the study minimum.
+- `sens_central` (no date filter): 37 estimable trial × tier rows from 14 sites. It adds drought: C2.1 maize (Embu, `m` 2.09), C2.1 sorghum (Kachwekano, 0.17) and C3.3 maize (Mafiga, 0.12). It also adds C2.2 heat trials (7, median 0.40) and hot_dry trials (5, median 0.07). These come only from seasons that are not date-stable, so they stay out of the main estimate.
+
+**Search log.** `search_log_era.csv` has 126 rows (63 cells × 2 hazards):
+- drought: 1 evidence, 11 partial, 51 searched_no_evidence.
+- heat: 3 evidence, 8 partial, 52 searched_no_evidence.
+- C2.2 cereal drought is "evidence" only through hot_dry, which counts under both hazards (decision 0010).
+- Livestock products with no CC4A group (poultry, pig, fish and others) are screened but sit in no cell.
+
+**Gaps for Stream B.** No drought threshold for cowpea or potato. No heat threshold for taro, banana or sesame. Rice drought L_C = 1.0 and the moderate-heat predictions (above) need a look.
 
 ## References
 
