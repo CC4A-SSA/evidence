@@ -132,7 +132,7 @@ All points are Pending expert review.
    - **Harvest reported, season length plausible:** the plausible ends are `Harvest.Start`, the midpoint and `Harvest.End`. If `Harvest.End` is missing, it is set to `Harvest.Start`.
    - **Harvest missing, or season length implausible** (point 8): end = planting + the crop's season length (`harvest_imputed`).
      - The season length is the crop's 25th, 50th and 75th percentile, computed as ERA does: rows with both ranges ≤ 7 days wide and seasons ≥ 30 days. Here they are taken from the sub-Saharan rows, and a crop needs at least 5 rows.
-     - A crop with fewer rows uses its cc4a-hazards crop-calendar length if one exists, else 120 days. These are flagged `cycle_default`.
+     - A crop with fewer rows uses 100, 120 and 140 days, flagged `cycle_default`; cc4a-hazards has no crop-calendar length table to draw on. On 3 Dec 2026, 12 crops had their own norm, for example maize 109 / 134 / 149 days from 266 rows (`d12_era_all/cycle_norms.csv`).
      - Sacks et al. (2010) give global planting and harvest calendars, against which these lengths can be checked.
 
 8. **Season-length check.**
@@ -155,6 +155,8 @@ All points are Pending expert review.
     - The flags above, `date_source` (`era_2026.1`, `era_issue94`, `est_pday`), and the plausible planting and end ranges.
     - Per hazard: tier at the central window, the set of tiers across the 9 windows, and `date_stable`.
     - Counts of seasons dropped at each step go to the screen and to the search-log rows.
+
+12. **Crops Stream B cannot tier.** In `crop_thresholds_inputs.csv`, cowpea and potato have no rain requirement, so they get no drought tier. Taro, banana and sesame have no heat threshold, so they get no heat tier. Their seasons are screened and kept, but they are unclassified for that hazard. This is a gap in the thresholds table, not a date rule.
 
 ## Why
 
