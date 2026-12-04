@@ -17,3 +17,20 @@ $PY s05_coverage.py                                             # coverage map
 ```
 
 Parameters (tiers, day rule, hot_dry switch, estimator floors) are in `config.py`.
+
+## All-ERA extension (0008 point 12; season dates: decision 0011) — stream A3
+
+The same tiers and estimator, applied to every ERA 2026.1 paired comparison (CC BY 4.0; the release parquet pinned by md5) for the 12 in-scope practices at SSA sites. Season dates follow decision 0011: ERA's recorded planting and harvest ranges, issue #94 recovered dates (flagged), ERA's nearby fill and season-length rules, CHIRPS onset narrowing, and a 3 × 3 window grid so a season counts only if its class is date-stable. Comparisons already in D12 are left out. Outputs go to `Adaptation & Production Benefits/d12_era_all/` (next to LTE evidence); sensitivities in its `sens_central/`, `sens_reported_range/` and `sens_no94/` subfolders. Parameters and the practice-code crosswalk are in `config_era_all.py`.
+
+```
+PY=../../../climate-toolkit/.venv/bin/python
+python -I e00_date_profile.py                                          # date profile quoted in 0011 (prints only)
+python -I e00b_issue94_dates.py                                        # issue #94 dates from ERA's corrected source
+python -I e01_era_screen.py                                            # screen, season dates and flags, comparison groups
+PYTHONPATH=../../../climate-toolkit $PY -u e02_era_fetch_climate.py CACHE_DIR [WORKER N]  # climate for the needed years (log to local disk, not OneDrive)
+../../../cc4a-hazards/.venv/bin/python e03a_era_offsets.py             # 0010 offsets (s03a unchanged)
+python -I e03_era_classify_estimate.py                                 # 9-window tiers, date stability, s04 m (main + sensitivities)
+for r in "" sens_central sens_reported_range sens_no94; do python -I e04_era_pooled.py single $r; python -I e04_era_pooled.py all $r; done  # REML, study random intercept
+python -I e05_era_coverage.py [run]                                    # coverage table (main or a sensitivity folder)
+python -I e06_era_search_log.py                                        # search_log rows for the ERA source (decision 0010 schema)
+```

@@ -1,0 +1,120 @@
+# 0012 Buffering estimates from all ERA paired comparisons in sub-Saharan Africa
+
+**Status:** Draft, 3 Dec 2026. Pending expert review. Written by stream A3, which took over point 12 of decision 0008 from A1. Season dates and date stability follow decision 0011, approved by the orchestrator on 3 Dec 2026. This record covers what happens after the tiers: which seasons enter `m`, the pooled model, double counting, the coverage table and the search-log rows. Code: `analysis/d12_coverage/e01`–`e06` (run order in its README). Outputs are internal, in OneDrive `Technical Development/Adaptation & Production Benefits/d12_era_all/`, until Pete has seen them.
+
+## Decision
+
+All points are Pending expert review.
+
+1. **Data and practices.**
+   - ERA release 2026.1 (CC BY 4.0), pinned by md5 (0011, point 1).
+   - Practice codes as in A1's crosswalk (`config_era_all.py`, `PRACTICE_CODES`), with one correction: C1.2 has no ERA code. `b15` does not exist in ERA's master codes. SRI appears only as treatment text under `b37` (deficit irrigation) in one SSA study, AG0108 (Tanzania, 2 irrigated seasons), and rice gets no heat tier (cc4a-hazards 0007).
+   - Bundles are kept and their share is reported.
+
+2. **No double counting.** ERA comparisons already in D12 (the ERA LTE package, matched on study code and site) are left out. This affects 12 C2.1 rows. Sadoré is not an ERA study.
+
+3. **Which seasons count.** Only date-stable seasons (0011, point 9) carry a hazard class in the main run. Stress classes are drought, heat and hot_dry (decision 0009), at the moderate, severe and extreme tiers. A normal season has stable "none" for drought and heat and no excess rain. The heat ±1 SE offset check from D12 is kept, and cells whose membership moves are flagged (`cell_stability.csv`).
+
+4. **Within-trial `m` (measured).**
+   - For ERA comparison groups (study × site × crop × practice × treatment and control description) with at least 3 seasons, the D12 estimator runs unchanged (`s04_estimate`). It needs at least 2 normal seasons and at least 1 stressed season, and an `m` is reported only when the control loses at least 10 %.
+   - The cell median uses trials with a control loss of at least 20 %, as in D12.
+
+5. **Pooled.**
+   - Every other usable comparison-season (single-season groups; the multi-season groups enter in the `all` sensitivity) goes into a meta-regression of lnRR = ln(treatment / control yield) on tier dummies, with normal seasons as the reference, per practice × crop × hazard.
+   - The model is a linear mixed model with a random intercept per ERA study, fitted by REML (`e04_era_pooled.reml_ri`), after Steward et al. (2018). Residual variance is σ²/w, with replicate weights w = Rep/2 (Adams et al. 1997). Intervals use t(G − 1), where G is the number of studies.
+     - A1 had planned weighted least squares with study-clustered errors (Cameron & Miller 2015). The random intercept is what the orchestrator's brief asks for. A1's within-study (study fixed effects) specification is kept as a robustness row.
+   - **Converting to `m`:** δ = lnRR(stress) − lnRR(normal). At the control loss L_C, L_T = 1 − (1 − L_C)·e^δ and `m` = 1 − L_T / L_C. L_C is Stream B's predicted loss for those seasons (`s04_estimate.predicted_loss`).
+   - A tier counts as **pooled** only with at least 3 studies holding a stable season in that tier and at least 3 holding a stable normal season.
+
+6. **Sensitivities**, each in its own folder:
+   - `sens_central`: every season at its central window, with no date filter.
+   - `sens_reported_range`: date stability over the full reported planting range, with no onset narrowing.
+   - `sens_no94`: the main run without seasons that use issue #94 recovered dates.
+
+7. **Coverage table** (practice × commodity × hazard):
+   - **Status:** measured, pooled, seasons_only or none.
+   - **Counts:** ERA rows, comparisons and studies screened, usable and used; stress seasons at the central window and how many of them are date-stable; trial `m` medians; pooled δ and implied `m`.
+
+8. **Search-log rows** (decision 0010 schema, source `era`). One row per applicable practice × commodity group × hazard (drought, heat), with hot_dry counted under both.
+   - `n_found` = `n_screened` = ERA comparisons screened.
+   - `n_included` = studies entering a measured or pooled estimate.
+   - **Outcome:** evidence if measured; partial if only pooled (a stress contrast between sites) or if stress seasons are classified but cannot be estimated; searched_no_evidence otherwise.
+   - These outcomes are provisional until rows enter the evidence register, which the orchestrator decides.
+   - ERA crops with no CC4A commodity row (for example coffee, cocoa, sugar cane, cotton, teff) are grouped for the log only (`e06_era_search_log.EXTRA_GROUP`). They are screened but not used, because they have no Stream B thresholds.
+   - Practices with nothing to screen get a row with the reason: C4.1 has no ERA code; C1.2 as in point 1; G1.1, G1.2 and G2.1 are livestock records without field season dates, or pen trials.
+
+## Results
+
+Full run on 3 Dec 2026. All numbers are Pending expert review. Outputs are in `d12_era_all/` (main run) and its `sens_*` subfolders.
+
+**Climate.** All 255 points were fetched with no failures (CHIRPS v3, CHIRTS-ERA5), plus 243 cells for 2015–2024. Every point has a 0010 Tmax offset by regression-kriging: median +0.45 °C (range −1.36 to +3.77), SE 0.20–0.52 °C.
+
+**Seasons (1,018 site-seasons; 335 with reported harvest, 683 imputed).**
+- 736 (72 %) are date-stable over the 9 windows, and 327 were narrowed by onset. Without narrowing (full reported range), 649 are stable.
+- Drought tier stable: 833. Heat tier stable: 892.
+- Hazard class at the central window (stable count in brackets):
+
+  | Class | Central | Stable |
+  |---|---|---|
+  | normal | 296 | 235 |
+  | heat | 436 | 325 |
+  | hot_dry | 123 | 73 |
+  | drought | 93 | 56 |
+  | excess | 68 | 46 |
+
+- The heat tier moves under the ±1 SE offset in 188 seasons (119 of them date-stable). Those cells are flagged in `cell_stability.csv`.
+- 33 site-seasons use issue #94 dates, 2 use est_pday planting and 11 use the default cycle length.
+
+**Within-trial `m` (main run).** 17 trial × tier rows are estimable, from 7 practice × trial combinations at 6 ERA sites (6 studies). All are maize, and all are heat or hot_dry:
+- C2.2 (conservation agriculture) heat: 4 trials, cell median `m` 0.37. Trials range 0.21–0.54 (Zimuto, Balaka, Lemu, Manwende).
+- C2.2 hot_dry: 2 trials, median 0.48. Zimuto gives 0.48 for "any" but −0.31 for "extreme". Chikato gives 5.07, because its treatment yielded more in the stress season than in normal seasons.
+- C3.2 heat: 1 trial (IITA Mbalmayo), 0.38.
+- C2.1 heat: 1 trial (Balaka), −1.67. It has no cell median because its control loss is under 20 %.
+- No drought `m` is estimable in the main run. The drought-stressed groups lack 2 date-stable normal seasons.
+- `m` > 1 and `m` < 0 are reported as computed (D12 estimator). Pending expert review.
+
+**Attribution caveat (heat).** In heat-moderate seasons the controls lost 13–42 % against their own normal seasons. Stream B predicts 1–5 % for those seasons, so most of the observed loss is probably not heat. Because the predicted moderate-heat loss is below 10 %, no pooled `m` is implied for heat-moderate tiers (`m_implied` empty).
+
+**Pooled (main run, single-season comparisons, study random effect).** 16 practice × crop × hazard × tier rows meet the minimum of ≥3 stress and ≥3 normal studies. Most δ intervals include 0. Two lie wholly below 0, meaning the practice did relatively worse under stress:
+- C2.2 maize hot_dry: δ −0.56 [−1.04, −0.09], 6 vs 20 studies, implied `m` −0.46.
+- C3.2 maize drought: δ −0.88 [−1.75, −0.01], 3 vs 4 studies, implied `m` −0.41.
+- Other rows:
+  - C2.1 maize drought: δ −0.00 [−0.18, 0.18], 5 vs 28 studies.
+  - C2.2 maize heat: δ −0.09 [−0.27, 0.10], 16 vs 20 studies.
+  - C3.2 maize heat: δ 0.32 [−0.30, 0.94].
+- The `all` scope (multi-season groups added) gives the same signs. C3.2 maize drought stays below 0 (δ −0.61 [−1.01, −0.22], 7 vs 12 studies). C2.2 maize hot_dry moves to −0.06 [−0.25, 0.14].
+- Within-study rows (A1's specification) all include 0.
+
+**Coverage (main run, 183 practice × commodity × hazard rows).**
+
+| Hazard | measured | pooled | seasons_only | none |
+|---|---|---|---|---|
+| drought | 0 | 3 | 8 | 172 |
+| heat | 3 | 0 | 24 | 156 |
+| hot_dry | 1 | 1 | 11 | 170 |
+
+- Measured: C2.1, C2.2 and C3.2 maize heat; C2.2 maize hot_dry.
+- Pooled: C2.1, C3.2 maize drought; C2.2 rice drought; C2.1 maize hot_dry.
+- Rice: Stream B predicts total loss in drought-tier seasons (L_C = 1.0), so rice-drought `m` is 0 by construction. This goes to Stream B.
+
+**Sensitivities.**
+- `sens_no94`: same estimable set and medians as the main run. Pooled δ changes by 0.01 or less.
+- `sens_reported_range`: same within-trial set. Pooled C2.2 maize hot_dry −0.62 [−1.14, −0.09]. C2.1 hot_dry and C2.2 rice drought drop below the study minimum.
+- `sens_central` (no date filter): 37 estimable trial × tier rows from 14 sites. It adds drought: C2.1 maize (Embu, `m` 2.09), C2.1 sorghum (Kachwekano, 0.17) and C3.3 maize (Mafiga, 0.12). It also adds C2.2 heat trials (7, median 0.40) and hot_dry trials (5, median 0.07). These come only from seasons that are not date-stable, so they stay out of the main estimate.
+
+**Search log.** `search_log_era.csv` has 126 rows (63 cells × 2 hazards):
+- drought: 1 evidence, 11 partial, 51 searched_no_evidence.
+- heat: 3 evidence, 8 partial, 52 searched_no_evidence.
+- C2.2 cereal drought is "evidence" only through hot_dry, which counts under both hazards (decision 0010).
+- Livestock products with no CC4A group (poultry, pig, fish and others) are screened but sit in no cell.
+
+**Gaps for Stream B.** No drought threshold for cowpea or potato. No heat threshold for taro, banana or sesame. Rice drought L_C = 1.0 and the moderate-heat predictions (above) need a look.
+
+## References
+
+Crossref-checked on 3 Dec 2026 (Adams 1997 and Cameron & Miller 2015 rechecked; A1 first checked them for 0008).
+
+- Adams DC, Gurevitch J, Rosenberg MS (1997). Resampling tests for meta-analysis of ecological data. *Ecology* 78(4): 1277-1283. <https://doi.org/10.1890/0012-9658(1997)078[1277:RTFMAO]2.0.CO;2>
+- Cameron AC, Miller DL (2015). A practitioner's guide to cluster-robust inference. *Journal of Human Resources* 50(2): 317-372. <https://doi.org/10.3368/jhr.50.2.317>
+- Hedges LV, Gurevitch J, Curtis PS (1999). The meta-analysis of response ratios in experimental ecology. *Ecology* 80(4): 1150-1156. <https://doi.org/10.1890/0012-9658(1999)080[1150:TMAORR]2.0.CO;2>
+- Steward PR, Dougill AJ, Thierfelder C, Pittelkow CM, Stringer LC, Kudzala M, Shackelford GE (2018). The adaptive capacity of maize-based conservation agriculture systems to climate stress in tropical and subtropical environments: a meta-regression of yields. *Agriculture, Ecosystems & Environment* 251: 194-202. <https://doi.org/10.1016/j.agee.2017.09.019>
