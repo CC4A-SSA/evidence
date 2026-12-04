@@ -190,6 +190,60 @@ The orchestrator adds a check to `build.py` so that every applicable cell with n
 
 Several of these cells already have register rows from A1's trials and the phase-1 reads, for example C2.2 × cereal × drought with 35 rows. They will not show as empty, but they still have no rerunnable search behind them.
 
+### Gap pass, repositories (3 Dec 2026, later the same day)
+
+A2 searched five repositories for all 24 practice × hazard pairs, using `commodity=general`, anonymous and read-only access, and the simple-search-box form from point 3. The pass added 168 `search_log` rows (`SL-GP-*`), so the log now has 213. Hits and screening are in `Adaptation synthesis evidence/gap_pass_2026-12-03/` (OneDrive, not git).
+
+| Source | How | Result |
+|---|---|---|
+| CGSpace | DSpace REST API | 59 to 3,618 records per pair. The top 30 by relevance were screened (cap). |
+| CGIAR Dataverse (Harvard, subtree CGIAR) | Search API | 20 datasets across 6 pairs, all screened. |
+| CIMMYT Dataverse | Public search page (the API asks for a key) | 6 datasets across 4 pairs, all screened. |
+| ICRISAT Dataverse | Public search page (the API asks for a key) | 0 for every pair. |
+| IITA data portal | CKAN API, one sub-query per term pair (CKAN drops bracketed OR groups) | 1 dataset for C2.2 × drought, excluded as an adoption survey. |
+| GARDIAN | Public page in a browser | GARDIAN ignores AND/OR and ranks by relevance, so its totals are not match counts. Top 18 titles screened per pair. |
+| AGRIS | Not reachable | Cloudflare challenge (HTTP 403) on 3 Dec. Not bypassed. Rows logged with outcome `partial`. |
+
+The screen covered titles and abstracts, with titles only for GARDIAN and the dataset pages. It was done by a Claude subagent against the A2 criteria and checked by A2. Pending expert review.
+
+**What the screen found:**
+
+- 25 keep or proxy records, plus about 45 maybe.
+- No full text has been read yet, so `n_included` is 0 and the rows with keepers are `partial`.
+- **Keepers worth reading first:**
+  - Tuong 2002, establishment × drought in lowland rice, C1.2: A2c's seed, missed by A2c's OpenAlex run.
+  - Dataset DVN/G4QLNP, drought resistance of maize in Gliricidia systems, C3.2.
+  - Dataset DVN/LVYJQG, rice establishment × drought, C1.2.
+  - Two CIMMYT on-farm datasets on CA × drought-tolerant maize (Malawi, Mozambique), C2.2.
+  - A CIMMYT large on-farm dataset of zero against conventional tillage × irrigation in wheat (eastern India), C2.2 × heat.
+- C4.1 (ERW) found nothing for either hazard. Heat found little outside C3.3 and G2.1.
+
+**Cell status after the pass, out of 126:**
+
+| Status | Cells |
+|---|---|
+| A hazard_mitigation row | 5 |
+| A rerunnable database search on record (build check) | 121 |
+| Only routes that cannot be rerun | 0 |
+| Meeting the standard in point 6 | 0 |
+
+No cell meets the standard yet, for four reasons:
+
+- AGRIS cannot be reached;
+- ERA rows are due from A3;
+- Namita's review has not run its searches;
+- OpenAlex rows exist for only 12 cells, and no citation chase has been done.
+
+**OpenAlex targets drafted (not run).** There are 10 targets, A2e to A2m and A2d2, in `gap_pass_2026-12-03/targets_draft/`. Together they cover every practice × hazard pair with no OpenAlex row, and A2d2 replaces A2d's drought strings.
+
+- A2d2's strings retrieved all 3 seeds in an OpenAlex pre-test on 3 Dec.
+- The pre-test of the other targets was cut short by OpenAlex rate limits (HTTP 429). Their recall will come from the runner's discover step.
+
+**Finding from the seed tests:** many seeds report the stress split only in the full text. Their abstracts carry no drought or heat term: Sida 2018, Akinnifesi 2006, Cambron 2024, Kätterer 2019, Deines 2022. No title/abstract string can retrieve them. Two consequences:
+
+- For these practices the 90 % recall target in point 4 can only be reached through the citation chase in point 7.3, or by dropping the hazard block (which multiplies hits).
+- Seeds should be chosen from papers that name the stress in the abstract, with full-text-only papers recorded as chase checks. Pending expert review.
+
 ## What changes if accepted
 
 - `data/search_log.csv` becomes the record behind every empty cell, and every new search adds rows.
