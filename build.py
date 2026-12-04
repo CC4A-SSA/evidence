@@ -27,9 +27,10 @@ DATA = os.path.join(HERE, "data")
 TABLES = os.path.join(HERE, "tables")
 
 COPIED = ["yield_benefit", "hazard_mitigation", "applicability", "evidence_register", "sources",
-          "deep_dive_log", "definitions", "commodities", "practices_in_scope", "loss_functions"]
+          "deep_dive_log", "definitions", "commodities", "practices_in_scope", "loss_functions",
+          "search_log"]
 CHECKED = ["yield_benefit", "hazard_mitigation", "hazard_loss", "applicability", "evidence_register",
-           "sources", "crop_thresholds", "deep_dive_log", "loss_functions"]
+           "sources", "crop_thresholds", "deep_dive_log", "loss_functions", "search_log"]
 KEYS = {"yield_benefit": ["practice_id", "commodity"],
         "hazard_mitigation": ["practice_id", "commodity", "hazard", "stress_level"],
         "hazard_loss": ["commodity", "hazard", "stress_level"],
@@ -37,7 +38,8 @@ KEYS = {"yield_benefit": ["practice_id", "commodity"],
         "applicability": ["practice_id", "commodity_group"],
         "evidence_register": ["evidence_id"],
         "sources": ["source_id"],
-        "crop_thresholds": ["commodity"]}
+        "crop_thresholds": ["commodity"],
+        "search_log": ["search_id", "practice_id", "commodity", "hazard", "source"]}
 
 
 def read(folder, name):
@@ -226,8 +228,29 @@ def check(folder):
             if f["hazard"] == "drought" and f["form"] == "ky_shortfall" and abs(num(f["param_high"]) - 1 / (1 - zero)) > 1e-9:
                 errs.append(f"loss_functions: {f['commodity']} drought param_high should be 1 / (1 - drought_zero_yield_at) (decision 0002, 25 Nov amendment)")
 
+    # decision 0010: an applicable cell with no hazard_mitigation row must have a search_log row
+    group_of = {r["commodity"]: (r["commodity_group"] or r["commodity"]) for r in t["commodities"]}
+    with_m = {(r["practice_id"], group_of.get(r["commodity"], r["commodity"]), r["hazard"]) for r in t["hazard_mitigation"]}
+    rerunnable = set(levels(definitions, "search_source")) - {"web_search", "rural_scan"}
+    cells = {"with_mitigation_row": 0, "database_search": 0, "only_non_rerunnable_search": 0}
+    for a in t["applicability"]:
+        if a["applies"] != "yes":
+            continue
+        for h in ("drought", "heat"):
+            p, g = a["practice_id"], a["commodity_group"]
+            logs = [s for s in t["search_log"] if s["practice_id"] == p and s["hazard"] == h and s["commodity"] in (g, "general")]
+            if (p, g, h) in with_m:
+                cells["with_mitigation_row"] += 1
+            elif not logs:
+                errs.append(f"search_log: {p} x {g} x {h} has no hazard_mitigation row and no search on record (decision 0010)")
+            elif any(s["source"] in rerunnable for s in logs):
+                cells["database_search"] += 1
+            else:
+                cells["only_non_rerunnable_search"] += 1
+
     used = {e for name in ("yield_benefit", "hazard_mitigation", "hazard_loss", "loss_functions") for r in t[name] for e in r["evidence_ids"].split("|")}
     summary = {"rows": {name: len(t[name]) for name in CHECKED},
+               "cells_drought_heat (decision 0010)": cells,
                "evidence_not_yet_used_in_a_table": sorted(set(eids) - used)}
     return errs, summary
 
