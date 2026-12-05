@@ -270,6 +270,42 @@ Keeps are mostly C2.2 (7) and C2.3 (6), with one each for C3.2 and C3.3. Nothing
 
 Each cell has an `SL-GP-CHASE` row in `data/search_log.csv`. The rows are `partial` because full text is unread. Chasing the papers Mistral includes from the 10 targets is still due before point 7.3 is met. Pending expert review.
 
+**Seed recall with the six full-text-only seeds counted (orchestrator, 4 Dec; as for B10 Osman).** The six seeds moved to notes before the run still count in each target's recall. Each target reports both:
+
+- (a) recall by search and screen over all original seeds, the six included;
+- (b) recall by search, screen and chase combined.
+
+The 90 % bar in point 4 applies to (b), and only when (a) is shown beside it. (a) comes from the Mistral runs and is not yet in.
+
+The chase found a seed only if it reached it from another seed. A seed's own start node does not count.
+
+| Target | Original seeds | Found by the round 1 chase |
+|---|---|---|
+| A2e | 1 | 0 |
+| A2f | 3 | 2 (Renwick 2021, ac1468; agee.2020.107294) |
+| A2g | 3 | 0 |
+| A2h | 3 | 0 |
+| A2i | 2 | 0 |
+| A2j | 2 | 0 |
+| A2k | 3 | 2 (Abdulai 2018; scitotenv.2023.165657) |
+| A2l | 2 | 0 |
+| A2m | 3 | 0 |
+| A2d2 | 3 | 0 |
+| **All** | **25** | **4** |
+
+Of the six full-text-only seeds, the chase found one:
+
+| Seed | Found? |
+|---|---|
+| Abdulai 2018 (A2k) | Yes, as a reference of scitotenv.2023.165657 |
+| Deines 2023 (A2f) | No |
+| Cambron 2024 (A2g) | No |
+| Kätterer 2019 (A2h) | No |
+| Sida 2018 (A2i) | No |
+| Akinnifesi 2006 (A2j) | No |
+
+Most seed pairs within a target do not cite each other. Round 2 chases the papers Mistral includes and may still reach the other five. Until then, (b) cannot reach 90 % for any target except possibly A2f and A2k. Pending expert review.
+
 ## What changes if accepted
 
 - `data/search_log.csv` becomes the record behind every empty cell, and every new search adds rows.
