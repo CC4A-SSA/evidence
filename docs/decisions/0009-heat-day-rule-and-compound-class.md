@@ -262,8 +262,72 @@ The reviewer's 4 Dec answer asked to compile the evidence first, compare the pro
 - **`exp_dd` (E2):**
   - The base moves with moderate: 36 °C for pearl millet and 32.5 °C for sorghum.
   - k stays at 0.01, labelled a lower bound, until it can be fitted on at least two sites per crop.
-  - The `loss_functions` change is prepared on a separate local branch, `stream/hazard-e2-loss-functions`. It is held until the orchestrator confirms the Kenya check has passed.
+  - The `loss_functions` change is prepared on a separate local branch, `stream/hazard-e2-loss-functions`. It is held until the orchestrator confirms the checks below have passed.
 - **Cowpea, pigeon pea and Bambara groundnut:** unchanged.
+
+**Kenya-cube check of T2 and the nesting problem (5 Dec 2026). Proposed, Pending expert review.**
+
+*What the check found* (cc4a-hazards report `data/reports/heat_tier_change_pmil_sorg.txt`, read only):
+- **Inputs:** Kenya, 1981-2025, corrected CHIRTS-ERA5, MapSPAM 2020 area, March and October sowings.
+- **Pearl millet:** under the new tiers, no tier is reached on its Kenyan area in any season. Its window maxima are below 36 °C, so Kenya cannot test it. The old extreme (43 °C) was never reached either.
+- **Sorghum:** a tier is reached in 1.2 % (March) and 4.8 % (October) of season-years on crop area. Most cells never change tier because they are never hot, which is a different thing from the old always-tiered cells.
+- **Nesting:** sorghum's severe or extreme is reached more often than moderate. Under the October sowing on crop area, 3.1 % against 1.7 % of season-years.
+- **Which day rule it used:** moderate at **50 %** of window days above the threshold. Section 1 of this record proposes **10 %, rounded up, at least 3 days**, which D12 already uses.
+
+*Why the tiers invert:*
+- Severe and extreme count 5 days above their thresholds. Moderate counts a share of the window.
+- At 50 %, a 60-day sorghum window needs 30 days above 32.5 °C for moderate, but only 5 days above 34.75 °C for severe. A short hot spell then reaches severe while missing moderate. T2 makes this more likely, because it puts moderate and severe only 2.25 °C apart.
+- At 10 %, the same window needs 6 days above 32.5 °C. A season can then be severe without being moderate only if exactly 5 days pass 32.5 °C and all 5 also pass 34.75 °C. Every day above 34.75 °C is also above 32.5 °C, so 5 severe days already give 5 of the 6 moderate days.
+- For windows of 50 days or fewer, the 10 % rule needs at most 5 days, so severe implies moderate.
+- In D12 (35 seasons, T2 thresholds), the 10 % rule gives no inverted season. The 50 % rule gives one, at Akola.
+
+*(a) Options for nesting:*
+- **N1. Severe and extreme also require moderate.**
+  - Nested by construction.
+  - Against: under the 50 % share it would delete most acute events, which are the flowering heat that damages seed set (pipeline 0007; Prasad et al. 2008; Gupta et al. 2015). Under the 10 % share it almost never binds.
+- **N2. The same rule type for every tier.** For example, at least 5 days above each threshold.
+  - Nested by construction, since 5 days above a higher threshold are also 5 days above a lower one.
+  - Against: moderate stops measuring chronic exposure. For a whole-season window (yam, cassava), 5 days is a trivial bar. This drops the reasoning of section 1.
+- **N3. Two separate signals: a chronic label (the moderate share) and an event label (5-day counts), not one ladder.**
+  - It is honest about the two kinds of damage.
+  - Gourdji et al. (2013) found trends in exposure to hot days in the reproductive period correspond only weakly with mean season temperature, so the two signals do differ.
+  - Against: `hazard_loss`, the tiering of `m` (decision 0003) and the compound class all expect one ordinal tier. It would rebuild three tables.
+- **Recommended: the section 1 rule as written (10 %, rounded up, at least 3 days), plus N1 as a guard.**
+  - The inversion comes from the 50 % share, not from the idea of mixed rules.
+  - At 10 %, N1 binds only in the edge case above, so it keeps the acute events and makes nesting hold by construction.
+  - N3 stays the fallback if the guarded rule still mis-orders loss on the Kenya cube.
+- **Requested rerun (pipeline session):** sorghum on the Kenya cube with the 10 % share and the guard. Report:
+  - the share of season-years per tier on crop area;
+  - the share of seasons the guard demotes;
+  - the mean degree days above moderate per tier, which should rise from none to extreme.
+
+*(b) Does this change T2?* No.
+- T2's thresholds rest on the field onsets and Concern's text (above), not on the day rule.
+- The inversion is a day-rule effect that T2's narrow gap exposes.
+- That sorghum is rarely heat-tiered on its Kenyan area fits the evidence: its maxima are mostly below the onset, and across SSA its yields track moisture more than heat (Wang et al. 2026; E-0671).
+- Pearl millet is untested, not failed: Kenya has no pearl millet season above 36 °C. T2 for pearl millet stays conditional on the Sahel check below.
+- The E2 `loss_functions` change stays held. For sorghum it can follow the 10 % rerun. For pearl millet it waits for the Sahel check.
+
+*(c) Sahel check for pearl millet (and sorghum), proposed:*
+- **Tiers: the pipeline session (cc4a-hazards).**
+  - A cube for Niger, Burkina Faso and Mali (Senegal and Chad if cheap).
+  - Data: corrected CHIRTS-ERA5 Tmax and Tmin with the 0010 offsets ±1 SE, MapSPAM 2020 `pmil` and `sorg` area.
+  - Sowing: pipeline 0011 season starts, not fixed dekads, because Sahel sowing follows the first rains.
+  - Window and day rule: 0007 windows; section 1 day rule with the N1 guard; T2 against the old tiers.
+- **Yields against tiers: stream B.**
+  - Subnational millet and sorghum yields from HarvestStat Africa v1.0, the compilation Wang et al. (2026) used. Licence to be checked before use.
+  - FAOSTAT national yields as a cross-check.
+  - Test: detrended yield anomaly by tier.
+- **Trial seasons: stream A1 (D12).**
+  - Sadoré (22 seasons) is already done.
+  - Add any other Sahel pearl millet or sorghum control arms in the ERA long-term trials, and Gampéla with more seasons if they exist.
+- **Pass rules:**
+  - (1) every T2 tier occurs on crop area;
+  - (2) the share of crop area whose tier never changes is well below the old tiers', and stable at ±1 SE;
+  - (3) under 5 % of tiered season-years are severe or extreme without moderate (0 with the guard);
+  - (4) mean detrended yield falls from none to moderate to severe at the subnational scale;
+  - (5) mean degree days above moderate rise by tier.
+- **If pearl millet fails (1) or (4):** go back to the evidence table. The next candidate is moderate at 39.5 °C, the top of Concern's West African optimum read as a mean, with severe moving up.
 
 ## What changes if accepted
 
