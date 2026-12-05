@@ -1,6 +1,6 @@
 # 0009 Heat day rule per tier, and the compound heat-and-drought class
 
-**Status:** Draft, 30 Nov 2026. Pending expert review. Drafted by stream B at the orchestrator's request (D12, 30 Nov). It confirms the LTE session's interim rules with two refinements and changes no value in `loss_functions`. Decision 0008 is taken by D12.
+**Status:** Draft, 30 Nov 2026. Pending expert review. Section 5: T2 and E2 adopted 5 Dec 2026, conditional on the cc4a-hazards Kenya-cube check; the values stay Pending expert review. Drafted by stream B at the orchestrator's request (D12, 30 Nov). It confirms the LTE session's interim rules with two refinements and changes no value in `loss_functions`. Decision 0008 is taken by D12.
 
 ## Context
 
@@ -178,7 +178,7 @@ Added 2 Dec 2026, after D12 (stream A1, draft decision 0008, point 10). Proposed
   - Do not move the `exp_dd` base on its own. Keep the current base and k until a k can be fitted at the new base on more than one site, or move both together, with k set from field slopes.
   - Which anchor `exp_dd` should use, a season slope or damage onset, is open for Pete.
 
-**Evidence and rule options (5 Dec 2026). Proposed, Pending expert review. Nothing adopted.**
+**Evidence and rule options (5 Dec 2026). Proposed, Pending expert review.** T2 and E2 were adopted the same day; see the adoption note at the end of this section.
 
 The reviewer's 4 Dec answer asked to compile the evidence first, compare the proposed tiers with the Concern report, and only then draft the rules.
 
@@ -253,6 +253,17 @@ The reviewer's 4 Dec answer asked to compile the evidence first, compare the pro
 - No field onset is held for any of them.
 - First step: run the constant-tier count on cells where these crops are grown (the Kenya cube, or a D12 extension), and look for field onsets. B6b found none for cowpea or pigeon pea; Bambara groundnut was not in its scope.
 - Cowpea's damage from warm nights needs a Tmin rule, which the pipeline cannot yet compute.
+
+**Adopted by Pete 5 Dec 2026, conditional on the Kenya-cube check.** The reviewer's words: "Adopt T2 + E2 (Recommended)". The values stay Pending expert review.
+- **Tiers (T2), daily Tmax:**
+  - pearl millet: moderate 36, severe 39.5, extreme 43 °C;
+  - sorghum: moderate 32.5, severe 34.75, extreme 37 °C.
+  - They take effect after the cc4a-hazards Kenya-cube check passes. The threshold table stays with the pipeline's session, and `crop_thresholds_inputs.csv` with the orchestrator.
+- **`exp_dd` (E2):**
+  - The base moves with moderate: 36 °C for pearl millet and 32.5 °C for sorghum.
+  - k stays at 0.01, labelled a lower bound, until it can be fitted on at least two sites per crop.
+  - The `loss_functions` change is prepared on a separate local branch, `stream/hazard-e2-loss-functions`. It is held until the orchestrator confirms the Kenya check has passed.
+- **Cowpea, pigeon pea and Bambara groundnut:** unchanged.
 
 ## What changes if accepted
 
