@@ -6,6 +6,10 @@ Supports decision 0009, section 5: heat thresholds for pearl millet and sorghum,
 
 - `check.py` tests option A against D12 trial seasons. It holds no data: run it on the D12 folder, `python3 check.py <D12 folder>`. Its results are internal.
 - `heat_onset_evidence.csv` lists the evidence on where heat damage starts. It has one row per source and crop, 31 rows, compiled on 5 Dec 2026.
+- `sahel_yield_tiers.py` runs pass tests 4 and 5 of the Sahel check: do the tiers order subnational yields? It holds no data. Run `python3 -I sahel_yield_tiers.py <hvstat_africa_data_v1.2.csv> <tier_table.csv>`.
+  - Yields come from HarvestStat Africa v1.2 (Lee et al. 2025; Dryad, CC0).
+  - The tier table comes from the cc4a-hazards session. Its required columns are listed in the script's header: `fnid`, `crop`, `year`, `tier_old`, `tier_new`, with optional `season_name`, `dd_new` and tiers at ±1 SE.
+  - Tested on synthetic data only, 5 Dec 2026. The HarvestStat column names are taken from the paper's description; the script stops with a clear message if they differ.
 
 ## Columns of `heat_onset_evidence.csv`
 
