@@ -239,10 +239,36 @@ No cell meets the standard yet, for four reasons:
 - A2d2's strings retrieved all 3 seeds in an OpenAlex pre-test on 3 Dec.
 - The pre-test of the other targets was cut short by OpenAlex rate limits (HTTP 429). Their recall will come from the runner's discover step.
 
-**Finding from the seed tests:** many seeds report the stress split only in the full text. Their abstracts carry no drought or heat term: Sida 2018, Akinnifesi 2006, Cambron 2024, Kätterer 2019, Deines 2022. No title/abstract string can retrieve them. Two consequences:
+**Finding from the seed tests:** many seeds report the stress split only in the full text. Their abstracts carry no drought or heat term: Sida 2018, Akinnifesi 2006, Cambron 2024, Kätterer 2019, Deines 2023. No title/abstract string can retrieve them. Two consequences:
 
 - For these practices the 90 % recall target in point 4 can only be reached through the citation chase in point 7.3, or by dropping the hazard block (which multiplies hits).
 - Seeds should be chosen from papers that name the stress in the abstract, with full-text-only papers recorded as chase checks. Pending expert review.
+
+On 4 Dec Pete approved all 10 targets ("Yes, run all 10"; cap $3 each, $30 in total). Before they went to the runner:
+
+- the six full-text-only seeds (Deines 2023, Cambron 2024, Kätterer 2019, Sida 2018, Akinnifesi 2006, Abdulai 2018) were moved out of the seeds blocks into notes, because a screen that excludes a seed stops the run (I-112);
+- the two-line targets were cut to `max: 200` per line and `papers: 12` to fit the cap;
+- A2d2 takes A2d's criteria block unchanged, so G1.1 × drought is screened the same way in both runs.
+
+### Gap pass, citation chase round 1 (4 Dec 2026)
+
+Seeds of all 10 targets, full-text-only seeds included, chased through anonymous OpenAlex (75 calls, paced, cached):
+
+- backward: references whose title has a practice term;
+- forward: citing works that match the practice block in title or abstract.
+
+| Step | Records |
+|---|---|
+| Candidates | 1,416 |
+| Screened on title and abstract (names drought or heat and a yield term) | 119 |
+| Screened on title only (the rest, after removing duplicates and registered sources) | 1,245 |
+| Keep | 15 |
+| Proxy (pot or greenhouse) | 16 |
+| Maybe (full text needed) | 143 |
+
+Keeps are mostly C2.2 (7) and C2.3 (6), with one each for C3.2 and C3.3. Nothing was kept for C1.1, C2.1, C3.1, C4.1, G1.1, G1.2 or G2.1.
+
+Each cell has an `SL-GP-CHASE` row in `data/search_log.csv`. The rows are `partial` because full text is unread. Chasing the papers Mistral includes from the 10 targets is still due before point 7.3 is met. Pending expert review.
 
 ## What changes if accepted
 
