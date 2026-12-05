@@ -163,6 +163,21 @@ Added 2 Dec 2026, after D12 (stream A1, draft decision 0008, point 10). Proposed
 - At Sadoré, check that the new moderate days still track yield.
 - Compare the `exp_dd` loss at the new base with the B6 and B10 field slopes.
 
+**Result of the test (4 Dec 2026, after B10 QC; numbers in the internal note). Proposed, Pending expert review.**
+- *Code:* `analysis/heat_threshold_check/check.py`, run read-only on D12's pearl millet and sorghum seasons: Sadoré (pearl millet), Gampéla and Akola (sorghum). No other D12 crop is affected. With the current thresholds, it reproduces D12's heat tiers in every season.
+- *Constant tiers:*
+  - Option A gives Sadoré seasons with no heat tier, and gives Akola tiers that vary. Both hold at ±1 SE of the Tmax offset.
+  - Gampéla stays severe in all five of its seasons; five seasons cannot show whether that is a constant.
+- *Sadoré:* days above the new moderate threshold (36 °C) track control yield at least as well as any other exposure tested, with or without the time trend. Few seasons reach the new severe threshold (39.5 °C).
+- *`exp_dd`:* the base and k are coupled.
+  - At the current base, k 0.01 matches Sadoré's season-to-season yield slope. But it puts a large heat loss on every season, with no heat-free season to support that level.
+  - Moving the base to the new moderate while keeping k 0.01 removes the level problem, but also most of the slope. The predicted loss per °C falls well below Sadoré's own slope and the SSA national slopes (E-0577, E-0578). It ends up closer to the flat Indian district slopes (E-0639, E-0666, E-0667).
+  - The k that Sadoré's yields imply at the new base is several times 0.01, with a wide interval, from one site.
+- **Proposed:**
+  - Adopt option A's tier thresholds for pearl millet and sorghum, after the pipeline's Kenya-cube check.
+  - Do not move the `exp_dd` base on its own. Keep the current base and k until a k can be fitted at the new base on more than one site, or move both together, with k set from field slopes.
+  - Which anchor `exp_dd` should use, a season slope or damage onset, is open for Pete.
+
 ## What changes if accepted
 
 - **cc4a-hazards (pipeline session):** the day rule in section 1, and a `hot_dry` flag per crop and season. It closes pipeline 0007 open point 4, subject to the Kenya-cube checks.
