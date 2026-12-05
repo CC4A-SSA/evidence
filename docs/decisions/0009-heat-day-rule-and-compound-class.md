@@ -178,6 +178,82 @@ Added 2 Dec 2026, after D12 (stream A1, draft decision 0008, point 10). Proposed
   - Do not move the `exp_dd` base on its own. Keep the current base and k until a k can be fitted at the new base on more than one site, or move both together, with k set from field slopes.
   - Which anchor `exp_dd` should use, a season slope or damage onset, is open for Pete.
 
+**Evidence and rule options (5 Dec 2026). Proposed, Pending expert review. Nothing adopted.**
+
+The reviewer's 4 Dec answer asked to compile the evidence first, compare the proposed tiers with the Concern report, and only then draft the rules.
+
+*Evidence table:* `analysis/heat_threshold_check/heat_onset_evidence.csv`.
+- 31 rows, one per source and crop, for pearl millet, sorghum, cowpea, pigeon pea and Bambara groundnut, plus three maize and soybean analogues.
+- Each row gives the stage, the temperature statistic, the threshold or onset, the slope, field or controlled setting, region, n, and the evidence id or page.
+- Concern's stage values by figure, and the D12 numbers, are in the internal note of 5 Dec. The report's reuse terms do not cover publishing its transcribed table (cc4a-hazards licence register).
+
+*What the evidence says on where heat damage starts:*
+- **Sorghum:** two independent US field sources agree.
+  - Yields decline above 33 °C in Kansas trials of 408 hybrids, about −10 % per °C (Tack et al. 2017; abstract).
+  - County yields decline gradually above 32.5 °C phase-mean Tmax in grain fill (Hoffman et al. 2020; E-0588).
+  - A chamber study used 32/22 °C as its no-stress control and found damage at 40/30 °C (Prasad et al. 2008).
+- **Pearl millet:**
+  - Seed set falls from a daily maximum of 42 °C at flowering (Gupta et al. 2015).
+  - At Sadoré, yield tracks days above 36 °C (D12, one site).
+  - Concern's text gives an optimal average temperature of 25-30 °C, and 30-35 °C for West Africa (Concern Worldwide 2017, p. 12).
+- **Season slopes disagree by region:**
+  - SSA national panels give −10 to −15 % per °C of mean temperature (E-0577, E-0578).
+  - Indian districts give near 0 to −2 % (E-0639, E-0640, E-0666, E-0667).
+  - Across SSA, millet and sorghum yields track moisture more than temperature (Wang et al. 2026).
+- **Cowpea, pigeon pea, Bambara groundnut:** no field heat-onset source is held. Cowpea has one controlled study, and its damage comes from warm nights (Ahmed et al. 1992).
+
+*Proposed tiers against the Concern report:*
+- **Pearl millet, moderate 36 °C.**
+  - Against the stage figure, it sits 5 °C above the flowering optimum and 7 °C above the grain-fill optimum, and 7 °C below the lethal 43 °C.
+  - Against Concern's West Africa statement (30-35 °C, an average temperature), it does not sit above the optimum. Converted to a daily mean with Sadoré's diurnal range, a 36 °C maximum falls inside that range, near its low end.
+  - Severe at 39.5 °C lands near the top of the West African optimum read the same way.
+  - So, by Concern's own West African numbers, option A is strict rather than lenient. A tier that flags every Sadoré season, as the current one does, contradicts the report's text.
+- **Sorghum, moderate 32.5 °C.**
+  - It sits 2.5 °C above the anthesis optimum and 4.5 °C below the anthesis lethal limit (37 °C).
+  - Read as a daily mean at Gampéla and Akola, it falls inside Concern's reproductive optimum ("up to 28-30 °C", p. 16).
+  - It matches the field onsets (32.5 and 33 °C).
+- **Extreme thresholds** stay at Concern's lethal limits: 43 °C for pearl millet, within 1 °C of Gupta's 42 °C, and 37 °C for sorghum.
+- **The current moderate thresholds come from the late stage of each window:** grain filling for pearl millet, blooming and soft dough for sorghum. Reading those values as daily means does not fix the constant tiers. In D12, every season at all three sites still crosses them. Concern's flowering optimum for pearl millet, read as a mean, does work: it behaves like option A's 36 °C Tmax (internal note).
+
+*Rule 1, tier thresholds (pearl millet and sorghum):*
+- **T1. Keep as now** (lowest optimum top in the window, on daily Tmax). Fails the constant-tier test (4 Dec).
+- **T2. Option A** (moderate 36 and 32.5 °C; severe at the midpoint; extreme at Concern's lethal limit).
+  - Passes the D12 tests.
+  - For sorghum it sits at the field onset.
+  - For pearl millet it sits at Sadoré's yield onset and inside Concern's West African optimum read as a mean.
+  - Against: it is built per crop, not from one general rule, and pearl millet's onset rests on one site.
+- **T3. General conversion:** moderate = Concern's optimum top read as a daily mean, plus half the diurnal range.
+  - Taking the flowering stage, it reproduces option A for pearl millet. Taking the window's lowest top, it reproduces option A for sorghum, but not for pearl millet.
+  - Against: the choice of stage differs by crop. The pipeline has daily Tmax only (pipeline 0007, Limits). The diurnal range differs by site and season, and is smaller in the humid zone, so one fixed conversion would be wrong somewhere.
+- **T4. Site-relative moderate (option B above).** Reopens the 24 Nov ruling.
+- **Recommended: T2** for pearl millet and sorghum, after the pipeline's Kenya-cube check.
+  - It is where independent field evidence and Concern's own text put the end of the optimum.
+  - Of the options that keep thresholds absolute, it is the only one that passes the tier tests.
+  - T3 is the candidate general rule for later crops. It is not adopted, because it needs a mean-temperature or diurnal-range input the pipeline does not have.
+
+*Rule 2, `exp_dd` base and k:*
+- **E1. Keep the old base (29, 28 °C) and k 0.01.**
+  - At Sadoré, k matches the season slope.
+  - But it puts a large heat loss on every season at the hot sites. That loss enters the baseline that avoided-loss estimates are taken from, and no evidence supports it: Concern's text calls Sadoré's window temperatures optimal for West Africa.
+- **E2. Move the base with moderate, keep k 0.01.**
+  - Losses at hot sites become small, and so does the loss per °C.
+  - The loss per °C is below SSA national slopes and Tack's −10 % per °C, and at or above the Indian district slopes.
+  - It is the lower bound.
+- **E3. Move the base and fit k from field data.**
+  - Sadoré alone gives a k several times 0.01 at 36 °C, with a wide interval.
+  - Sorghum would need Tack's fitted form, and the full text is on the chase list.
+- **E4. A per-crop form with its own base (decision 0005, option B).** For example, Tack's loss per °C above 33 °C for sorghum, once read.
+- **Recommended: E2 as the interim, labelled a lower bound, then E3 when there are at least two sites per crop.**
+  - This changes the 4 Dec interim proposal, which was to keep the old base.
+  - Reason: E1's error is in the loss level, which sets the baseline for avoided-loss estimates. Overstating that baseline would overstate avoided loss. E2's error is a flatter slope. It is the conservative direction for a crediting baseline. For warming projections it is the optimistic direction.
+  - The same coupling rule as decision 0005 holds: a k is applied only at the base it was fitted to, or flagged as a loan.
+
+*Rule 3, cowpea, pigeon pea, Bambara groundnut:*
+- No change now. Their moderate thresholds (28, 26, 25 °C) are also optimum tops read against Tmax, 5-12 °C below EcoCrop's (pipeline 0007).
+- No field onset is held for any of them.
+- First step: run the constant-tier count on cells where these crops are grown (the Kenya cube, or a D12 extension), and look for field onsets. B6b found none for cowpea or pigeon pea; Bambara groundnut was not in its scope.
+- Cowpea's damage from warm nights needs a Tmin rule, which the pipeline cannot yet compute.
+
 ## What changes if accepted
 
 - **cc4a-hazards (pipeline session):** the day rule in section 1, and a `hot_dry` flag per crop and season. It closes pipeline 0007 open point 4, subject to the Kenya-cube checks.
@@ -196,23 +272,33 @@ Added 2 Dec 2026, after D12 (stream A1, draft decision 0008, point 10). Proposed
 
 All DOIs looked up on Crossref on 30 Nov 2026 and matched. Each paper is cited for what its abstract states, read the same day, except Lobell et al. 2011, which is cited through E-0006 (full text read 24 Nov 2026, decision 0001 amendment).
 
+- Abera K, Gayler S, Piepho H-P, Streck T (2025). Spatiotemporal climatic signals in cereal yield variability and trends in Ethiopia. *Scientific Reports* 15: 37159. <https://doi.org/10.1038/s41598-025-23452-7> (Crossref, 5 Dec 2026; through E-0579)
+- Ahmed FE, Hall AE, DeMason DA (1992). Heat injury during floral development in cowpea (*Vigna unguiculata*, Fabaceae). *American Journal of Botany* 79(7): 784-791. <https://doi.org/10.1002/j.1537-2197.1992.tb13655.x> (Crossref and abstract, 5 Dec 2026)
 - Allen RG, Pereira LS, Raes D, Smith M (1998). *Crop evapotranspiration: guidelines for computing crop water requirements.* FAO Irrigation and Drainage Paper 56. FAO, Rome. <https://www.fao.org/4/x0490e/x0490e00.htm> (no DOI)
 - Bado V, Fatondji D, Sanoussi Manzo ML, Gangashetty P (2019). Data on long-term effects of tillage, phosphorus fertilization and crop rotation on pearl millet–cowpea productivity in the West-African Sahel. ICRISAT Dataverse. <https://doi.org/10.21421/D2/AVKD0T> (DataCite; as used in D12)
+- Blanc E (2012). The impact of climate change on crop yields in Sub-Saharan Africa. *American Journal of Climate Change* 1(1): 1-13. <https://doi.org/10.4236/ajcc.2012.11001> (Crossref, 5 Dec 2026; through E-0577, E-0578)
 - Butler EE, Huybers P (2015). Variations in the sensitivity of US maize yield to extreme temperatures by region and growth phase. *Environmental Research Letters* 10(3): 034009. <https://doi.org/10.1088/1748-9326/10/3/034009> (Crossref and abstract, 2 Dec 2026)
 - Chisaka A, Hammond JP, Nakagawa S, Bishop J (2026). Interactive effects of heat and drought on wheat yield change from synergistic to antagonistic as their severity increases. *Agricultural and Forest Meteorology* 385: 111189. <https://doi.org/10.1016/j.agrformet.2026.111189>
+- Concern Worldwide (2017). *Crop weather and climate vulnerability profiles.* Dublin: Concern Worldwide. <https://admin.concern.net/sites/default/files/media/migrated/crop_weather_and_climate_vulnerability_profiles_.pdf> (no DOI; text read 5 Dec 2026, pp. 12, 16, 29, 37, 44)
+- Davis KF, Chhatre A, Rao ND, Singh D, DeFries R (2019). Sensitivity of grain yields to historical climate variability in India. *Environmental Research Letters* 14(6): 064013. <https://doi.org/10.1088/1748-9326/ab22db> (Crossref, 5 Dec 2026; through E-0639, E-0640)
 - Doorenbos J, Kassam AH (1979). *Yield response to water.* FAO Irrigation and Drainage Paper 33. FAO, Rome. (no DOI)
 - Gourdji SM, Sibley AM, Lobell DB (2013). Global crop exposure to critical high temperatures in the reproductive period: historical trends and future projections. *Environmental Research Letters* 8(2): 024041. <https://doi.org/10.1088/1748-9326/8/2/024041>
 - Gupta S, Rai K, Singh P, Ameta V, Gupta SK, Jayalekha A, et al. (2015). Seed set variability under high temperatures during flowering period in pearl millet (*Pennisetum glaucum* L. (R.) Br.). *Field Crops Research* 171: 41-53. <https://doi.org/10.1016/j.fcr.2014.11.005> (Crossref, 2 Dec 2026; finding as summarised in cc4a-hazards decision 0007)
 - Hamed R, Van Loon AF, Aerts J, Coumou D (2021). Impacts of compound hot–dry extremes on US soybean yields. *Earth System Dynamics* 12(4): 1371-1391. <https://doi.org/10.5194/esd-12-1371-2021>
 - Hargreaves GH, Samani ZA (1985). Reference crop evapotranspiration from temperature. *Applied Engineering in Agriculture* 1(2): 96-99. <https://doi.org/10.13031/2013.26773> (Crossref, 2 Dec 2026)
+- Hoffman AL, Kemanian AR, Forest CE (2020). The response of maize, sorghum, and soybean yield to growing-phase climate revealed with machine learning. *Environmental Research Letters* 15(9): 094013. <https://doi.org/10.1088/1748-9326/ab7b22> (Crossref and abstract, 5 Dec 2026; through E-0588)
 - Jagadish SVK, Craufurd PQ, Wheeler TR (2007). High temperature stress and spikelet fertility in rice (*Oryza sativa* L.). *Journal of Experimental Botany* 58(7): 1627-1635. <https://doi.org/10.1093/jxb/erm003> (as summarised in cc4a-hazards decision 0007, abstract read 21 Nov 2026)
+- Kumar S, Chand K (2012). Assessing impact of climatic variability on crop yields in Rajasthan. *Annals of Arid Zone* 51(3-4): 211-217. <https://doi.org/10.56093/aaz.v51i3-4.62886> (Crossref, 5 Dec 2026, which dates the online record 2016; through E-0666, E-0667)
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
 - Matiu M, Ankerst DP, Menzel A (2017). Interactions between temperature and drought in global and regional crop yield variability during 1961-2014. *PLOS ONE* 12(5): e0178339. <https://doi.org/10.1371/journal.pone.0178339>
 - Nelimor C, Badu-Apraku B, Tetteh AY, N'guetta ASP (2019). Assessment of genetic diversity for drought, heat and combined drought and heat stress tolerance in early maturing maize landraces. *Plants* 8(11): 518. <https://doi.org/10.3390/plants8110518>
+- Osman MAA, Onono JO, Olaka LA, Elhag MM, Abdel-Rahman EM (2021). Climate variability and change affect crops yield under rainfed conditions: a case study in Gedaref State, Sudan. *Agronomy* 11(9): 1680. <https://doi.org/10.3390/agronomy11091680> (Crossref, 5 Dec 2026; through E-0643, E-0644)
 - Perkins SE, Alexander LV (2013). On the measurement of heat waves. *Journal of Climate* 26(13): 4500-4517. <https://doi.org/10.1175/JCLI-D-12-00383.1> (Crossref, 2 Dec 2026; cited for the percentile definition of a hot day)
 - Poggio L, de Sousa LM, Batjes NH, Heuvelink GBM, Kempen B, Ribeiro E, et al. (2021). SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. *SOIL* 7(1): 217-240. <https://doi.org/10.5194/soil-7-217-2021> (Crossref, 2 Dec 2026)
+- Prasad PVV, Pisipati SR, Mutava RN, Tuinstra MR (2008). Sensitivity of grain sorghum to high temperature stress during reproductive development. *Crop Science* 48(5): 1911-1917. <https://doi.org/10.2135/cropsci2008.01.0036> (Crossref and abstract, 5 Dec 2026)
 - Schlenker W, Roberts MJ (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *PNAS* 106(37): 15594-15598. <https://doi.org/10.1073/pnas.0906865106> (as summarised in cc4a-hazards decision 0007)
 - Siebert S, Ewert F, Eyshi Rezaei E, Kage H, Graß R (2014). Impact of heat stress on crop yield: on the importance of considering canopy temperature. *Environmental Research Letters* 9(4): 044012. <https://doi.org/10.1088/1748-9326/9/4/044012>
 - Tack J, Lingenfelser J, Jagadish SVK (2017). Disaggregating sorghum yield reductions under warming scenarios exposes narrow genetic diversity in US breeding programs. *PNAS* 114(35): 9296-9301. <https://doi.org/10.1073/pnas.1706383114> (Crossref and OpenAlex abstract, 1 Dec 2026)
 - Turek ME, Poggio L, Batjes NH, Armindo RA, de Jong van Lier Q, de Sousa L, et al. (2023). Global mapping of volumetric water retention at 100, 330 and 15 000 cm suction using the WoSIS database. *International Soil and Water Conservation Research* 11(2): 225-239. <https://doi.org/10.1016/j.iswcr.2022.08.001> (Crossref, 2 Dec 2026)
+- Wang C, Faye B, Rosenstock T, Webber H (2026). Agrometeorological hazards associated with crop yield variability and severe losses in Sub-Saharan Africa. *Environmental Research Letters* 21(4): 044004. <https://doi.org/10.1088/1748-9326/ae3dff> (Crossref, 5 Dec 2026; full text, Section 3.1, read 5 Dec 2026)
 - Zinn KE, Tunc-Ozdemir M, Harper JF (2010). Temperature stress and plant sexual reproduction: uncovering the weakest links. *Journal of Experimental Botany* 61(7): 1959-1968. <https://doi.org/10.1093/jxb/erq053> (as summarised in cc4a-hazards decision 0007)
