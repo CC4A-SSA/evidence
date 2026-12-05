@@ -262,7 +262,7 @@ The reviewer's 4 Dec answer asked to compile the evidence first, compare the pro
 - **`exp_dd` (E2):**
   - The base moves with moderate: 36 °C for pearl millet and 32.5 °C for sorghum.
   - k stays at 0.01, labelled a lower bound, until it can be fitted on at least two sites per crop.
-  - The `loss_functions` change is prepared on a separate local branch, `stream/hazard-e2-loss-functions`. It is held until the orchestrator confirms the checks below have passed.
+  - The `loss_functions` change was split by crop (see the status note at the end of this section).
 - **Cowpea, pigeon pea and Bambara groundnut:** unchanged.
 
 **Kenya-cube check of T2 and the nesting problem (5 Dec 2026). Proposed, Pending expert review.**
@@ -328,6 +328,24 @@ The reviewer's 4 Dec answer asked to compile the evidence first, compare the pro
   - (4) mean detrended yield falls from none to moderate to severe at the subnational scale;
   - (5) mean degree days above moderate rise by tier.
 - **If pearl millet fails (1) or (4):** go back to the evidence table. The next candidate is moderate at 39.5 °C, the top of Concern's West African optimum read as a mean, with severe moving up.
+
+**Status, 5 Dec 2026.**
+- **Sorghum: in effect.**
+  - The pipeline's Kenya rerun at the section 1 rule (10 %, rounded up, at least 3 days) with the N1 guard passed.
+    - The guard demoted no season.
+    - No season was severe or extreme without moderate on crop area.
+    - Mean degree days above moderate rose with tier.
+  - T2 tiers (32.5 / 34.75 / 37 °C) are in `crop_thresholds_inputs.csv`.
+  - The E2 base (32.5 °C, k 0.01 as a lower bound) is in `loss_functions` (branch `stream/hazard-e2-sorghum`, merged).
+  - Sorghum's `hazard_loss` values did not change; only the note did, because the tier bands are in degree days.
+- **Pearl millet: held.**
+  - Tiers stay at 29 / 36 / 43 °C until the Sahel check passes.
+  - The E2 change waits on branch `stream/hazard-e2-pearl-millet`.
+  - The Sahel check is approved:
+    - the pipeline builds the tier cube and an admin-unit × year tier table;
+    - stream B runs pass test 4 against HarvestStat Africa v1.2 yields (CC0, Dryad), and test 5 if the table carries degree days;
+    - the pipeline reports tests 1-3, and test 5 on the cube.
+- **Day rule:** the Kenya rerun supports the section 1 rule with the N1 guard for the pipeline. It is still Pending expert review for other crops.
 
 ## What changes if accepted
 

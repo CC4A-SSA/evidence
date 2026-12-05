@@ -1,0 +1,183 @@
+"""Sahel check, pass tests 4 and 5 (decision 0009, section 5): do the heat tiers order
+subnational yields?
+
+    python3 -I sahel_yield_tiers.py <hvstat_africa_data_v1.2.csv> <tier_table.csv> [--min-years 15]
+
+Reads two files and writes nothing; it prints a report. Both inputs are treated as untrusted
+data, so run it with `python3 -I` from this folder and pass the files as arguments.
+
+Yields: HarvestStat Africa v1.2 (Lee et al. 2025; Dryad doi:10.5061/dryad.vq83bk42w, CC0).
+Rows are summed per FEWS NET admin unit (`fnid`), crop, season and harvest year: production
+over area. Rows with a non-zero `qc_flag` are dropped and counted.
+
+Tier table, from the pipeline session (cc4a-hazards), one row per admin unit, crop, season and
+year. Required columns:
+    fnid         FEWS NET admin unit id, as in the HarvestStat boundary file
+    crop         pearl_millet or sorghum
+    year         harvest year, to match HarvestStat `harvest_year`
+    tier_old     none, moderate, severe or extreme, under the old thresholds
+    tier_new     the same, under T2
+Optional columns:
+    season_name  to match HarvestStat seasons where a country has two
+    dd_new       degree days above the T2 moderate threshold, crop-area mean (test 5)
+    tier_new_plus_se, tier_new_minus_se   tiers at the Tmax offset +/- 1 SE
+
+Test 4: in each country and crop, the log yield of each admin unit is detrended linearly over
+its own years. The mean anomaly per tier should fall from none to moderate to severe. A tier
+with fewer than 10 unit-years is reported but not judged. A 95 % interval comes from 1000
+bootstrap draws over admin units.
+Test 5: the mean dd_new rises by tier.
+"""
+import csv, math, random, statistics as st, sys
+from collections import defaultdict
+
+TIERS = ["none", "moderate", "severe", "extreme"]
+NEED_Y = ["fnid", "country", "product", "harvest_year", "area", "production", "qc_flag"]
+NEED_T = ["fnid", "crop", "year", "tier_old", "tier_new"]
+
+
+def crop_of(product):
+    p = product.lower()
+    if "sorghum" in p:
+        return "sorghum"
+    if "millet" in p and not any(x in p for x in ("finger", "fonio", "teff", "foxtail", "proso")):
+        return "pearl_millet"
+    return None
+
+
+def num(x):
+    try:
+        v = float(x)
+        return v if math.isfinite(v) else None
+    except (TypeError, ValueError):
+        return None
+
+
+def load_yields(path):
+    rows = csv.DictReader(open(path, newline="", encoding="utf-8"))
+    miss = [c for c in NEED_Y if c not in (rows.fieldnames or [])]
+    if miss:
+        raise SystemExit(f"yield file: missing columns {miss}; found {rows.fieldnames}")
+    agg = defaultdict(lambda: [0.0, 0.0])
+    country, dropped, products = {}, 0, defaultdict(int)
+    for r in rows:
+        c = crop_of(r["product"])
+        if not c:
+            continue
+        products[(c, r["product"])] += 1
+        if r["qc_flag"] not in ("", "0", "0.0"):
+            dropped += 1
+            continue
+        a, p, y = num(r["area"]), num(r["production"]), num(r["harvest_year"])
+        if not a or p is None or y is None or a <= 0:
+            continue
+        k = (r["fnid"], c, r.get("season_name", ""), int(y))
+        agg[k][0] += p
+        agg[k][1] += a
+        country[r["fnid"]] = r["country"]
+    out = {k: v[0] / v[1] for k, v in agg.items() if v[0] > 0}
+    return out, country, dropped, products
+
+
+def detrend(yields, min_years):
+    by = defaultdict(list)
+    for (f, c, s, y), v in yields.items():
+        by[(f, c, s)].append((y, math.log(v)))
+    anom = {}
+    for (f, c, s), pts in by.items():
+        if len(pts) < min_years:
+            continue
+        xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+        mx, my = st.mean(xs), st.mean(ys)
+        sxx = sum((x - mx) ** 2 for x in xs)
+        b = sum((x - mx) * (v - my) for x, v in pts) / sxx if sxx else 0.0
+        for x, v in pts:
+            anom[(f, c, s, x)] = v - my - b * (x - mx)
+    return anom
+
+
+def by_tier(pairs):
+    d = defaultdict(list)
+    for t, a, _ in pairs:
+        d[t].append(a)
+    return d
+
+
+def boot(pairs, reps=1000, seed=1):
+    units = sorted({u for _, _, u in pairs})
+    per = defaultdict(list)
+    for t, a, u in pairs:
+        per[u].append((t, a))
+    rnd = random.Random(seed)
+    draws = defaultdict(list)
+    for _ in range(reps):
+        d = defaultdict(list)
+        for u in (rnd.choice(units) for _ in units):
+            for t, a in per[u]:
+                d[t].append(a)
+        for t, v in d.items():
+            draws[t].append(st.mean(v))
+    ci = {}
+    for t, v in draws.items():
+        v.sort()
+        ci[t] = (v[int(0.025 * len(v))], v[int(0.975 * len(v)) - 1])
+    return ci
+
+
+def main():
+    if len(sys.argv) < 3:
+        raise SystemExit(__doc__)
+    min_years = int(sys.argv[sys.argv.index("--min-years") + 1]) if "--min-years" in sys.argv else 15
+    yields, country, dropped, products = load_yields(sys.argv[1])
+    anom = detrend(yields, min_years)
+    rows = csv.DictReader(open(sys.argv[2], newline="", encoding="utf-8"))
+    miss = [c for c in NEED_T if c not in (rows.fieldnames or [])]
+    if miss:
+        raise SystemExit(f"tier table: missing columns {miss}; found {rows.fieldnames}")
+    tiers = list(rows)
+    print(f"yield rows kept per unit-season-year: {len(yields)}; dropped for qc_flag: {dropped}; "
+          f"detrended (>= {min_years} years): {len(anom)}")
+    print("products mapped:", dict(products))
+    seasonal = "season_name" in tiers[0]
+    idx = defaultdict(list)
+    for k in anom:
+        idx[(k[0], k[1], k[3])].append(k)
+    for col in ("tier_old", "tier_new", "tier_new_plus_se", "tier_new_minus_se"):
+        if col not in tiers[0]:
+            continue
+        print(f"\n== {col}")
+        groups = defaultdict(list)
+        for r in tiers:
+            s = r["season_name"] if seasonal else ""
+            keys = [(r["fnid"], r["crop"], s, int(float(r["year"])))]
+            if not seasonal:
+                keys = idx[(r["fnid"], r["crop"], int(float(r["year"])))]
+            for k in keys:
+                if k in anom and r[col] in TIERS:
+                    groups[(country.get(r["fnid"], "?"), r["crop"])].append((r[col], anom[k], r["fnid"]))
+        for (cty, crop), pairs in sorted(groups.items()):
+            d, ci = by_tier(pairs), boot(pairs)
+            line = []
+            for t in TIERS:
+                if t in d:
+                    lo, hi = ci.get(t, (float("nan"),) * 2)
+                    line.append(f"{t} n={len(d[t])} mean {100 * st.mean(d[t]):+.1f} % ({100 * lo:+.1f} to {100 * hi:+.1f})")
+            judged = [t for t in ("none", "moderate", "severe") if len(d.get(t, [])) >= 10]
+            means = [st.mean(d[t]) for t in judged]
+            ok = len(judged) >= 2 and all(a > b for a, b in zip(means, means[1:]))
+            print(f"  {cty} {crop}: " + "; ".join(line) + f"  | test 4 on {judged}: {'pass' if ok else 'FAIL or not testable'}")
+    if "dd_new" in tiers[0]:
+        print("\n== test 5: mean dd_new by tier_new")
+        d = defaultdict(list)
+        for r in tiers:
+            v = num(r["dd_new"])
+            if v is not None and r["tier_new"] in TIERS:
+                d[(r["crop"], r["tier_new"])].append(v)
+        for crop in sorted({k[0] for k in d}):
+            m = [(t, st.mean(d[(crop, t)])) for t in TIERS if (crop, t) in d]
+            ok = all(a[1] < b[1] for a, b in zip(m, m[1:]))
+            print(f"  {crop}: " + ", ".join(f"{t} {v:.1f}" for t, v in m) + f"  | {'pass' if ok else 'FAIL'}")
+
+
+if __name__ == "__main__":
+    main()
