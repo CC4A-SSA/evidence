@@ -306,6 +306,16 @@ Of the six full-text-only seeds, the chase found one:
 
 Most seed pairs within a target do not cite each other. Round 2 chases the papers Mistral includes and may still reach the other five. Until then, (b) cannot reach 90 % for any target except possibly A2f and A2k. Pending expert review.
 
+### Seed choice after the runs (5 Dec 2026)
+
+Seeds must be primary studies that carry the practice contrast and name the stress in the abstract. Reviews, meta-analyses and papers without the target's practice contrast are not seeds: the screen rightly excludes them, and a screened-out seed stops the run (I-112). Pending expert review.
+
+Two targets lost seeds this way after their screens:
+
+- **A2f:** Renwick 2021 tests rotation diversity, not cover or mulch against bare soil (excluded at C3). Recall (a) 1/3 on the original list; (b) 2/3, because the round 1 chase found Renwick.
+- **A2g:** Steward 2017 is a meta-regression (excluded at C5); Bouhenache 2025 compares mulch with no mulch and has no tillage arm (excluded at C3; it is C2.1 evidence, and a person must save the PDF). Recall (a) 0/2 on the seeds that went into the run, 0/3 with Cambron 2024; (b) 0/3, because the chase found none of them. The check record Fatumah 2021 was not retrieved either. C3 and C5 were not widened (orchestrator, I-125).
+- **A2g replacement seed:** Steward et al. 2019 (10.1016/j.agee.2018.07.009; conservation agriculture against conventional tillage, maize, Malawi, drought and heat imposed under in-field rainout shelters; already E-1067 to E-1069). It cites Steward 2017 and was found in the round 1 chase. It was picked after the screen had included it, so recall after the change (1/1) does not test the strings. Only (a) and (b) on the original seeds count toward the 90 % bar. Thierfelder 2015 was considered and not used because its abstract does not name the stress. Pending expert review.
+
 ## What changes if accepted
 
 - `data/search_log.csv` becomes the record behind every empty cell, and every new search adds rows.
