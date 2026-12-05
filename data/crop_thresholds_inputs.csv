@@ -1,6 +1,6 @@
 commodity,ccw_rain_low_mm,ccw_rain_high_mm,ccw_rain_withstand_mm,ccw_rain_basis,ccw_temp_opt_low_c,ccw_temp_opt_high_c,ccw_pages,ecocrop_species,ecocrop_rain_abs_min_mm,ecocrop_rain_opt_min_mm,ecocrop_rain_opt_max_mm,ecocrop_temp_opt_max_c,ecocrop_temp_abs_max_c,heat_moderate_c,heat_severe_c,heat_extreme_c,preferred,note
 maize,500,1200,300,cycle,18,32,8-10,Zea mays,400,600,1200,33,47,30,33,36,concern,Concern: short-season varieties withstand 300 mm.
-sorghum,400,900,,cycle,23,31,16-18,Sorghum bicolor,300,400,600,35,40,28,32.5,37,concern,Concern: lethal maximum at flowering 37 C.
+sorghum,400,900,,cycle,23,31,16-18,Sorghum bicolor,300,400,600,35,40,32.5,34.75,37,concern,"Concern: lethal maximum at flowering 37 C. Heat tiers 32.5/34.75/37 C from 5 Dec 2026 (0009 s5 T2, adopted by Pete; Kenya check passed at the 10% rule with N1 guard)."
 pearl_millet,250,700,,cycle,25,30,12-14,Pennisetum glaucum,200,400,900,35,40,29,36,43,concern,Concern: 30-35 C reported optimal in West Africa.
 rice,800,1000,,cycle,24,30,19-24,Oryza sativa,1000,1500,2000,30,36,26,28,30,concern,Concern figure is for upland rice; paddy 1000-1500 mm or more. Day temperature range.
 common_bean,400,500,,cycle,21,26,25-28,Phaseolus vulgaris,300,500,2000,25,32,26,29.3,32.6,concern,Concern: rain above 1500 mm is detrimental.
