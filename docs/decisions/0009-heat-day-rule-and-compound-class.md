@@ -347,6 +347,93 @@ The reviewer's 4 Dec answer asked to compile the evidence first, compare the pro
     - the pipeline reports tests 1-3, and test 5 on the cube.
 - **Day rule:** the Kenya rerun supports the section 1 rule with the N1 guard for the pipeline. It is still Pending expert review for other crops.
 
+**Sahel check results and verdict (5 Dec 2026). Pending expert review.**
+
+*Inputs:*
+- The pipeline's Sahel tier cube and its admin-unit × year tier table: 352 HarvestStat units, 1982–2024, of which 302 lie wholly inside the box (17.6°W–24°E, 7.4–17°N).
+- HarvestStat Africa v1.2 yields (CC0), main rain-fed season only. Off-season, irrigated and recessional rows are dropped, and Burkina Faso's All/Rainfed duplicates are removed.
+- Log yield is detrended linearly within each unit; a unit needs at least 15 years.
+- Means are unweighted over unit-years. The 95 % intervals come from bootstrapping over units.
+- Code: `analysis/heat_threshold_check/sahel_yield_tiers.py`.
+- Tests 1, 2, 3 and 5 on the cube are the pipeline's. Test 4, the split of test 2 by tier, and the yield fits are stream B's.
+
+*Test 1, every T2 tier occurs on crop area:*
+- **Sorghum: pass.**
+- **Pearl millet: pass, with a note.** Extreme (43 °C) never occurs in the Sahel. It did not occur under the old tiers either, and T2 leaves extreme unchanged. So it is a property of the 43 °C class, not of T2: the class is kept as a rare tier.
+
+*Test 2, constant tiers:*
+- As written, **pearl millet fails**: 21.3 % of crop area is constant under the old tiers and 22.6 % under T2. **Sorghum passes**: 3.8 % → 2.1 %.
+- Split by tier, the result reverses. Shares are of crop area, per unit over all its years, wholly inside units:
+
+| | Old: constant in a damage tier | Old: constant "none" | T2: constant in a damage tier | T2: constant "none" |
+|---|---|---|---|---|
+| Pearl millet | 23.8 % (moderate 22.1, severe 1.7) | 0 | **0** | 30.7 % |
+| Sorghum | 5.0 % (mostly severe) | 0 | 0.3 % (extreme) | 3.2 % |
+
+- At ±1 SE, T2 pearl millet keeps 0 % constant in a damage tier, against 21.9-33.3 % constant "none".
+- Under the old tiers, a quarter of pearl millet area took a heat loss every year. Under T2 no unit does. The new constants are cooler units where pearl millet rarely has 3 or more window days above 36 °C, for example Nigeria and the southern edge of the box.
+- Test 2 was meant to catch tiers that never vary because they sit in a damage class (the Kenya and D12 problem). A cool unit that never reaches moderate is the expected result, and yields there show no heat signal: pooled "none" is +1.0 %.
+- **Reading: the rule is worded too bluntly, not T2 wrong.** Proposed rewording: "the share of crop area constant in a damage tier (moderate or above) is well below the old tiers', and stable at ±1 SE." On that wording, **both crops pass**.
+
+*Test 3, severe or extreme without moderate:* 0 everywhere; the guard demoted nothing. **Pass.**
+
+*Test 4, mean detrended yield anomaly by tier, pooled, wholly inside units:*
+
+| | none | moderate | severe | extreme | Result |
+|---|---|---|---|---|---|
+| Pearl millet, old | — | +1.1 % | −4.0 % | — | — |
+| **Pearl millet, T2** | +1.0 % | −1.7 % | **−16.9 %** (−23.2 to −11.7) | — | **pass** |
+| Pearl millet, T2 +1 SE (cooler) | +0.8 % | −1.7 % | −22.4 % | — | pass |
+| Pearl millet, T2 −1 SE (warmer) | +1.0 % | −1.2 % | −13.5 % | — | pass |
+| Sorghum, old | — | +0.7 % | +0.4 % | −7.4 % | — |
+| **Sorghum, T2** | +1.5 % | +1.0 % | −0.5 % | −7.2 % | **pass, weak** |
+| Sorghum, T2 +1 SE | +2.0 % | +1.2 % | −2.1 % | −7.1 % | pass |
+| Sorghum, T2 −1 SE | +0.6 % | +0.6 % | +1.1 % | −6.9 % | fail (flat) |
+
+- The old pearl millet "moderate" (29 °C) has a positive mean anomaly, so it did not mark damage.
+- By country, pearl millet T2 passes in Niger (+2.7 / −2.8 / −17.1 %), Chad, Senegal and Burkina Faso, the four largest producers in the box. Senegal fails at −1 SE.
+- Pearl millet fails in Mali: moderate is +4.7 % on 47 unit-years, but severe is still lowest.
+- Benin, Ghana and Togo pearl millet yields barely vary and look imputed. They are not informative.
+- Sorghum fails the full order in most countries. Its signal is in extreme.
+- All 352 units give the same pooled result.
+
+*Test 5, degree days rise by tier:* pass for both crops, on the cube and on the unit table.
+
+*Niger sorghum (severe or worse in 93 % of season-years, extreme in 39 %):*
+- By tier, Niger sorghum yields are moderate +5.7 %, severe −0.2 %, extreme −9.3 % (−11.9 to −6.6). The order holds at ±1 SE.
+- Within units, yield falls steadily with degree days above 32.5 °C:
+
+| Degree days | 0-50 | 50-100 | 100-150 | 150-200 | 200-300 | >300 |
+|---|---|---|---|---|---|---|
+| Mean anomaly | +5.1 % | +3.8 % | −1.9 % | −7.6 % | −18.1 % | −80.7 % (n 20) |
+
+- The extreme share falls by decade, from 47 % in the 1980s to 31 % in the 2010s.
+- Severe is the normal Niger season, and those seasons yield about average. Extreme marks the bad years. The heat exposure does carry a signal in Niger.
+- What the anomalies cannot show is the level. Whether an average Niger season loses yield to heat, against a cooler counterfactual, is outside a detrended test.
+
+*Finding on E2 (k), new:*
+- Fitting ln(yield) anomaly on degree days above the T2 moderate threshold gives k of about 0.002 for both crops:
+  - pearl millet: 0.0018 pooled, 0.0019-0.0027 in the four main countries;
+  - sorghum: 0.0007 pooled, 0.0017 in Niger.
+- Admin-unit means, modal tiers and yield-reporting error bias this toward zero, so 0.002 is a floor, not an estimate.
+- With k 0.01, the mean heat loss at mean degree days is:
+  - pearl millet: 13 % pooled, 22 % in Niger;
+  - sorghum, at the 32.5 °C base now in effect: 52 % pooled and 72 % in Niger.
+- For sorghum this brings back the level problem that E2 was meant to remove, with no field fit at the new base behind k 0.01. For pearl millet the Sadoré fit sits well above 0.01, so 0.01 still lies between the two fits.
+
+*Verdict:*
+- **Pearl millet T2: pass. Do not fall back to moderate at 39.5 °C.**
+  - Tests 1, 3, 4 and 5 pass. Test 2 passes on the damage-tier reading.
+  - The fallback was triggered only by a failure of test 1 or 4.
+  - Moving moderate to 39.5 °C would fold today's −1.7 % moderate tier into "none" and drop the tier that separates −17 % years.
+- **Pearl millet E2:** the held branch can land with the T2 inputs, once accepted.
+- **Sorghum T2: stays.** Below extreme it is weak: none, moderate and severe sit within about 2 points of each other.
+- **Open, for a separate decision:** sorghum's k 0.01 at the 32.5 °C base gives 52-72 % mean Sahel heat losses. Either k needs a field fit, or the base needs to sit higher for `exp_dd` than for the tiers.
+- **Limits:**
+  - Hot Sahel years are often dry years. None of these tests separates heat from drought; a rerun holding the drought tier fixed would.
+  - Means are unweighted.
+  - Main season only.
+
 ## What changes if accepted
 
 - **cc4a-hazards (pipeline session):** the day rule in section 1, and a `hot_dry` flag per crop and season. It closes pipeline 0007 open point 4, subject to the Kenya-cube checks.
