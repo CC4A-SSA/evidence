@@ -113,3 +113,6 @@ search_log,n_included,number,no,,Papers or datasets with at least one accepted e
 search_log,seed_recall,text,yes,,"Seeds the query retrieved, as k/n (for example 2/3); none when no seed was known."
 search_log,outcome,text,yes,search_outcome,"evidence, partial or searched_no_evidence (decision 0010, point 6)."
 search_log,notes,text,no,,"Title/abstract includes, papers extracted, why papers failed, ISSUES references, and anything cut short."
+source_licences,source_id,text,yes,sources,"Source, as in sources. One row per source whose licence has been checked. Key: source_id."
+source_licences,licence,text,yes,,"Licence as printed or deposited, lower case with hyphens (cc-by, cc-by-nc, cc-by-nc-nd, cc-by-nd, closed). A licence with nd means no verbatim quote from the source may appear in finding or note (ND rule, Pete, 5 Dec 2026)."
+source_licences,licence_evidence,text,no,,"Where the licence was read: Crossref deposit, PDF licence line, publisher page, with date."

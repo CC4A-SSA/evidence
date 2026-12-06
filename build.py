@@ -15,6 +15,7 @@ Everything a person edits is a CSV file in data/. This script only copies, deriv
 Standard library only.
 """
 import csv
+import re
 import math
 import filecmp
 import os
@@ -28,9 +29,9 @@ TABLES = os.path.join(HERE, "tables")
 
 COPIED = ["yield_benefit", "hazard_mitigation", "applicability", "evidence_register", "sources",
           "deep_dive_log", "definitions", "commodities", "practices_in_scope", "loss_functions",
-          "search_log"]
+          "search_log", "source_licences"]
 CHECKED = ["yield_benefit", "hazard_mitigation", "hazard_loss", "applicability", "evidence_register",
-           "sources", "crop_thresholds", "deep_dive_log", "loss_functions", "search_log"]
+           "sources", "crop_thresholds", "deep_dive_log", "loss_functions", "search_log", "source_licences"]
 KEYS = {"yield_benefit": ["practice_id", "commodity"],
         "hazard_mitigation": ["practice_id", "commodity", "hazard", "stress_level"],
         "hazard_loss": ["commodity", "hazard", "stress_level"],
@@ -39,7 +40,8 @@ KEYS = {"yield_benefit": ["practice_id", "commodity"],
         "evidence_register": ["evidence_id"],
         "sources": ["source_id"],
         "crop_thresholds": ["commodity"],
-        "search_log": ["search_id", "practice_id", "commodity", "hazard", "source"]}
+        "search_log": ["search_id", "practice_id", "commodity", "hazard", "source"],
+        "source_licences": ["source_id"]}
 
 
 def read(folder, name):
@@ -247,6 +249,14 @@ def check(folder):
                 cells["database_search"] += 1
             else:
                 cells["only_non_rerunnable_search"] += 1
+
+    # ND sources (Pete, 5 Dec 2026): numbers and study facts may be published, verbatim quotes may not.
+    # A register row from a source whose licence carries ND must hold no quoted text in finding or note;
+    # the quote is kept in the internal export only.
+    nd = {r["source_id"] for r in t["source_licences"] if re.search(r"(^|-)nd(-|$)", r["licence"].lower().replace(" ", "-"))}
+    for r in t["evidence_register"]:
+        if r["source_id"] in nd and any(q in r["finding"] + r["note"] for q in '"\u201c\u201d'):
+            errs.append(f"evidence_register: {r['evidence_id']} quotes an ND source ({r['source_id']}); keep the quote internal (ND rule, 5 Dec 2026)")
 
     used = {e for name in ("yield_benefit", "hazard_mitigation", "hazard_loss", "loss_functions") for r in t[name] for e in r["evidence_ids"].split("|")}
     summary = {"rows": {name: len(t[name]) for name in CHECKED},
