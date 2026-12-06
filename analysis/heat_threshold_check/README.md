@@ -11,6 +11,10 @@ Supports decision 0009, section 5: heat thresholds for pearl millet and sorghum,
   - The tier table comes from the cc4a-hazards session. Its required columns are listed in the script's header: `fnid`, `crop`, `year`, `tier_old`, `tier_new`, with optional `season_name`, `dd_new` and tiers at ±1 SE.
   - Tested on synthetic data, 5 Dec 2026. The HarvestStat v1.2 column names were checked against the real file the same day.
   - It uses the plain product names only (`Sorghum`; `Millet`). Burkina Faso's `Sorghum (Red)` rows from 2008 appear to be a subset of `Sorghum`, so summing both would double count.
+  - It keeps the main rain-fed season only: HarvestStat `Main`, plus Nigeria's `Wet`. Off-season, irrigated and recessional rows are dropped.
+  - Burkina Faso lists some unit-years under both `All (PS)` and `Rainfed (PS)` with near-identical figures. The script keeps `All (PS)`.
+  - By default it keeps only units lying wholly inside the pipeline's box (`unit_share_in_box` ≥ 0.999). Change this with `--min-share`.
+  - It was run on the real files on 5 Dec 2026. The results are internal.
 
 ## Columns of `heat_onset_evidence.csv`
 
