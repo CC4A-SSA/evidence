@@ -34,6 +34,12 @@ from collections import defaultdict
 TIERS = ["none", "moderate", "severe", "extreme"]
 NEED_Y = ["fnid", "country", "product", "harvest_year", "area", "production", "qc_flag"]
 NEED_T = ["fnid", "crop", "year", "tier_old", "tier_new"]
+# The tiers are for the main rain-fed season. HarvestStat calls it "Main" (Nigeria: "Wet").
+# Off-season and non-rain-fed rows are dropped: Chad "Cold-off", Niger "Dry" (irrigated),
+# Mauritania "Bas-fond", "Walo", "Decrue controlee", "Dam retention" and "Annual", Cameroon's
+# two northern seasons and "Annual", and irrigated or recessional systems within "Main".
+MAIN_SEASONS = {"main", "wet"}
+OFF_SYSTEMS = {"irrigated", "recessional (ps)", "surface water", "dam irrigation", "parastatal recessional"}
 
 
 def crop_of(product):
@@ -61,8 +67,9 @@ def load_yields(path):
     miss = [c for c in NEED_Y if c not in (rows.fieldnames or [])]
     if miss:
         raise SystemExit(f"yield file: missing columns {miss}; found {rows.fieldnames}")
-    agg = defaultdict(lambda: [0.0, 0.0])
-    country, dropped, products = {}, 0, defaultdict(int)
+    # agg[(fnid, crop, season, year)][production system] = [production, area]
+    agg = defaultdict(lambda: defaultdict(lambda: [0.0, 0.0]))
+    country, dropped, products, skipped = {}, 0, defaultdict(int), defaultdict(int)
     for r in rows:
         c = crop_of(r["product"])
         if not c:
@@ -71,15 +78,30 @@ def load_yields(path):
         if r["qc_flag"] not in ("", "0", "0.0"):
             dropped += 1
             continue
+        season = r.get("season_name", "").strip().lower()
+        ps = r.get("crop_production_system", "").strip().lower()
+        if season not in MAIN_SEASONS or ps in OFF_SYSTEMS:
+            skipped[(r["country"], r.get("season_name", ""), r.get("crop_production_system", ""))] += 1
+            continue
         a, p, y = num(r["area"]), num(r["production"]), num(r["harvest_year"])
         if not a or p is None or y is None or a <= 0:
             continue
-        k = (r["fnid"], c, r.get("season_name", ""), int(y))
-        agg[k][0] += p
-        agg[k][1] += a
+        k = (r["fnid"], c, "main", int(y))
+        agg[k][ps][0] += p
+        agg[k][ps][1] += a
         country[r["fnid"]] = r["country"]
-    out = {k: v[0] / v[1] for k, v in agg.items() if v[0] > 0}
-    return out, country, dropped, products
+    out, dup = {}, 0
+    for k, by_ps in agg.items():
+        # Burkina Faso reports some unit-years twice, as "All (PS)" and as "Rainfed (PS)" with
+        # near-identical area and production: keep "All (PS)" and drop the duplicate.
+        if "all (ps)" in by_ps and "rainfed (ps)" in by_ps:
+            del by_ps["rainfed (ps)"]
+            dup += 1
+        p = sum(v[0] for v in by_ps.values())
+        a = sum(v[1] for v in by_ps.values())
+        if p > 0:
+            out[k] = p / a
+    return out, country, dropped, products, skipped, dup
 
 
 def detrend(yields, min_years):
@@ -131,16 +153,24 @@ def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     min_years = int(sys.argv[sys.argv.index("--min-years") + 1]) if "--min-years" in sys.argv else 15
-    yields, country, dropped, products = load_yields(sys.argv[1])
+    # Units cut by the pipeline's box are summarised over the inside part only; by default keep
+    # units lying wholly inside (unit_share_in_box >= 0.999).
+    min_share = float(sys.argv[sys.argv.index("--min-share") + 1]) if "--min-share" in sys.argv else 0.999
+    yields, country, dropped, products, skipped, dup = load_yields(sys.argv[1])
     anom = detrend(yields, min_years)
     rows = csv.DictReader(open(sys.argv[2], newline="", encoding="utf-8"))
     miss = [c for c in NEED_T if c not in (rows.fieldnames or [])]
     if miss:
         raise SystemExit(f"tier table: missing columns {miss}; found {rows.fieldnames}")
     tiers = list(rows)
+    if "unit_share_in_box" in tiers[0]:
+        n0 = len({r["fnid"] for r in tiers})
+        tiers = [r for r in tiers if (num(r["unit_share_in_box"]) or 0) >= min_share]
+        print(f"tier units kept at unit_share_in_box >= {min_share}: {len({r['fnid'] for r in tiers})} of {n0}")
     print(f"yield rows kept per unit-season-year: {len(yields)}; dropped for qc_flag: {dropped}; "
-          f"detrended (>= {min_years} years): {len(anom)}")
+          f"All/Rainfed duplicates removed: {dup}; detrended (>= {min_years} years): {len(anom)}")
     print("products mapped:", dict(products))
+    print("rows skipped as off-season or not rain-fed:", dict(skipped))
     seasonal = "season_name" in tiers[0]
     idx = defaultdict(list)
     for k in anom:
@@ -151,13 +181,15 @@ def main():
         print(f"\n== {col}")
         groups = defaultdict(list)
         for r in tiers:
-            s = r["season_name"] if seasonal else ""
+            s = r["season_name"].strip().lower() if seasonal else ""
             keys = [(r["fnid"], r["crop"], s, int(float(r["year"])))]
             if not seasonal:
                 keys = idx[(r["fnid"], r["crop"], int(float(r["year"])))]
             for k in keys:
                 if k in anom and r[col] in TIERS:
                     groups[(country.get(r["fnid"], "?"), r["crop"])].append((r[col], anom[k], r["fnid"]))
+        for crop in sorted({c for _, c in groups}):
+            groups[("ALL", crop)] = [p for (cty, c), v in list(groups.items()) if c == crop and cty != "ALL" for p in v]
         for (cty, crop), pairs in sorted(groups.items()):
             d, ci = by_tier(pairs), boot(pairs)
             line = []
