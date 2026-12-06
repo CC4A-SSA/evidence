@@ -9,7 +9,8 @@ Supports decision 0009, section 5: heat thresholds for pearl millet and sorghum,
 - `sahel_yield_tiers.py` runs pass tests 4 and 5 of the Sahel check: do the tiers order subnational yields? It holds no data. Run `python3 -I sahel_yield_tiers.py <hvstat_africa_data_v1.2.csv> <tier_table.csv>`.
   - Yields come from HarvestStat Africa v1.2 (Lee et al. 2025; Dryad, CC0).
   - The tier table comes from the cc4a-hazards session. Its required columns are listed in the script's header: `fnid`, `crop`, `year`, `tier_old`, `tier_new`, with optional `season_name`, `dd_new` and tiers at ±1 SE.
-  - Tested on synthetic data only, 5 Dec 2026. The HarvestStat column names are taken from the paper's description; the script stops with a clear message if they differ.
+  - Tested on synthetic data, 5 Dec 2026. The HarvestStat v1.2 column names were checked against the real file the same day.
+  - It uses the plain product names only (`Sorghum`; `Millet`). Burkina Faso's `Sorghum (Red)` rows from 2008 appear to be a subset of `Sorghum`, so summing both would double count.
 
 ## Columns of `heat_onset_evidence.csv`
 

@@ -37,10 +37,13 @@ NEED_T = ["fnid", "crop", "year", "tier_old", "tier_new"]
 
 
 def crop_of(product):
-    p = product.lower()
-    if "sorghum" in p:
+    # Plain product names only. Burkina Faso adds "Sorghum (Red)" rows from 2008 beside "Sorghum",
+    # whose area runs on unchanged across 2008, so the sub-type looks like a subset; summing both
+    # would double count. Sahel "Millet" is mostly pearl millet; finger millet, fonio etc. are left out.
+    p = product.strip().lower()
+    if p == "sorghum":
         return "sorghum"
-    if "millet" in p and not any(x in p for x in ("finger", "fonio", "teff", "foxtail", "proso")):
+    if p in ("millet", "millet (pearl)", "pearl millet"):
         return "pearl_millet"
     return None
 
