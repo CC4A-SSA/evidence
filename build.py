@@ -159,6 +159,7 @@ def check(folder):
     practices = {r["practice_id"] for r in t["practices_in_scope"]}
     groups = {r["commodity"] for r in t["commodities"] if r["kind"] == "group"}
     allowed = {"practice register ID": practices,
+               "practice register ID or hazard_loss": practices | {"hazard_loss"},   # search_log: hazard-loss searches have no practice
                "commodity list": {r["commodity"] for r in t["commodities"]},
                "commodity group": groups,
                **{v: set(levels(definitions, v)) for v in {d["variable"] for d in definitions}}}
