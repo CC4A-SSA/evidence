@@ -1,0 +1,129 @@
+"""Re-bin the ERA heat and hot_dry trial seasons of decision 0012 under the loss bands of draft 0014.
+
+Indicative, Pending expert review. Proposal only: changes no 0012 output, no hazard_mitigation row.
+Holds no data. Reads the 0012 outputs (OneDrive `Adaptation & Production Benefits/d12_era_all/`)
+read only:
+
+    python3 era_rebin_0014.py <d12_era_all folder> <out.csv> > <out.txt>
+
+For every season of a C/G practice comparison that 0012 classed as heat or hot_dry:
+
+- heat loss Lh = 1 - exp(-k DD) with each crop's own exp_dd function (data/loss_functions.csv,
+  9 Dec 2026): maize base 30 C, sorghum 32.5 C, pearl millet 36 C, k 0.01 central, 0.017 high.
+  Crops with no heat function (cowpea, soybean, groundnut, common bean) get "no estimate" (0014 point 5).
+- drought loss Ld = ky (1 - rain_ratio), crop ky central (maize 1.25, sorghum 0.9, pearl millet 0.7);
+  0 for irrigated seasons. Combined L = 1 - (1 - Ld)(1 - Lh) (0002 point 7).
+- class: heat if Lh >= floor and Ld < floor; hot_dry if both >= floor; drought if only Ld; else none.
+  Tier from L: none < floor, moderate < 25 %, severe < 50 %, extreme >= 50 %.
+  B2 (Pete, 9 Dec 2026): floor 10 %. B1 (earlier option) floor 0.5 %, shown for reference.
+
+Degree days, from the 0012 climate files (CHIRTS-ERA5 Tmax with the 0010 offset, CHIRTS Tmin), over the
+0012 heat window:
+- "sine" (main): single-sine day between Tmin and Tmax (Lobell's construction; 0012's dd_main for maize).
+  0012 computed dd_main for sorghum and pearl millet at its then thresholds (28 and 29 C), so they are
+  recomputed here at the function bases.
+- "tmax" (sensitivity, 0014 point 9 open): sum of (Tmax - base), the pipeline's construction.
+"""
+
+from __future__ import annotations
+
+import math
+import sys
+
+import numpy as np
+import pandas as pd
+
+HW = {"maize": (52, 57), "sorghum": (42, 55), "pearl_millet": (63, 52)}  # 0012 config, days from planting
+BASE = {"maize": 30.0, "sorghum": 32.5, "pearl_millet": 36.0}
+KY = {"maize": 1.25, "sorghum": 0.9, "pearl_millet": 0.7}
+VARIANTS = {"sine_k0.01_B2": ("sine", 0.01, 0.10), "sine_k0.017_B2": ("sine", 0.017, 0.10),
+            "tmax_k0.01_B2": ("tmax", 0.01, 0.10), "sine_k0.01_B1": ("sine", 0.01, 0.005)}
+
+
+def sine_dd(tmin, tmax, base):
+    """Single-sine degree days above base (Baskerville and Emin 1969), per day; as 0012 s03."""
+    m, w = (tmax + tmin) / 2, (tmax - tmin) / 2
+    out = np.where(tmin >= base, m - base, 0.0)
+    part = (tmax > base) & (tmin < base) & (w > 0)
+    th = np.arcsin(np.clip((base - m[part]) / w[part], -1, 1))
+    out[part] = ((m[part] - base) * (math.pi / 2 - th) + w[part] * np.cos(th)) / math.pi
+    return out
+
+
+def degree_days(d: str, keys) -> dict:
+    st = pd.read_csv(f"{d}/season_tiers.csv", parse_dates=["window_central_start", "window_central_end"]).set_index("season_key")
+    res = {}
+    for key in keys:
+        r = st.loc[key]
+        if r.window_central_start < pd.Timestamp("1981-01-01"):
+            res[key] = (np.nan, np.nan)  # pre-1981: no CHIRTS in the climate file
+            continue
+        clim = pd.read_csv(f"{d}/climate/{r.lat:.4f}_{r.lon:.4f}.csv", parse_dates=["date"]).set_index("date")
+        w = clim.loc[r.window_central_start:r.window_central_end]
+        a = r.window_central_start + pd.Timedelta(days=HW[r.crop][0])
+        hw = w.loc[a:min(a + pd.Timedelta(days=HW[r.crop][1] - 1), r.window_central_end)]
+        tx, tn, b = (hw.tmax_chirts - r.tmax_offset_c).to_numpy(), hw.tmin_chirts.to_numpy(), BASE[r.crop]
+        res[key] = (float(np.nansum(sine_dd(tn, tx, b))), float(np.nansum(np.clip(tx - b, 0, None))))
+    return res
+
+
+def main(d: str, out: str) -> None:
+    p = pd.read_csv(f"{d}/paired_seasons_classified.csv", low_memory=False)
+    p = p[p.practice_id.astype(str).str.match(r"^[CG]\d")]
+    h = p[p.hazard.isin(["heat", "hot_dry"])].copy()
+    fn = h.crop.isin(list(BASE))
+    dd = degree_days(d, h.loc[fn, "season_key"].unique())
+    h["dd_sine"] = h.season_key.map(lambda k: dd.get(k, (np.nan, np.nan))[0])
+    h["dd_tmax"] = h.season_key.map(lambda k: dd.get(k, (np.nan, np.nan))[1])
+    mz = h.crop == "maize"
+    print("check: maize sine recompute vs 0012 dd_main, max abs diff",
+          round(float((h.loc[mz, "dd_sine"] - h.loc[mz, "dd_main"]).abs().max()), 3))
+    irr = h.irrigated_no_drought.astype(str) == "True"
+    h["Ld"] = np.where(irr, 0.0, np.clip(h.crop.map(KY) * (1 - h.rain_ratio), 0, 1))
+    for v, (basis, k, fl) in VARIANTS.items():
+        lh = 1 - np.exp(-k * h[f"dd_{basis}"])
+        L = 1 - (1 - h.Ld) * (1 - lh)
+        h[f"Lh_{v}"] = lh
+        h[f"class_{v}"] = np.select([lh.isna(), (lh >= fl) & (h.Ld >= fl), lh >= fl, h.Ld >= fl],
+                                    ["no estimate", "hot_dry", "heat", "drought"], "none")
+        h[f"tier_{v}"] = np.select([L.isna(), L < fl, L < .25, L < .5], ["no estimate", "none", "moderate", "severe"], "extreme")
+    h.to_csv(out, index=False)
+
+    pd.set_option("display.width", 250)
+    print("before (0012 heat or hot_dry, C/G practices): seasons", h.season_key.nunique(), "comparisons", h.group_id.nunique(),
+          "trials", h.trial_id.nunique(), "practice x crop cells", h.groupby(["practice_id", "crop"]).ngroups)
+    print("  no heat function:", h[~fn].group_id.nunique(), "comparisons,", h[~fn].trial_id.nunique(), "trials")
+    u = h[fn].drop_duplicates("season_key")
+    print("\nseason Lh, sine basis, k 0.01, function base:")
+    print(u.groupby(["hazard", "crop"]).agg(n=("season_key", "size"), median=("Lh_sine_k0.01_B2", "median"),
+          p90=("Lh_sine_k0.01_B2", lambda x: x.quantile(.9)), max=("Lh_sine_k0.01_B2", "max"),
+          n_ge_10pc=("Lh_sine_k0.01_B2", lambda x: int((x >= .1).sum()))).round(3).to_string())
+    c = pd.read_csv(f"{d}/comparison_estimates.csv")
+    e = c[c.hazard.isin(["heat", "hot_dry"]) & (c.estimable == True) & (c.tier != "any")]  # noqa: E712
+    for v in VARIANTS:
+        k = h[h[f"class_{v}"].isin(["heat", "hot_dry"])]
+        print(f"\n== {v}: keep a heat class: seasons {k.season_key.nunique()}, comparisons {k.group_id.nunique()}, "
+              f"trials {k.trial_id.nunique()}, cells {k.groupby(['practice_id', 'crop']).ngroups}; "
+              f"estimable 0012 comparisons kept {len(set(e.group_id) & set(k.group_id))} of {e.group_id.nunique()}")
+        print(k.groupby(["practice_id", "crop", f"class_{v}", f"tier_{v}"]).agg(
+            comparisons=("group_id", "nunique"), trials=("trial_id", "nunique"), seasons=("season_key", "nunique")).to_string())
+        print(" 0012 class -> new class (comparisons):", h.groupby(["hazard", f"class_{v}"]).group_id.nunique().to_dict())
+    print("\n== estimable 0012 comparisons, season by season")
+    seen = set()
+    for _, r in e.iterrows():
+        ss = [s.strip() for s in str(r.stress_seasons).split("|")]
+        sub = h[(h.group_id == r.group_id) & (h.hazard == r.hazard) & (h.tier == r.tier)
+                & h.season.astype(str).str.split(".").str[0].isin(ss)]
+        for s in sub.itertuples():
+            if (s.trial_id, s.season_key) in seen:
+                continue
+            seen.add((s.trial_id, s.season_key))
+            print(f"{s.practice_id} {s.trial_id} {s.season} (0012 {s.hazard}/{s.tier}): DD sine {s.dd_sine:.1f}, Tmax {s.dd_tmax:.1f}; "
+                  f"Lh {100 * h.at[s.Index, 'Lh_sine_k0.01_B2']:.1f} %, "
+                  f"Lh Tmax {100 * (1 - math.exp(-0.01 * s.dd_tmax)):.1f} %, Ld {100 * s.Ld:.0f} % -> B2 "
+                  f"{h.at[s.Index, 'class_sine_k0.01_B2']}/{h.at[s.Index, 'tier_sine_k0.01_B2']}; Tmax basis "
+                  f"{h.at[s.Index, 'class_tmax_k0.01_B2']}/{h.at[s.Index, 'tier_tmax_k0.01_B2']}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])

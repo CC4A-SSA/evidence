@@ -49,3 +49,16 @@ Both runs were made on 9 Dec 2026. The output is not committed; text copies are 
 
 - **Run 1:** ΔT ranges from the first evidence. C3.1 used 1.0 / 2.5 / 6.0 °C; C3.2 used 1.2 / 3.4 / 6.0 °C.
 - **Run 2:** after the full-text reads (E-1159 to E-1175), ΔT was 0.5 / 1.0 / 2.0 °C, with 2.5 and 6.0 °C kept as sensitivity. These are the constants now in the script.
+
+## ERA re-bin under the 0014 loss bands
+
+`era_rebin_0014.py` re-bins the ERA heat and hot_dry trial seasons of decision 0012 by their control's predicted loss, under Pete's bands of 10 / 25 / 50 % (draft 0014, option B2). B1 (0.5 % floor) is shown for reference. This is a proposal only: it changes no 0012 output and no `hazard_mitigation` row.
+
+    python3 era_rebin_0014.py <d12_era_all folder> <out.csv> > <out.txt>
+
+- **Heat loss:** each crop's own `exp_dd` function, at the function base (maize 30 °C, sorghum 32.5 °C, pearl millet 36 °C).
+  - 0012 used 28 and 29 °C for sorghum and pearl millet, so their degree days are recomputed from the 0012 climate files.
+- **Degree days:**
+  - main: the sine-shaped day;
+  - sensitivity: the daily-maximum basis (0014 point 9).
+- **Run of 9 Dec 2026:** the output is in OneDrive, `Heat buffering evidence/era-rebin-0014-2026-12-09.txt`, with the note `A2-heat-part1-era-rebin-2026-12-09.md`.
