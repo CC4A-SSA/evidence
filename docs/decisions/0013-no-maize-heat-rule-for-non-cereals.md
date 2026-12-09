@@ -62,6 +62,22 @@ The 24 Nov crop scan graded three cereals A for heat with African data the table
 
 Proposal (Pending expert review): the Schlenker and Lobell low-fertiliser slopes become the low parameter, or a low-input variant, for sorghum and millet. That answers decision 0002's open question on low-input farms for these two crops. Wheat gets its own row once the pipeline can count hours above 30 °C. None of this is applied.
 
+## Amendment, 9 Dec 2026: rest of crops stays uncovered (Pete)
+
+**Ruling (Pete, orchestrator session, 9 Dec 2026):** the heat rule for `rest_of_crops` is left uncovered for now. His answer to "'rest of crops' group has no heat rule. What should it get? Leave uncovered (recommended: shows 'heat: no estimate') / Area-weighted mean of crops that have a function / Drop group as out of scope":
+
+> "leave uncovered, we will need a solution though perhaps a way to modify an existing loss function or using a crop model to estimate it."
+
+- `rest_of_crops` heat stays `deferred_evidence`, and outputs show "heat: no estimate" (decision 0014 point 5).
+  - **Confirmed: no data change needed.** The row in `data/loss_functions.csv` is already `deferred_evidence`, basis `deferred`, with empty parameters.
+- **Considered and not adopted:**
+  - an area-weighted mean of the crops that have a function;
+  - dropping the group as out of scope.
+- **A solution is still required**, by one of the two routes Pete named:
+  - (A) modify an existing loss function;
+  - (B) estimate one with a crop model.
+- Both are scoped, as a proposal only, in OneDrive `Crop loss response evidence/2026-12-09 - PROPOSAL - rest of crops heat, two routes.md` (Pending expert review). That note also says how far the routes reach for the other 22 deferred non-cereals; their status does not change here.
+
 ## Open
 
 - Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.
