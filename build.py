@@ -216,6 +216,15 @@ def check(folder):
     for h in ("drought", "heat"):
         if ("general", h) not in series:
             errs.append(f"hazard_loss: the general {h} rows are missing")
+    # decision 0013: the maize-based general heat rule is for cereals only; a deferred_evidence row carries no values
+    group_by_commodity = {r["commodity"]: r["commodity_group"] for r in t["commodities"]}
+    for f in t["loss_functions"]:
+        if (f["hazard"] == "heat" and f["basis"] == "general"
+                and f["commodity"] != "general" and group_by_commodity.get(f["commodity"]) != "cereal"):
+            errs.append(f"loss_functions: {f['commodity']} heat uses basis general, which is for cereals only (decision 0013)")
+        if f["form"] == "deferred_evidence" and (f["basis"] != "deferred" or f["proxy_commodity"]
+                                                 or f["param_low"] or f["param_central"] or f["param_high"]):
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} is deferred_evidence, so basis must be deferred and parameters and proxy empty (decision 0013)")
     for f in t["loss_functions"]:
         if f["form"] in ("deferred_perennial", "deferred_evidence", "none"):
             continue
