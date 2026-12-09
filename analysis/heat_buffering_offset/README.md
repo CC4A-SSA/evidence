@@ -1,0 +1,48 @@
+# Heat buffering from tree cooling: offset test
+
+Supports draft decision 0015. This analysis is **indicative and Pending expert review**: no `hazard_mitigation` row comes from it until Pete approves 0015.
+
+`offset_m.py` asks how much of a crop's heat loss would be avoided if trees lowered every day's maximum temperature by ΔT.
+
+- It works season by season on the cc4a-hazards dekad cube, through each crop's `exp_dd` heat loss function.
+- It holds no data. It reads the cc4a-hazards stores read-only through that package, as `../loss_defined_tiers/kenya_test.py` does.
+
+## How to run
+
+Kenya:
+
+    cd <cc4a-hazards>
+    CC4A_HAZARDS_DATA=<cc4a-hazards>/data .venv/bin/python <this folder>/offset_m.py runs/kenya.yaml <spam2020V1r2_SSA_A_TA.csv> <out.txt>
+
+Sahel, cropland cells only, sorghum and pearl millet:
+
+    CC4A_HAZARDS_DATA=<cc4a-hazards>/data .venv/bin/python <this folder>/offset_m.py runs/sahel.yaml <spam2020V1r2_SSA_A_TA.csv> <out.txt> cropland sorghum,pearl_millet
+
+## Crops and parameters
+
+- **Crops:** maize, sorghum and pearl millet. These are the crops with both an `exp_dd` function and a heat window in cc4a-hazards.
+- **Not covered:**
+  - Wheat has no heat window in cc4a-hazards.
+  - Rice is only conditional for trees over crops.
+- **Parameters** are constants at the top of the script, copied on 9 Dec 2026:
+  - k = 0.01 per degree day;
+  - base temperatures and tiers from `tables/crop_thresholds.csv`;
+  - ΔT ranges from the evidence register (see the note in OneDrive, `Heat buffering evidence/indicative-m-from-tree-cooling-2026-12-09.md`).
+
+## Degree-day bases
+
+| Basis | What it is | Role |
+|---|---|---|
+| Tmax | Degree days from daily Tmax, as the pipeline and today's tiers use | Main |
+| sine | A sinusoidal day with a 12 °C range | Sensitivity; this is how Lobell's k was fitted |
+
+## Tiers
+
+The results are shown on two tier versions:
+
+- today's 0009 heat-day tiers;
+- the draft 0014 loss bands (0.5 / 25 / 50 %).
+
+## Runs
+
+Run on 9 Dec 2026. The output is not committed.
