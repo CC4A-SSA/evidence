@@ -1,6 +1,6 @@
 # 0009 Heat day rule per tier, and the compound heat-and-drought class
 
-**Status:** Draft, 30 Nov 2026. Pending expert review. Section 5: T2 and E2 adopted 5 Dec 2026, conditional on the cc4a-hazards Kenya-cube check; the values stay Pending expert review. Drafted by stream B at the orchestrator's request (D12, 30 Nov). It confirms the LTE session's interim rules with two refinements and changes no value in `loss_functions`. Decision 0008 is taken by D12.
+**Status:** Draft, 30 Nov 2026. Pending expert review. Section 5: T2 and E2 adopted 5 Dec 2026, conditional on the cc4a-hazards Kenya-cube check; sorghum landed after the Kenya check, pearl millet released by Pete on 9 Dec 2026 after the Sahel check. The values stay Pending expert review. Drafted by stream B at the orchestrator's request (D12, 30 Nov). It confirms the LTE session's interim rules with two refinements and changes no value in `loss_functions`. Decision 0008 is taken by D12.
 
 ## Context
 
@@ -433,6 +433,19 @@ The reviewer's 4 Dec answer asked to compile the evidence first, compare the pro
   - Hot Sahel years are often dry years. None of these tests separates heat from drought; a rerun holding the drought tier fixed would.
   - Means are unweighted.
   - Main season only.
+
+**Pearl millet released, 9 Dec 2026.** Pete chose "Release tiers" on the orchestrator's card for 36 / 39.5 / 43 °C. What he was shown:
+
+- The yield test passes: mean yield anomaly none +1.0 %, moderate −1.7 %, severe −16.9 %; the order holds at ±1 SE and fails only in Mali.
+- Two side tests fail: extreme (43 °C) is never reached on pearl millet area, and the share of crop area with a constant tier goes from 21.3 % to 22.6 %.
+- Heat and drought cannot be separated in this test.
+
+The verdict above ("pass, do not fall back") stands. Landed on stream/hazard:
+
+- `data/crop_thresholds_inputs.csv`: pearl millet heat_moderate_c / severe / extreme 29 / 36 / 43 → 36 / 39.5 / 43 °C.
+- `data/loss_functions.csv` (E2, from the held branch `stream/hazard-e2-pearl-millet`, redone on current main): `exp_dd`, metric_base_c 36, k 0.01 as a lower bound. Pearl millet is a cereal, so basis `general` stays under decision 0013.
+
+Not released: sorghum's k at the 32.5 °C base (52-72 % mean Sahel heat loss) stays open with Pete.
 
 ## What changes if accepted
 

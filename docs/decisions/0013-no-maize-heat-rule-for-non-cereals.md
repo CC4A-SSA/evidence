@@ -51,7 +51,7 @@ The evidence agrees that heat response is crop-specific, in threshold, slope and
 
 ## Cereals that already have better evidence (proposal, not applied)
 
-The 24 Nov crop scan graded three cereals A for heat with African data the table does not use yet. Sorghum and pearl millet k are already open with Pete; nothing here changes them.
+The 24 Nov crop scan graded three cereals A for heat with African data the table does not use yet. Sorghum k is open with Pete. Pearl millet's base moved to 36 °C on 9 Dec 2026 with k 0.01 as a lower bound (decision 0009 section 5, released by Pete). Nothing here changes either.
 
 | Crop | Evidence | What it is | Fit to `exp_dd` |
 |---|---|---|---|
