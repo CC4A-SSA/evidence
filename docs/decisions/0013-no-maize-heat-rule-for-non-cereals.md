@@ -39,13 +39,14 @@ The evidence agrees that heat response is crop-specific, in threshold, slope and
 
 9. A `loss_functions` heat row with basis `general` must be for commodity `general` or for a crop in commodity group `cereal`.
 10. A row with form `deferred_evidence` must have basis `deferred`, empty parameters and an empty `proxy_commodity`.
-11. A heat row with basis `proxy` must name `proxy_commodity`, and that crop must have a row with basis `own`. (A proxy of a proxy hides where the number came from.)
-12. The existing check "no rows derived" must skip `deferred_evidence`, as it skips `deferred_perennial`. That skip is in this commit, because without it the build fails; the checks in points 9–11 are left to the orchestrator.
+11. A heat row with basis `proxy` must name `proxy_commodity`. That crop must either have a heat row with basis `own`, or lie outside the commodity list, with its source given in the note (as the drought rows do for pea, safflower and sweet potato). A proxy of a proxy hides where the number came from. Not yet in `build.py`.
+12. The existing check "no rows derived" must skip `deferred_evidence`, as it skips `deferred_perennial`. That skip came with this record, because without it the build fails. Points 9 and 10 were added to `build.py` by the orchestrator on 9 Dec 2026 (b8e0b15); point 11 waits for the first heat proxy row.
 
 ## Consequences
 
 - **Avoided-loss runs (decision 0004)** get no heat loss for the 23 crops until they are filled. That is a known gap, not a zero: anything that reads `tables/hazard_loss` must treat a missing (commodity, heat) pair as "no estimate". Outputs for those crops should say heat loss is not included.
 - The gap is temporary. Stream B searches for crop-specific evidence for the 23 (orchestrator ask C, 9 Dec 2026) and sorts them into: usable own evidence, a defensible proxy from a close crop, or nothing. Only the last group goes to a crop model.
+- **First search, 9 Dec 2026 (abstract screen, Pending expert review):** 14 of the 23 have crop-specific leads that could give a function (groundnut, soybean, chickpea, common bean, lentil, other pulses, rapeseed, cotton, sunflower, potato, sweet potato, tomato; onion and sugar beet thin). 6 could take a proxy from a close crop (cowpea and sesame from groundnut, other oil crops from rapeseed, vegetables from tomato, other fibre crops from cotton, tobacco from potato or tomato). 3 have nothing usable: pigeon pea and sugarcane (crop-model candidates), and rest of crops (needs a rule, not a model). Note and shortlist: OneDrive `Crop loss response evidence/2026-12-09 - RESULT - heat evidence for the 23 non-cereals.md`. No parameter is set until each crop's key paper is read in full and Pete agrees.
 - Drought is not affected. Decision 0002's drought transfers (pea for lentil and chickpea, and so on) borrow a crop's own ky, not maize's.
 - Cassava, other roots and yam keep their deliberate zero (`none`); it rests on cassava evidence, not on maize.
 
