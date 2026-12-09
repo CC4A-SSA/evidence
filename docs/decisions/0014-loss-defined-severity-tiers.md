@@ -357,6 +357,41 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   - A switch at Ld ≥ 10 % is our rule. It applies the managed-stress coefficient to mild droughts.
 - **Flag:** `kenya_test.py`'s combined maize loss (point 2) used k 0.01 throughout. It did not switch to 0.017 in dry seasons, so its combined figures understate against 0002 point 7.
 
+**Main result: real pipeline degree days** (Kenya cube `f3949d0570514eac`, built 9 Dec 2026; read only; `kenya_test.py` with `LDT_DEKAD_DIR`; Pending expert review). This is the test point 9 was waiting for.
+
+*Spot-check of the rebuilt cube (stream B, 9 Dec 2026):*
+- **Old variables unchanged.** In 12 random dekads, `rain_sum`, `tmax_sum`, `tmax_max`, `tmax_valid_days` and `rain_days` are identical to the old store `a2f7d18a…`, value by value. So are `hot_days` at rungs 30, 32.5, 35.5, 41 and 46 °C, and the ladder.
+- **`degree_days` at 30 °C is plausible**, checked in 300 random land cells over all 1,620 dekads:
+  - it is never above zero in a dekad with no day above 30 °C;
+  - it is never more than the Tmax-minus-30 sum from the hot-day ladder;
+  - the ladder sum is 3.7 times the sine sum overall (median dekad 4.7, IQR 3.6–7.1). That matches the pipeline's 3.4 for 2019.
+
+*Kenya maize, first season, degree days above 30 °C, onset to +150 days (15 dekads), crop-area weighted. Tmin and Tmax both offset-corrected (Pete). Bands 10 / 25 / 50.*
+
+| Window placement | Mean sine DD30 | Mean loss k 0.01 | Mean loss k 0.017 | Tiers k 0.01 (none / mod / sev / ext) | Tier changed against today's tiers | Today's metric (Tmax − 30, heat window, k 0.01) |
+|---|---|---|---|---|---|---|
+| **Median of the years' onsets (main; pipeline default)** | **8.8** | **6.9 %** | **10.3 %** | **79.9 / 10.0 / 7.6 / 2.5** | **21.4 %** | 12.5 Tmax DD, 8.4 % |
+| `mean_start` (sensitivity) | 11.0 | 8.4 % | 12.4 % | 76.6 / 10.7 / 8.8 / 3.9 | 22.2 % | 12.9 Tmax DD, 8.8 % |
+| Each year's onset (sensitivity) | 7.9 | 6.2 % | 9.3 % | 82.4 / 9.2 / 6.1 / 2.3 | 18.5 % | 10.3 Tmax DD, 7.2 % |
+
+- At the median onset, today's metric reads 1.2 times Lobell's basis (8.4 against 6.9 %).
+- Against today's metric turned into loss tiers, 19.3 % of season-years change tier.
+- **Real daily range** (Tmax − Tmin over the same window, maize area, median onset): crop-area-weighted mean 9.2 °C, median 9.4 °C (5–95 %: 6.2–11.3 °C).
+  - The 8.9 °C assumed from the trial sites was about 0.3–0.5 °C too narrow.
+  - The original 12 °C was about 2.6–2.8 °C too wide.
+  - The real degree days (8.8) are close to the 8.9 °C assumed-range figure for the same placement (9.1), so the earlier interim numbers were nearly right.
+- **Lobell's text check passes** (median onset).
+  - Season-years with season mean Tmax below 28 °C are 62.5 % of the maize crop-area-years. Their mean predicted loss is 0.55 %.
+  - At 28 °C or above, the mean loss is 17.6 %.
+- **Stage sensitivity on real degree days** (two dekads around silking × 0.07, labelled only): mean loss 4.0 % (median onset), 4.2 % (`mean_start`), 3.4 % (each year's onset). 15–18 % of season-years differ in tier from the season-long basis.
+- **Onset + cycle (labelled variant, Lobell's intent of sowing to maturity):** on the calendar's per-cell maize cycle (provisional, see the flowering sub-point), mean loss is 5.8 % against 6.9 % for onset + 150 days.
+- **Sorghum at 32.5 °C** (sensitivity only; its basis is not ruled):
+  - Median onset: mean sine DD 1.4, mean loss 1.2 % at k 0.01, against 1.4 % on today's metric. Tiers 96.6 / 2.6 / 0.6 / 0.1, with 4.8 % of season-years changing against today's tiers.
+  - The text check holds: 39 % of crop-area-years are below a 28 °C season mean, with 0.03 % mean loss.
+  - Pearl millet waits for the Sahel cube.
+
+**History: earlier Kenya figures from assumed daily ranges (superseded by the real degree days above).**
+
 **Kenya cube, maize:** crop-area-weighted mean per season-year, first season, from onset.
 
 *How these degree days were made (stated at the pipeline session's request, 9 Dec 2026):*
@@ -459,6 +494,106 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   - Interim on two counts: the Tmin range is assumed, and degree days come from dekad hot-day counts. The rebuilt cube gives the real figures.
 - **Field trials, well fertilised.** Lobell notes nitrogen stress mutes the heat response, so low-input farms may lose less. That is unchanged by this choice.
 
+**Flowering weight on a normalised season (Pete's idea, tested; not decided; Pending expert review).**
+
+*The idea.* Pete, orchestrator session, 9 Dec 2026, asked whether to keep maize heat loss on whole-season degree days or weight flowering:
+
+> "would be nice to weight flowering, but I do not think we have enough precision in being able to implement with much accuracy (but could be possible if done at a vague level e.g. the season length is standardized to 0-1 and flowring happens at 0.5-0.6) we could weight a window around that e.g 0.4-0.7 or something?)"
+
+The whole-season basis stays decided until he says otherwise.
+
+*Anchoring (orchestrator's argument, checked by stream B).*
+- Lobell's two results agree if heat matters only around silking. SI Fig. S3 gives about −0.07 per degree day over 21 days (0.07 × 21 = 1.47). The headline is −0.01 over 150 days (0.01 × 150 = 1.5).
+- So weights w(s) over the normalised season s (0–1), with a season mean of 1, give k(s) = 0.01 × w(s). This is anchored to the paper's stated rate; the figure only shapes the weights.
+- Checked, with one qualification: the two only give the same total loss when heat is spread evenly over the season. Real heat is not (the results below differ).
+- Pete's window 0.4–0.7 is 30 % of the season, so k = 0.01 / 0.3 = 0.033 inside and 0 outside. From the other direction, 0.07 × 21 / 45 = 0.033 on a 150-day season. Same number.
+
+*Variants run* (`analysis/loss_defined_tiers/flowering_weights.py`; Kenya cube `f3949d0570514eac`; maize; sine degree days above 30 °C; both temperatures corrected; bands 10 / 25 / 50):
+
+| Variant | k per degree day |
+|---|---|
+| W0 | whole season, k 0.01 (decided) |
+| W1 | 0.033 in s 0.4–0.7, 0 elsewhere (Pete's sketch) |
+| W2 | 0.02 in s 0.4–0.7, 0.0057 elsewhere (softer; season mean 1) |
+| W3 | 0.07 in 21 days centred on s 0.5, 0 elsewhere (Lobell's silking stage) |
+| T | today's metric (Tmax − 30 over the heat window, k 0.01) |
+
+*Stores and placement.*
+- The script reads the cc4a-hazards stores only and imports no pipeline code (that repository has uncommitted changes).
+- Stores used: dekads `f3949d0570514eac`; calendar `713f2211b833bf80` (cc4a-hazards 0017, proposed; everything except the onset is provisional); onset `20cd46c6d112589c`.
+- Main placement: the calendar's usual onset (median of the years' onsets). It falls in the same dekad as stream B's own median in 92 % of land cells, and within one dekad in 98 %.
+- The real-degree-day table above came from `kenya_test.py`, which does import cc4a-hazards code. This script reproduces its main figures independently: W0 6.93 %, today's metric 8.46 % against 8.4 %.
+
+*Two cycle lengths.*
+- Main: a fixed 150-day cycle, as the decided basis ("onset + 150 days").
+- Labelled variant: the calendar's per-cell maize `cycle_days` ("onset + cycle", closer to Lobell's intent of sowing to maturity).
+- **Flag:** `cycle_days` rests on an unruled pipeline parameter: 1,500 degree days between 10 and 30 °C, one maturity class, from Kassam et al. 1991 figures. Over maize cells it runs from 84 to 218 days (5–95 %), with a maximum of 365.
+  - It is too long where farmers grow early maize (the pipeline reports 184 days at Machakos).
+  - Cells longer than 190 days (13 % of the maize area) are cut at 190 days here.
+  - The s 0.4–0.7 window therefore moves a great deal between cells.
+
+*Mapping to dekads.*
+- With a 150-day cycle, s 0.4–0.7 is days 60–105, and W3 covers days 64.5–85.5.
+- Each dekad's degree days are spread evenly over its 10 days, so a window edge inside a dekad takes the matching share (W1: dekads 6–9 whole, dekad 10 half).
+- Rounding each dekad to wholly in or out instead ("coarse") moves W1's mean loss from 4.1 to 3.7 % (median onset, 150 days). The share of season-years whose tier differs from W0 hardly moves (15.5 against 15.8 %). Coarsening matters for the mean, not for the tiers.
+
+*Results* (median onset, the pipeline default):
+
+| Cycle | W0 | W1 | W2 | W3 | T |
+|---|---|---|---|---|---|
+| 150 days: mean loss | 6.9 % | 4.1 % | 5.8 % | 3.8 % | 8.5 % |
+| 150 days: tiers (none / mod / sev / ext) | 80.0 / 9.9 / 7.6 / 2.5 | 88.9 / 5.6 / 3.4 / 2.0 | 82.6 / 9.8 / 5.5 / 2.0 | 89.7 / 5.4 / 3.1 / 1.9 | 78.9 / 8.5 / 7.0 / 5.6 |
+| 150 days: tier differs from W0 | — | 15.5 % | 8.1 % | 16.5 % | 19.5 % |
+| Calendar cycle (0013, median 111 days over maize cells): mean loss | 5.8 % | 3.5 % | 4.8 % | 5.2 % | 8.5 % |
+| Calendar cycle: tier differs from W0 | — | 11.5 % | 5.5 % | 10.6 % | 21.7 % |
+
+- In Kenya, flowering weights lower the mean loss: more of the season's heat falls outside s 0.4–0.7 than inside it.
+- **Cycle choice:** going from 150 days to the calendar cycle moves W0 from 6.9 to 5.8 %, W1 from 4.1 to 3.5 % and W3 from 3.8 to 5.2 %. W1 against W0 tier differences fall from 15.5 to 11.5 %. So the cycle length moves the answer about as much as the weighting does.
+- **The practical size of Pete's choice:** W1 against whole-season changes the tier of 12–16 % of season-years. The other placements give 13–18 % (`mean_start`) and 10–14 % (each year's onset).
+
+*Yield test: does any variant order observed yields?*
+- Data: HarvestStat Africa v1.2, Kenya maize, "Long" season (planted March, harvested August), 46 county units with at least 10 years, 894 unit-years, 1991–2024.
+- Method: log yield detrended linearly per unit; predicted loss averaged over each unit's maize cells; Spearman ρ; 95 % intervals from 1,000 bootstrap draws over units. ρ < 0 means more predicted loss goes with lower yield.
+
+| Median onset, 150 days | W0 | W1 | W2 | W3 | T |
+|---|---|---|---|---|---|
+| All unit-years: ρ (95 %) | +0.06 (0.00 to 0.10) | +0.07 (0.01 to 0.13) | +0.06 (0.01 to 0.10) | +0.07 (0.00 to 0.13) | +0.08 (0.01 to 0.13) |
+| Partial on drought loss: ρ | +0.08 (0.02 to 0.13) | +0.10 (0.03 to 0.17) | +0.08 (0.03 to 0.14) | +0.10 (0.03 to 0.17) | +0.11 (0.04 to 0.17) |
+| Drought loss under 10 % (n 454): ρ | −0.01 (−0.09 to 0.08) | +0.02 (−0.10 to 0.12) | 0.00 (−0.09 to 0.09) | +0.02 (−0.10 to 0.13) | +0.03 (−0.09 to 0.12) |
+| Difference from W0 (partial) | — | +0.02 (−0.01 to 0.07) | +0.01 (0.00 to 0.01) | +0.02 (−0.01 to 0.07) | +0.03 (−0.01 to 0.07) |
+
+- **The data cannot separate the variants.** Every difference from W0 has an interval spanning zero, except tiny ones for W2 and, under `mean_start`, W1 and W3 (+0.03), which point the wrong way.
+- **More important: no variant, today's metric included, orders Kenyan county yields the expected way.**
+  - The correlations are weakly positive (more predicted heat loss goes with slightly higher yields). In seasons without drought they are about zero.
+  - The same holds at every placement: at each year's onset, ρ ranges from +0.09 to +0.11.
+- Possible reasons, none tested:
+  - County averages mix hot lowland cells with the cool highlands, where most maize is grown and warming helps. Lobell finds gains below about 23 °C, and our loss function has no benefit term.
+  - Heat co-occurs with other good-season conditions.
+  - Kenya's county statistics are noisy.
+- So the Kenya yields give no support for any heat-loss variant. This is a finding for expert review in its own right, not only for the weighting.
+
+*Where silking falls in the season.*
+- Lobell's SI Fig. S3 stages: pre-silking = planting to 10 days before silking; silking = 21 days around it; post-silking = 10 days after silking to 150 days.
+- The cc4a-hazards maize stages put tasselling and silking between day 40–65 (start) and day 55–85 (end).
+- **Literature (Crossref-checked; full HTML read):** flowering falls at about **0.51–0.55 of the cycle** in African field data.
+  - Chisanga et al. 2021, Zambia, three hybrids, three sowing dates: anthesis 63–69 days after planting, maturity 122–130 days.
+  - Tonnang et al. 2020, Ethiopia, hybrid BH660 at three altitudes: flowering at 0.51–0.53 of sowing-to-maturity, even though the season runs from 138 to 251 days.
+  - FAO-56 (Allen et al. 1998, Table 11) gives maize stage lengths but does not mark silking. Taking silking as the start of mid-season gives 0.44–0.45; that reading is stream B's, not FAO's.
+  - So Pete's "0.5–0.6" sits on the late side of these figures. A window of 0.4–0.7 contains them.
+  - No source found gives silking itself (rather than anthesis or "flowering") as days after planting together with maturity.
+
+*Limits:*
+- S3 is read off a figure, with wide intervals (optimal silking: about −0.035 to beyond −0.10).
+- The drought-trial pattern differs: pre-silking −0.047, silking −0.023, post-silking +0.03 (significantly positive). A flowering-only weight would miss drought-season heat before silking.
+- Fixed windows at the usual onset blur the timing by the spread of real onsets around it.
+- Dekad steps blur it further. Silking itself moves with variety and temperature (the calendar's maize cycle runs from 84 to 218 days over maize cells).
+
+*Recommendation (Pending expert review):*
+- Keep the whole-season basis (W0), as decided.
+- Do not adopt W1–W3 now: the yield data cannot tell them apart, and the timing is too uncertain at dekad and cell level.
+- If expert review wants a flowering weight, W2 is the safer form: it changes the fewest tiers (5–10 %) and keeps heat outside flowering in play, as the drought trials need.
+- Before any weighting choice, deal with the larger issue: Kenyan county yields do not confirm the heat loss under any variant.
+
 **Scope beyond maize: proposal only (Pete has ruled on maize, nothing else).** Each heat loss function is listed with the degree-day construction and season window its source used, against what we apply today:
 
 | Function in `loss_functions` | Source of k | Source: construction, window, base | Applied today | Mismatch |
@@ -535,7 +670,8 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 ### Before 0014 leaves Draft
 
 1. **QC re-run on loss tiers** (point 10, request 11): constant-tier share, yield ordering, and the Sahel HarvestStat test. It needs drought tiers from the pipeline, and heat tiers on sine degree days. Add Lobell's text check: cells with season mean Tmax below 28 °C (Tavg below 23 °C) should show little maize heat loss on the new basis. Run the QC on fixed windows (the default), and repeat it on each year's onset (the sensitivity), since the two give different tier shares (point 9). The yield-ordering test should show whether failed seasons inside fixed windows line up with low yields.
-2. **Tmin acquired and checked** against stations, so maize heat stops being interim. Without it, the maize decision cannot be applied.
+2. **Tmin:** ~~acquired~~ done for Kenya (cube `f3949d0570514eac`, 9 Dec 2026; offset-corrected with Tmax by Pete's ruling). Still to do: the Sahel cube (`8265609813f91507`, building), and a **station check of the Tmin level**, which is not yet done.
+2b. **Yield check of the heat loss:** Kenyan county maize yields (HarvestStat) show no negative relation with predicted heat loss under any variant, today's metric included (point 9, flowering weight). The Sahel test (0009 section 5) and expert review should look at this before the heat part leaves Draft.
 3. **Expert review** of the bands and their evidence (1a), the degree-day basis (point 9), and the "no estimate" rule (point 5).
 4. **Pete's rulings on the other heat functions**, one at a time (point 9 scope table). At minimum: pearl millet, whose 36 °C base was set on Tmax day counts and would give almost no degree days on a sine day.
 5. **Streams A and A2 re-binning** of trial seasons on loss tiers (point 6), at least for drought, so that `m` is not pooled across old and new tiers.
@@ -571,8 +707,11 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 - Mulungu K, Nyirenda Z, Nakamba B, Ngoma H (2026). Crop-specific impacts of the 2023/2024 drought on Zambia's agricultural production. *Climate Services* 44: 100710. <https://doi.org/10.1016/j.cliser.2026.100710> (abstract only)
 - Ray DK, Gerber JS, MacDonald GK, West PC (2015). Climate variation explains a third of global crop yield variability. *Nature Communications* 6: 5989. <https://doi.org/10.1038/ncomms6989>
 - Tian G, Boken VK (2005). Monitoring agricultural drought in China. In Boken VK, Cracknell AP, Heathcote RL (eds), *Monitoring and Predicting Agricultural Drought: A Global Study*. Oxford University Press, 354-368. <https://doi.org/10.1093/oso/9780195162349.003.0039> (abstract only)
+- Tonnang HEZ, Balemi T, Masuki KF et al. (2020). Rapid acquisition, management, and analysis of spatial maize (*Zea mays* L.) phenological data: towards 'big data' for agronomy transformation in Africa. *Agronomy* 10: 1363. <https://doi.org/10.3390/agronomy10091363>
+- Allen RG, Pereira LS, Raes D, Smith M (1998). Crop evapotranspiration: guidelines for computing crop water requirements. FAO Irrigation and Drainage Paper 56, Table 11. <https://www.fao.org/4/x0490e/x0490e0b.htm>
 - US Code of Federal Regulations: 7 CFR 759.5 (secretarial disaster designation); 7 CFR 1437.3 and 1437.5 (Noninsured Crop Disaster Assistance Program); 7 CFR 402.4 (catastrophic risk protection endorsement). Read on Cornell LII, <https://www.law.cornell.edu/cfr/text/7/759.5> and the matching section pages.
 - USDA Economic Research Service. Title XI: crop insurance program provisions. <https://www.ers.usda.gov/> (agriculture improvement act topic page, read 9 Dec 2026).
+- Chisanga CB, Phiri E, Chinene VRN (2021). Evaluating APSIM- and DSSAT-CERES-Maize models under rainfed conditions using Zambian rainfed maize cultivars. *Nitrogen* 2: 392-414. <https://doi.org/10.3390/nitrogen2040027>
 - Climate Hazards Center (2025). CHIRTS-ERA5. UC Santa Barbara. DataCite <https://doi.org/10.15780/G2F08J>; product page <https://www.chc.ucsb.edu/data/chirts-era5> (read 9 Dec 2026).
 - Verdin A, Funk C, Peterson P et al. (2020). Development and validation of the CHIRTS-daily quasi-global high-resolution daily temperature data set. *Scientific Data* 7: 303. <https://doi.org/10.1038/s41597-020-00643-7> (paper not read; method from <https://www.chc.ucsb.edu/data/chirtsdaily>)
 - Verdin J, Klaver R (2002). Grid-cell-based crop water accounting for the famine early warning system. *Hydrological Processes* 16: 1617-1630. <https://doi.org/10.1002/hyp.1025> (not read; classes from USGS and World Bank pages)

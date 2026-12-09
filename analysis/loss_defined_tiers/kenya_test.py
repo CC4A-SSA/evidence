@@ -161,9 +161,8 @@ def main(argv: list[str]) -> int:
         th = type('T', (), {'moderate': _t[0], 'severe': _t[1], 'extreme': _t[2]})
         offset = round((hw.start_min + hw.start_max) / 2 / 10)
         length = max(1, round((hw.days_min + (hw.days_max or hw.days_min)) / 2 / 10))
-        wins = {"heat": window(offset, length)}
+        wins = {"heat": window(offset, length), "sow150": window(0, 15)}
         if crop == "maize":
-            wins["sow150"] = window(0, 15)
             # Stage sensitivity (Lobell et al. 2011, SI Fig. S3): 21 days around silking. The dekad
             # data allow 2 dekads; silking taken at about day 60 after onset (cc4a-hazards maize
             # stages 3-4 start at day 40-65 and end at day 55-85), so dekads 5 and 6 (days 50-69).
@@ -241,6 +240,63 @@ def main(argv: list[str]) -> int:
                     f"season (Lobell's basis) {share_str(np.where(m, tl, -1), np.where(m, wt, 0))} | "
                     f"stage vs season changed {100 * (wt * m * (ts != tl)).sum() / (wt * m).sum():.1f} % | "
                     f"stage vs today changed {100 * (wt * m * (ts != tt)).sum() / (wt * m).sum():.1f} %")
+
+        # REAL pipeline degree days (cc4a-hazards dekads v3: degree_days(time, base, lat, lon), sine
+        # day between offset-corrected Tmin and Tmax, hundredths). Only when the store has them.
+        if "degree_days" in group.array_keys():
+            bases = [float(b) for b in np.asarray(group["base"][:])]
+            b_real = 30.0 if crop == "maize" else base
+            if b_real not in bases:
+                say(f"  REAL DD: base {b_real} not in the store ({bases})")
+            else:
+                raw = np.asarray(group["degree_days"][:, bases.index(b_real)])[:, land]
+                ddr = np.where(raw == 65535, 0, raw).astype(np.float64) * 0.01
+                cum_dd = np.concatenate([np.zeros((1, ddr.shape[1])), np.cumsum(ddr, axis=0)])
+                del raw, ddr
+                u150, f150 = wins["sow150"]
+                real150 = f150(cum_dd)
+                tx = np.asarray(group["tmax_sum"][:])[:, land].astype(np.float64)
+                tn = np.asarray(group["tmin_sum"][:])[:, land].astype(np.float64)
+                vx = np.asarray(group["tmax_valid_days"][:])[:, land].astype(np.float64)
+                vn = np.asarray(group["tmin_valid_days"][:])[:, land].astype(np.float64)
+                tx[tx < -2e9] = 0; tn[tn < -2e9] = 0
+                def csum(a): return np.concatenate([np.zeros((1, a.shape[1])), np.cumsum(a, axis=0)])
+                sx, sn, cx, cn = (f150(csum(a)) for a in (tx * 0.1, tn * 0.1, vx, vn))
+                del tx, tn, vx, vn
+                with np.errstate(invalid="ignore", divide="ignore"):
+                    mean_tx = sx / cx
+                    rng_d = mean_tx - sn / cn
+                mr = u150 & usable & (wt > 0) & np.isfinite(rng_d)
+                wr = wt * mr
+                def wmr(a): return float((np.where(mr, a, 0) * wr).sum() / wr.sum())
+                l_today = 1 - np.exp(-kc * dd)
+                say(f"  REAL DD (pipeline sine degree days above {b_real} C, onset to +150 d, store dekads):")
+                rv = rng_d[mr]; ww = wr[mr]; o = np.argsort(rv); cw = np.cumsum(ww[o]) / ww.sum()
+                say(f"    daily range Tmax - Tmin over the window: crop-area weighted mean {wmr(rng_d):.1f} C, "
+                    f"weighted median {rv[o][np.searchsorted(cw, 0.5)]:.1f} C (5-95 % {rv[o][np.searchsorted(cw, 0.05)]:.1f}-{rv[o][np.searchsorted(cw, 0.95)]:.1f})")
+                say(f"    mean sine DD {wmr(real150):.2f}; Tmax DD in heat window (today) {wmr(dd):.2f}")
+                for label, k in (("central", kc), ("high", kh)):
+                    lr = 1 - np.exp(-k * real150)
+                    say(f"    k {label} {k}: mean loss {100 * wmr(lr):.1f} % (today's metric at this k {100 * wmr(1 - np.exp(-k * dd)):.1f} %)")
+                    for bname, edges in BANDS.items():
+                        tr = tier_of(lr, edges)
+                        say(f"      {bname}: {share_str(np.where(mr, tr, -1), wr)} | changed vs today's tiers "
+                            f"{100 * (wr * (tr != haz)).sum() / wr.sum():.1f} % | vs today's metric as loss tiers "
+                            f"{100 * (wr * (tr != tier_of(1 - np.exp(-k * dd), edges))).sum() / wr.sum():.1f} %")
+                lr = 1 - np.exp(-kc * real150)
+                cool = mr & (mean_tx < 28)
+                say(f"    Lobell text check (season mean Tmax < 28 C should show little loss): share of season-years below 28 C "
+                    f"{100 * (wt * cool).sum() / wr.sum():.1f} %; mean loss there {100 * (np.where(cool, lr, 0) * wt).sum() / max((wt * cool).sum(), 1e-9):.2f} %, "
+                    f"at 28 C or above {100 * (np.where(mr & ~cool, lr, 0) * wt).sum() / max((wt * (mr & ~cool)).sum(), 1e-9):.1f} %")
+                if crop == "maize":
+                    real_silk = wins["silk"][1](cum_dd)
+                    ls = 1 - np.exp(-0.07 * real_silk)
+                    say(f"    STAGE SENSITIVITY (real DD, 2 dekads around silking x 0.07): mean DD {wmr(real_silk):.2f}, mean loss {100 * wmr(ls):.1f} %")
+                    for bname, edges in BANDS.items():
+                        ts_ = tier_of(ls, edges)
+                        say(f"      {bname}: {share_str(np.where(mr, ts_, -1), wr)} | vs season-long "
+                            f"{100 * (wr * (ts_ != tier_of(lr, edges))).sum() / wr.sum():.1f} %")
+                del cum_dd
 
     for crop, ky in DROUGHT_KY.items():
         sw = stage_windows(crop)
