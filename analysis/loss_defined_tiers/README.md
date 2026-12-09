@@ -11,3 +11,5 @@ Supports decision 0014 (draft). Pending expert review.
 - `sahel_test.py` does the same for heat on the cc4a-hazards cell file `data/reports/sahel_cells.npz` (5 Dec 2026, T2 tiers): loss = 1 - exp(-k x dd_new), k 0.01 and 0.017, tiered by the same bands, weighted by crop area. Run with any Python that has numpy: `python3 -I sahel_test.py <cc4a-hazards>/data/reports/sahel_cells.npz`.
 - Both scripts take other band sets through the environment variable `LDT_BANDS`, a JSON object of name to [floor, severe edge, extreme edge], e.g. `LDT_BANDS='{"10/30/50": [0.10, 0.30, 0.50]}'`. Each line then also reports the share of season-years whose tier differs from B1. Used for the band-edge literature check in 0014 section 1a.
 - Run on 9 Dec 2026. Output is not committed.
+- `kenya_test.py` also takes `LDT_RANGE_C` (default 12), the assumed daily range for the sine-day Lobell check.
+- `era_range_check.py` checks that assumption at the decision-0012 ERA trial sites, which hold CHIRTS-ERA5 Tmin: `python3 -I era_range_check.py <OneDrive .../d12_era_all>`. Read only; a site-level check, not a cube result (0014 point 9).

@@ -305,6 +305,13 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 
 **Kenya cube, maize:** crop-area-weighted mean per season-year, first season, from onset.
 
+*How these degree days were made (stated at the pipeline session's request, 9 Dec 2026):*
+- **Not pipeline output.** cc4a-hazards has no degree-day variable. Stream B derived them in `analysis/loss_defined_tiers/kenya_test.py` from the dekad cube's hot-day counts: the number of days with Tmax above each rung of the temperature ladder, about every 0.5 °C, from 24 to 46 °C.
+- **"Daily Tmax minus 30"** is the sum over rungs from 30 °C up of days above the rung times the rung width. It approximates Σ max(0, Tmax − 30) to about 0.5 °C, and it does not count heat above the 46 °C top rung.
+- **"Sine day, 12 °C range"** puts each day's Tmax at the middle of its half-degree bin and assumes Tmin = Tmax − 12 °C. Then it integrates a single sine curve above 30 °C. No Tmin was used.
+- **Tmax level:** corrected Tmax. The cube read is the cc4a-hazards Kenya dekad store `a2f7d18a…`, whose sums and counts are of Tmax corrected by the decision-0010 offset (shift 0 SE). Kenya Tmax read about 2.9 °C warm before correction.
+- **Window start:** each year's own rainfall onset (cc4a-hazards onset store), first season. Windows are whole dekads: onset to +15 dekads for "150 days"; onset +5 dekads, 6 long for the maize heat window.
+
 | Degree days above 30 °C | Heat window (today) | Onset to +150 days (Lobell's season) |
 |---|---|---|
 | Daily Tmax minus 30 (pipeline) | 10.3 | 39.2 |
@@ -315,15 +322,39 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 - The two departures from Lobell's basis pull in opposite directions:
   - Tmax degree days are about 6 times the sine-day degree days. Applying k to them overstates.
   - The heat window holds about a quarter of the season's hot degree days. That understates.
-- Net, today's practice gives a mean maize heat loss 1.3 times Lobell's basis in Kenya (7.2 against 5.6 %). So the restricted window does **not** understate loss against the calibration. Today's use overstates it modestly, because of the Tmax construction.
+- Net, at the assumed 12 °C range, today's practice gives a mean maize heat loss 1.3 times Lobell's basis in Kenya (7.2 against 5.6 %).
+- **But the 1.3 depends on the assumed range** (site check below). At the 6.2 °C range observed at Kenyan trial sites, the cube gives 9.9 sine degree days over 150 days and 7.4 % mean loss, about the same as today's 7.2 %. So today's metric is not clearly high or low against Lobell's basis. The difference is in which seasons carry the loss, not in the mean. The decision rests on matching the paper's construction, not on the 1.3.
 - The two errors cancel only on average. Season by season, a short hot spell at flowering weighs more under today's metric.
 
 **Evidence gaps for this choice:**
-- **No Tmin source yet.** The cc4a-hazards stores hold daily Tmax and rainfall only. The same source (CHIRTS-ERA5 daily) has a Tmin variable, which the pipeline already reads for its station covariates, but no Tmin has been acquired into a store. Its bias is unknown. The Tmax warm offset in Kenya (+2.9 °C) suggests Tmin needs its own check against stations.
-- **The 12 °C daily range is an assumption.** It is used for every number on the sine basis above. The real range varies by place and season, and the result is very sensitive to it, because a smaller range keeps more hours near Tmax.
-- **No test outside Kenya.** The 7.2 against 5.6 % comparison is for first-season Kenya maize only.
+- **No Tmin in the cube or the Sahel run.**
+  - The cc4a-hazards stores hold daily Tmax and rainfall only.
+  - Tmin is in the same pinned CHIRTS-ERA5 store and grid, but the acquire stage's daily copy does not include it. The pipeline would add it there.
+  - **Tmin does exist for the trial sites:** the decision-0012 ERA climate files (`d12_era_all/climate`) hold CHIRTS-ERA5 Tmin beside Tmax. 0012 already computed single-sine degree days from them (`dd_main`, at each crop's moderate threshold over the heat window).
+  - Tmin has not been checked against stations; decision 0010 corrects Tmax only.
+- **The 12 °C daily range was an assumption, and the trial sites do not support it.** This is a site-level check, not a cube result; script `analysis/loss_defined_tiers/era_range_check.py`, read-only on the 0012 files, unweighted means over site-seasons.
+
+  | Maize, planting to +150 days | All SSA ERA sites (618 site-seasons, 167 sites) | Kenya box (121 site-seasons, 39 sites) |
+  |---|---|---|
+  | Daily range, corrected Tmax − raw Tmin (quartiles) | 7.3 °C (6.3–8.6) | 6.2 °C (5.0–7.5) |
+  | Daily range, raw Tmax − raw Tmin | 8.1 °C | 8.9 °C |
+  | DD30, daily Tmax minus 30 | 77.3 | 31.3 |
+  | DD30, sine with observed Tmin | 19.1 (loss 14.1 %) | 8.6 (loss 6.7 %) |
+  | DD30, sine with a 12 °C range | 16.2 (loss 12.3 %) | 6.2 (loss 5.3 %) |
+  | For comparison: DD30, Tmax minus 30, heat window only | 21.8 (loss 14.0 %) | 7.8 (loss 5.3 %) |
+
+  - The observed range is 6–9 °C, not 12.
+  - With observed Tmin, sine degree days are 20–40 % higher than at 12 °C.
+  - At Kenyan sites, Lobell's basis (6.7 %) is **above** today's heat-window metric (5.3 %), not below it.
+  - Two cautions:
+    - The range mixes corrected Tmax with uncorrected Tmin. If Tmin is also read warm, the true range is wider, and degree days fall back towards the 12 °C figures.
+    - The Kenya box (lat −4.7 to 5.0, lon 33.9 to 41.9) also takes in border areas of neighbouring countries.
+  - Rerunning the cube at the 6.2 °C range (`LDT_RANGE_C=6.2`) gives the 9.9 DD and 7.4 % above.
+  - Stream A2 is re-running its ERA re-bin on Lobell's basis. Cite it here when it lands; not duplicated.
+- **No cube test outside Kenya.** The cube comparison is for first-season Kenya maize only. The ERA site check covers 167 SSA sites, but at trial planting dates, not a grid.
 - **Stage weighting is dropped.** Lobell's Supplementary Fig. S3 shows sensitivity is highest around silking. The 150-day sum weights a hot day at emergence like a hot day at silking. A stage-specific k could restore this later; no source gives one for SSA in our form.
-- **150 days against real cycle length.** Lobell fixed 150 days for his trials. Real cycles vary by variety and zone. "To maturity" is closer to the meaning of the sum, but it changes the exposure k was fitted on. The pipeline should report both.
+- **150 days against real cycle length.** Lobell fixed 150 days for his trials. Real cycles vary by variety and zone. "To maturity" is closer to the meaning of the sum, but it changes the exposure k was fitted on. The pipeline should report both. cc4a-hazards decision 0013 (9 Dec 2026) fixes cycle length per cell, with thermal time on daily mean temperature, which needs the same Tmin.
+- **Open question for Pete: where does the window start?** Each year's own onset, or the cell's mean onset? "Sowing to +150 days" depends on it, and cc4a-hazards has not settled it. Not assumed here. The Kenya cube test used each year's onset (point 2). The ERA site check used the trials' planting dates.
 - **Field trials, well fertilised.** Lobell notes nitrogen stress mutes the heat response, so low-input farms may lose less. That is unchanged by this choice.
 
 **Scope beyond maize: proposal only (Pete has ruled on maize, nothing else).** Each heat loss function is listed with the degree-day construction and season window its source used, against what we apply today:
@@ -357,7 +388,7 @@ Reading:
 
 Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **needs Tmin** = waits for the sine degree days that point 9 now requires (decided 9 Dec 2026), which need daily Tmin; **pipeline** = a request to cc4a-hazards (read only for stream B). Draft request: OneDrive topic folder "Stress tiers and heat loss", "2026-12-09 - REQUEST - cc4a-hazards loss tiers and sine degree days.md".
 
-**Data on disk (checked 9 Dec 2026):** the cc4a-hazards Kenya and Sahel stores hold daily Tmax and rainfall only (dekad cube, hot-day ladder, onset). No store holds Tmin. The source (CHIRTS-ERA5 daily) has a Tmin variable, which the pipeline already opens for its station covariates. Acquiring it is a download and a pipeline step, so stream B does not do it. Until then, maize heat on Lobell's basis can only be approximated from the Tmax ladder with an assumed daily range (point 9 table), and is marked interim.
+**Data on disk (checked 9 Dec 2026):** the cc4a-hazards Kenya and Sahel stores hold daily Tmax and rainfall only (dekad cube, hot-day ladder, onset). No pipeline store holds Tmin. The source (CHIRTS-ERA5 daily) has it in the same pinned store and grid, and the pipeline already opens it for its station covariates; the acquire stage would add it to the daily copy. That is a download and a pipeline step, so stream B does not do it. The ERA trial-site files of decision 0012 do hold Tmin; stream B used them read-only for the daily-range check in point 9. Until then, maize heat on Lobell's basis can only be approximated from the Tmax ladder with an assumed daily range (point 9), and is marked interim. Sine degree days cannot be derived from dekad sums; the pipeline must compute them from the daily copy, per base temperature, and sum them to dekads.
 
 **A. cc4a-evidence (stream B's files, and shared files on the orchestrator's go)**
 
@@ -412,6 +443,7 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 - ~~Band option B1 or B2 (point 1).~~ Settled 9 Dec 2026: 10 / 25 / 50 % (Pete), after the literature check (1a).
 - ~~Loss-defined or hybrid tiers (point 8).~~ Settled 9 Dec 2026: loss-defined (Pete).
 - ~~The degree-day definition for Lobell's k (point 9).~~ Settled 9 Dec 2026 for maize: Lobell's basis (Pete). Still open: the Tmin source and its bias; the other heat functions (point 9 scope table); the 30 °C base (not ruled on).
+- Window start for degree days and seasons: each year's onset or the cell's mean onset (point 9; cc4a-hazards 0013). Question for Pete.
 - Whether the 0009 QC tests (constant-tier share, yield ordering) are re-run on loss tiers before adoption. Recommended: the Sahel HarvestStat test (0009 section 5) can be repeated with loss tiers at no extra data cost.
 
 ## References

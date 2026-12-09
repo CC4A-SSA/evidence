@@ -62,7 +62,7 @@ BANDS = {"B1 (0/25/50)": B1, "B2 (10/25/50)": (0.10, 0.25, 0.50)}
 if os.environ.get("LDT_BANDS"):
     BANDS = {k: tuple(v) for k, v in json.loads(os.environ["LDT_BANDS"]).items()}
 MOD_SHARE, MOD_MIN, ACUTE = 0.10, 3, 5
-RANGE_C = 12.0
+RANGE_C = float(os.environ.get("LDT_RANGE_C", "12.0"))  # assumed daily range for the sine-day check
 
 
 def tier_of(loss: np.ndarray, edges: tuple[float, float, float]) -> np.ndarray:
@@ -191,7 +191,7 @@ def main(argv: list[str]) -> int:
             def wmean(a): return float((a[m] * ww).sum() / ww.sum())
             say("  LOBELL CHECK (maize, crop-area weighted mean per season-year, degree days above 30 C):")
             say(f"    Tmax DD, heat window {wmean(dd30_w):.1f}; Tmax DD, onset to +150 d {wmean(dd30_150):.1f}")
-            say(f"    sinusoidal-day DD (12 C range), heat window {wmean(sd_w):.1f}; onset to +150 d {wmean(sd_150):.1f}")
+            say(f"    sinusoidal-day DD ({RANGE_C:g} C range), heat window {wmean(sd_w):.1f}; onset to +150 d {wmean(sd_150):.1f}")
             for name, a in (("Tmax window (today)", dd30_w), ("Tmax 150 d", dd30_150),
                             ("sinus window", sd_w), ("sinus 150 d (Lobell's basis)", sd_150)):
                 say(f"    mean loss at k 0.01 with {name}: {100 * wmean(1 - np.exp(-0.01 * a)):.1f} %")
