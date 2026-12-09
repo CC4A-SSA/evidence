@@ -377,7 +377,7 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   - Tmax degree days are about 6 times the sine-day degree days. Applying k to them overstates.
   - The heat window holds about a quarter of the season's hot degree days. That understates.
 - Net, at the assumed 12 °C range, today's practice gives a mean maize heat loss 1.3 times Lobell's basis in Kenya (7.2 against 5.6 %).
-- **But the 1.3 depends on the assumed range** (site check below). At the 6.2 °C range observed at Kenyan trial sites (convention A), the cube gives 9.9 sine degree days over 150 days and 7.4 % mean loss, about the same as today's 7.2 %. At the 8.9 °C raw range (convention B, the pipeline's), it gives 8.1 DD and 6.3 %, so today's metric reads about 1.15 times high. So today's metric is not clearly high or low against Lobell's basis. The difference is in which seasons carry the loss, not in the mean. The decision rests on matching the paper's construction, not on the 1.3.
+- **But the 1.3 depends on the assumed range** (site check below). On Pete's Tmin convention (same offset, the source's 8.9 °C range at Kenyan sites), the cube gives 8.1 DD and 6.3 %, so today's metric reads about 1.15 times high. With raw Tmin instead (6.2 °C, sensitivity), it gives 9.9 DD and 7.4 %, about the same as today's 7.2 %. So today's metric is not clearly high or low against Lobell's basis. The difference is in which seasons carry the loss, not in the mean. The decision rests on matching the paper's construction, not on the 1.3.
 - The two errors cancel only on average. Season by season, a short hot spell at flowering weighs more under today's metric.
 
 **Evidence gaps for this choice:**
@@ -385,48 +385,50 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   - The cc4a-hazards stores hold daily Tmax and rainfall only.
   - Tmin is in the same pinned CHIRTS-ERA5 store and grid, but the acquire stage's daily copy does not include it. The pipeline would add it there.
   - **Tmin does exist for the trial sites:** the decision-0012 ERA climate files (`d12_era_all/climate`) hold CHIRTS-ERA5 Tmin beside Tmax. 0012 already computed single-sine degree days from them (`dd_main`, at each crop's moderate threshold over the heat window).
-  - Tmin has not been checked against stations; decision 0010 corrects Tmax only.
+  - Tmin has not been checked against stations. Decision 0010 fits the offset to Tmax; Pete ruled on 9 Dec 2026 that Tmin takes the same offset (below).
+- **Tmin level: decided by Pete.** Tmin is corrected by the same cell offset as Tmax, which keeps the source's daily range.
+  - Pete's answer, "Yes, same offset", was given in the cc4a-hazards session on 9 Dec 2026 at 13:35:13 UTC (checked by the orchestrator in that session's transcript). It is recorded there as cc4a-hazards decision 0015 point 5, uncommitted.
+  - The question was: correct Tmin by the same offset as Tmax (keeps the source's daily range, about 9 °C in the Kenya maize season), or Tmax only (about 6 °C, more degree days above 30 °C)?
+  - Main figures below are on that convention.
+  - Corrected Tmax with raw Tmin (as 0012), and the assumed 12 °C range, are now labelled sensitivities.
+  - **Still no station check of the Tmin level.** The offset is fitted to station Tmax (decision 0010).
 - **The 12 °C daily range was an assumption, and the trial sites do not support it.** This is a site-level check, not a cube result; script `analysis/loss_defined_tiers/era_range_check.py`, read-only on the 0012 files, unweighted means over site-seasons.
 
   | Maize, planting to +150 days | All SSA ERA sites (618 site-seasons, 167 sites) | Kenya box (121 site-seasons, 39 sites) |
   |---|---|---|
-  | Daily range, corrected Tmax − raw Tmin (quartiles) | 7.3 °C (6.3–8.6) | 6.2 °C (5.0–7.5) |
-  | Daily range, raw Tmax − raw Tmin | 8.1 °C | 8.9 °C |
-  | DD30, daily Tmax minus 30 | 77.3 | 31.3 |
-  | DD30, sine, convention A: corrected Tmax, raw Tmin (as 0012) | 19.1 (loss 14.1 %) | 8.6 (loss 6.7 %) |
-  | DD30, sine, convention B: Tmax and Tmin both corrected by the cell offset, so the raw range (cc4a-hazards draft 0015) | 18.6 (loss 13.8 %) | 6.7 (loss 5.6 %) |
-  | DD30, sine with a 12 °C range | 16.2 (loss 12.3 %) | 6.2 (loss 5.3 %) |
-  | For comparison: DD30, Tmax minus 30, heat window only | 21.8 (loss 14.0 %) | 7.8 (loss 5.3 %) |
+  | **Main (Pete, same offset): daily range** | **8.1 °C** | **8.9 °C** |
+  | **Main: DD30, sine, Tmax and Tmin both corrected** | **18.6 (loss 13.8 %)** | **6.7 (loss 5.6 %)** |
+  | Today's metric: DD30, Tmax minus 30, heat window only | 21.8 (loss 14.0 %) | 7.8 (loss 5.3 %) |
+  | DD30, daily Tmax minus 30, whole 150 days | 77.3 | 31.3 |
+  | Sensitivity: daily range, corrected Tmax − raw Tmin (quartiles) | 7.3 °C (6.3–8.6) | 6.2 °C (5.0–7.5) |
+  | Sensitivity: DD30, sine, corrected Tmax with raw Tmin (as 0012) | 19.1 (loss 14.1 %) | 8.6 (loss 6.7 %) |
+  | Sensitivity: DD30, sine with an assumed 12 °C range | 16.2 (loss 12.3 %) | 6.2 (loss 5.3 %) |
 
-  - The observed range is 6–9 °C, not 12.
-  - Under convention A, sine degree days are 20–40 % higher than at 12 °C. Under convention B they are 4–15 % higher.
-  - At Kenyan sites, Lobell's basis under A (6.7 %) is **above** today's heat-window metric (5.3 %). Under B (5.6 %) it is about equal.
-  - Across all SSA sites A and B barely differ (offsets there are small). In Kenya they differ, because the Kenya offset is large (raw minus corrected range averages +2.7 °C at the Kenyan sites).
-  - Two cautions:
-    - The range mixes corrected Tmax with uncorrected Tmin. If Tmin is also read warm, the true range is wider, and degree days fall back towards the 12 °C figures.
-    - The Kenya box (lat −4.7 to 5.0, lon 33.9 to 41.9) also takes in border areas of neighbouring countries.
+  - The source's daily range is about 8–9 °C, not 12.
+  - On the main convention, sine degree days are 4–15 % above the 12 °C figures.
+  - At Kenyan sites, mean loss on Lobell's basis (5.6 %) is about equal to today's heat-window metric (5.3 %).
+  - Across all SSA sites the conventions barely differ (offsets there are small). In Kenya they do: raw minus corrected range averages +2.7 °C at the Kenyan sites.
+  - The Kenya box (lat −4.7 to 5.0, lon 33.9 to 41.9) also takes in border areas of neighbouring countries.
   - **Cube, by assumed range** (Kenya maize, onset to +150 days, k 0.01; dekad hot-day counts, not real Tmin):
 
-    | Assumed daily range | Convention it stands for | Sine DD30 | Mean loss |
-    |---|---|---|---|
-    | 12 °C | interim assumption (no source) | 6.9 | 5.6 % |
-    | 8.9 °C | B: raw Kenya-site range, the pipeline's convention | 8.1 | 6.3 % |
-    | 6.2 °C | A: corrected Tmax minus raw Tmin at Kenyan sites | 9.9 | 7.4 % |
-    | — | today's metric (Tmax − 30, heat window) | 10.3 Tmax DD | 7.2 % |
+    | Assumed daily range | Stands for | Sine DD30 | Mean loss | Today's 7.2 % against it |
+    |---|---|---|---|---|
+    | **8.9 °C** | **Main: the source's raw range at Kenyan sites (Pete, same offset)** | **8.1** | **6.3 %** | **about 1.15 times** |
+    | 6.2 °C | Sensitivity: corrected Tmax minus raw Tmin | 9.9 | 7.4 % | about equal |
+    | 12 °C | Sensitivity: the old interim assumption (no source) | 6.9 | 5.6 % | about 1.3 times |
+    | — | Today's metric (Tmax − 30, heat window) | 10.3 Tmax DD | 7.2 % | — |
 
-  - None of these is final. The real figure waits for the rebuilt cube, which carries real pipeline degree days from daily Tmin and Tmax.
+  - Interim. The real figure waits for the rebuilt Kenya cube (cc4a-hazards dekads key `f3949d0570514eac`), which carries real pipeline degree days from daily Tmin and Tmax. Stream B reruns this check on it when it is announced.
+  - Stream A2's ERA re-bin on Lobell's basis has landed (commit 5e9cf9f, `analysis/heat_buffering_offset/era_rebin_0014.py`, interim), with a Tmin-offset variant (bb7e6e4). Its main variant uses, for maize, the sine day above 30 °C from sowing to +150 days. Sorghum and pearl millet keep the heat-window sine sum, because their basis is not ruled. It is not duplicated here.
 
-**How CHIRTS-ERA5 makes Tmin, and what it means for the offset** (stream B, 9 Dec 2026, on the cc4a-hazards claim; Pending expert review):
+**How CHIRTS-ERA5 makes Tmin, and what it means for the offset** (stream B, 9 Dec 2026; Pending expert review):
 - The Climate Hazards Center product pages (CHIRTS-ERA5 and CHIRTS-daily, open HTML, read 9 Dec 2026) say the same thing: daily Tmin is CHIRTS Tmax minus the daily range from ERA5 (ERA5 Tmax − ERA5 Tmin) at each 0.05° pixel.
   - Product references: CHIRTS-ERA5, Climate Hazards Center 2025, DataCite <https://doi.org/10.15780/G2F08J>. CHIRTS-daily: Verdin et al. 2020 (Crossref-checked). The paper itself was not read: the publisher page redirected to a login, so the method is taken from the product pages.
-- **So the claim is partly supported.**
-  - A level error in CHIRTS Tmax passes one to one into Tmin, because Tmin = Tmax − range. So correcting Tmin by the Tmax offset is consistent with how the product is built.
-  - It does not correct errors in the ERA5 daily range. The pages describe no correction to the range.
-  - The 0010 offset is fitted to station Tmax. Whether station Tmin has the same offset is untested.
+- **So Pete's ruling is consistent with how the product is built, in part.**
+  - A level error in CHIRTS Tmax passes one to one into Tmin, because Tmin = Tmax − range. So the same offset applies.
+  - Errors in the ERA5 daily range are not corrected. The pages describe no correction to the range.
+  - Whether station Tmin has the same offset as station Tmax is untested.
 - The cc4a-hazards session cites Parsons et al. 2022 for this; stream B has not located or read that source.
-- Under the pipeline's convention the daily range is the source's raw range: about 8.9 °C at Kenyan maize sites, 8.1 °C across SSA sites.
-- Pete has not ruled on it. cc4a-hazards treats it as its own decision (draft 0015), for Pete to overrule.
-  - Stream A2's ERA re-bin on Lobell's basis has landed (commit 5e9cf9f, `analysis/heat_buffering_offset/era_rebin_0014.py`, interim). Its main variant uses, for maize, the sine day above 30 °C from sowing to +150 days. Sorghum and pearl millet keep the heat-window sine sum, because their basis is not ruled. Its sensitivities include the season-long sum, the sum to harvest, the heat-window sine and daily Tmax. It is not duplicated here.
 - **No cube test outside Kenya.** The cube comparison is for first-season Kenya maize only. The ERA site check covers 167 SSA sites, but at trial planting dates, not a grid.
 - **Stage weighting is dropped.** Lobell's Supplementary Fig. S3 shows sensitivity is highest around silking. The 150-day sum weights a hot day at emergence like a hot day at silking. A stage-specific k could restore this later; no source gives one for SSA in our form.
 - **150 days against real cycle length.** Lobell fixed 150 days for his trials. Real cycles vary by variety and zone. "To maturity" is closer to the meaning of the sum, but it changes the exposure k was fitted on. The pipeline should report both. cc4a-hazards decision 0013 (9 Dec 2026) fixes cycle length per cell, with thermal time on daily mean temperature, which needs the same Tmin.

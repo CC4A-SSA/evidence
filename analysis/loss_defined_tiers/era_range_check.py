@@ -9,9 +9,10 @@ For each maize site-season it takes planting (the middle of plant_lo and plant_h
 windows: planting to +149 days (Lobell's 150-day season) and the maize heat window of 0012
 (planting +52 days, 57 days long). Tmax is corrected by the site's decision-0010 offset, as in
 0012. Tmin is taken two ways: raw (convention A, as 0012) and corrected by the same offset
-(convention B, the cc4a-hazards convention of its draft decision 0015: CHIRTS-ERA5 Tmin is Tmax
-less the ERA5 daily range, so the Tmax offset is in Tmin too, and the range stays the source's raw
-range). It reports, per window:
+(convention B, the main one: Pete ruled on 9 Dec 2026, "Yes, same offset", cc4a-hazards decision
+0015 point 5; CHIRTS-ERA5 Tmin is Tmax less the ERA5 daily range, so the Tmax offset is in Tmin too,
+and the range stays the source's raw range). A and the assumed 12 C range are sensitivities. It
+reports, per window:
 - the mean daily range, corrected Tmax minus raw Tmin (and raw Tmax minus raw Tmin);
 - degree days above 30 C four ways: daily Tmax minus 30; single sine between corrected Tmax and
   raw Tmin (A; Baskerville and Emin 1969, as 0012's dd_main); single sine between corrected Tmax
@@ -79,9 +80,9 @@ def main(folder: Path) -> None:
             q = g.range_corr.quantile([0.25, 0.5, 0.75]).round(1).tolist()
             print(f"  {name}: {len(g)} site-seasons at {g[['lat', 'lon']].drop_duplicates().shape[0]} sites; "
                   f"range corrected Tmax - Tmin mean {g.range_corr.mean():.1f} C (quartiles {q}), raw {g.range_raw.mean():.1f} C")
-            for col, lab in (("dd_tmax", "Tmax minus 30"), ("dd_sine_obs", "sine, A: corrected Tmax, raw Tmin"),
-                             ("dd_sine_raw_range", "sine, B: both corrected (raw range)"),
-                             ("dd_sine_12", "sine, 12 C range")):
+            for col, lab in (("dd_tmax", "Tmax minus 30"), ("dd_sine_raw_range", "sine, MAIN (B): both corrected, raw range"),
+                             ("dd_sine_obs", "sine, sensitivity A: corrected Tmax, raw Tmin"),
+                             ("dd_sine_12", "sine, sensitivity: 12 C range")):
                 print(f"    DD30 {lab}: mean {g[col].mean():.1f}; mean loss {100 * (1 - np.exp(-K * g[col])).mean():.1f} %")
 
 
