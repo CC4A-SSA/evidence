@@ -24,7 +24,9 @@ against the heat window, and Tmax degree days against a sinusoidal-day equivalen
 
 from __future__ import annotations
 
+import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -53,7 +55,12 @@ REQUIREMENT = {"maize": 500, "sorghum": 400, "common_bean": 400, "cowpea": 500,
                "groundnut": 400, "pearl_millet": 250}  # tables/crop_thresholds.csv
 # Tier thresholds now in cc4a-evidence crop_thresholds_inputs (package table may lag).
 THRESH = {"maize": (30.0, 33.0, 36.0), "sorghum": (32.5, 34.75, 37.0)}
-BANDS = {"B1 (0/25/50)": (0.005, 0.25, 0.50), "B2 (10/25/50)": (0.10, 0.25, 0.50)}
+B1 = (0.005, 0.25, 0.50)
+BANDS = {"B1 (0/25/50)": B1, "B2 (10/25/50)": (0.10, 0.25, 0.50)}
+# Other band sets (literature check, 0014): LDT_BANDS='{"name": [floor, sev, ext], ...}' replaces BANDS;
+# every line then also reports the share of season-years whose tier differs from B1.
+if os.environ.get("LDT_BANDS"):
+    BANDS = {k: tuple(v) for k, v in json.loads(os.environ["LDT_BANDS"]).items()}
 MOD_SHARE, MOD_MIN, ACUTE = 0.10, 3, 5
 RANGE_C = 12.0
 
@@ -162,7 +169,8 @@ def main(argv: list[str]) -> int:
             for bname, edges in BANDS.items():
                 lt = tier_of(loss, edges)
                 say(f"  loss tier, k {label} {k}, {bname}: " + share_str(lt, wt)
-                    + f" | changed {100 * (wt * (lt != haz)).sum() / wt.sum():.1f} %")
+                    + f" | changed {100 * (wt * (lt != haz)).sum() / wt.sum():.1f} %"
+                    + f" | vs B1 {100 * (wt * (lt != tier_of(loss, B1))).sum() / wt.sum():.1f} %")
         heat_loss_central[crop] = (1 - np.exp(-kc * dd), usable)
         if crop == "maize":
             dd30_w = dd_from(counts["heat"], 30.0)
@@ -208,7 +216,8 @@ def main(argv: list[str]) -> int:
                 loss = np.clip(k * (1 - x), 0, 1)
                 lt = tier_of(loss, edges)
                 say(f"    loss tier, ky {label} {k}: " + share_str(lt, wt)
-                    + f" | changed {100 * (wt * (lt != haz)).sum() / wt.sum():.1f} %")
+                    + f" | changed {100 * (wt * (lt != haz)).sum() / wt.sum():.1f} %"
+                    + f" | vs B1 {100 * (wt * (lt != tier_of(loss, B1))).sum() / wt.sum():.1f} %")
         if crop == "maize":
             ld = np.clip(ky * (1 - x), 0, 1)
             lh, uh = heat_loss_central["maize"]

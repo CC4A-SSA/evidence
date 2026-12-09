@@ -46,7 +46,7 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
 
 ### 1. Loss bands
 
-| Tier | Option B1 (recommended) | Option B2 |
+| Tier | Option B1 | Option B2 (recommended after the literature check, 1a) |
 |---|---|---|
 | none | L < 0.5 % (numerical floor) | L < 10 % |
 | moderate | 0.5 % ≤ L < 25 % | 10 % ≤ L < 25 % |
@@ -60,7 +60,12 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
   - Index insurance sets its trigger and exit on the loss to be covered (Carter et al. 2017).
   - EU rural-development rules pay out for losses above 30 % of average production (Regulation (EU) No 1305/2013, Art. 37), cut to 20 % in 2017 (Regulation (EU) 2017/2393). Those values sit inside B1's severe band.
 
-**Why B1 over B2:** B1 keeps "none" as no loss, as drought is today. B2's 10 % floor moves seasons with small losses from moderate to none. That is 7 % of Kenya maize drought season-years, and it changes what "moderate" means.
+**B1 or B2 (revised 9 Dec 2026 after the literature check in 1a; Pending expert review):**
+- The first draft recommended B1, because it keeps "none" as "no loss", as drought is today.
+- The literature check (1a) found no source for a floor near 0.5 %. Classes defined on yield shortfall start at 10 % (GEOGLAM Crop Monitor for Early Warning) or 5 % (GEOGLAM global and AMIS). A 10 % floor is also about the size of the average national loss in a drought or heat year.
+- Recommendation now: **B2** (10 / 25 / 50). Under B2, "none" means "predicted loss under 10 %", not "no loss".
+- Cost of B2: it moves seasons with small predicted losses from moderate to none. That is 6–7 % of Kenya maize drought season-years and 17 % of Kenya maize heat season-years against B1.
+- No band is chosen. Pete decides.
 
 **What the bands imply in hazard terms (central parameters):**
 
@@ -72,6 +77,68 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
 | groundnut, pearl millet, pigeon pea (ky 0.7) | 0.64 / 0.29 | groundnut proposal k 0.0013: 221 / 533 DD |
 | rice | (its ky) | k 0.003: 96 / 231 DD |
 | any crop at the drought high ky 2.5 | 0.90 / 0.80 | — |
+
+### 1a. Band edges: what the literature supports
+
+*Literature check asked by Pete, 9 Dec 2026 ("Yes, check first"). Stream B, 9 Dec 2026. Open HTML sources only. EUR-Lex and eCFR returned bot checks, which were not bypassed, so the EU and US texts were read on HTML mirrors (legislation.gov.uk, lawplayer.com, Cornell LII); a person should re-check them on the official pages. Searches are logged in `data/search_log.csv` (SL-HL-BANDS-*). No evidence register rows: these sources set a method, not a crop's loss. Pending expert review.*
+
+**What the sources measure, and why that matters for transfer.**
+- Our L is the predicted loss from one hazard against the crop's unstressed expected yield.
+- Early-warning classes measure the shortfall against a recent average (GEOGLAM: the last 5 years), which already contains the average stress.
+- Compensation rules measure the loss against an average or approved yield, from all causes.
+- So no source transfers exactly. The edges can borrow their levels, but not their meaning one to one.
+
+| Source | Used for | Level(s), as % loss | Region | Read | Transfer to our tiers |
+|---|---|---|---|---|---|
+| GEOGLAM Crop Monitor for Early Warning, classification system | Expert crop-condition classes for food-insecure countries | Favourable: within 10 % of the 5-year average; Poor: 10–25 % below; Failure: 25 % or more below. No class above 25 % | Global, mainly SSA | Full HTML, read twice | Good for the floor (10 %) and the 25 % edge. Has no 50 % class |
+| GEOGLAM Crop Monitor, global classification system | Same, global synthesis | Favourable within 5–10 %; Poor from 5 % below; Failure 25 % or more below. The page contradicts itself on where Poor ends | Global | Full HTML, read twice | Supports 25 %. Floor at 5–10 %, unclear |
+| FEWS NET and USGS water requirement satisfaction index (WRSI) classes (Verdin and Klaver 2002) | Seasonal crop water-balance monitoring | WRSI below 50 = failure; 50–60 poor; 60–80 mediocre; 80–95 average. Not in loss units | Africa | Secondary HTML (World Bank catalogue, USGS product page). Wiley page refused | Through FAO ky (WRSI read as ETa/ETm; our derivation, not in any legend): for maize, WRSI 80 = 25 % loss and 60 = 50 %; WRSI 50 = 62 % for maize but 35 % for groundnut. Indirect support for 25 and 50 % |
+| Funk et al. 2021 | Kenya water balance against yields | Below-normal yields followed when mean WRSI fell below about 60 | Kenya | Full HTML | Fits the 50 % edge for maize through ky. Weak county-level skill |
+| Regulation (EU) No 1305/2013 Art 37; Regulation (EU) 2017/2393 | Public support for crop insurance | Over 30 % of average production; cut to over 20 % in 2017 | EU | Full article (UK mirror) | 25 % lies between the old and new levels |
+| Regulation (EU) 2021/2115 Art 76 | Risk-management tools 2023–27 | At least 20 % loss of average production | EU | Full text (mirror) | 20 % lies inside our moderate band |
+| Commission Regulation (EU) 2022/2472, Art 2 and Art 25 | State aid for weather events treated like natural disasters | Over 30 % of average production | EU | Full text (mirror) | Disaster-level loss = our severe band |
+| 7 CFR 759.5 | US county disaster designation | At least 30 % production loss of one crop | USA | Full section (LII) | Severe band |
+| 7 CFR 1437.3 and 1437.5 (NAP) | Aid for uninsured crops | Basic cover pays on yield loss over 50 % | USA | Full section (LII) | Matches the 50 % edge exactly |
+| 7 CFR 402.4 (catastrophic cover) | Federal crop insurance | Individual policy pays on loss over 50 %; area policy on county loss over 35 % | USA | Full section (LII) | 50 % edge; area level in severe |
+| USDA ERS, crop insurance programme page | Buy-up and area add-on cover | Deductibles of 15–50 % loss; area add-ons pay from 10 % loss | USA | Full HTML | Some support for a 10 % floor |
+| India PMFBY (insurer page) | Area-yield indemnity | Indemnity at 70 / 80 / 90 % of average yield, so payouts start at 30 / 20 / 10 % shortfall | India | Insurer page only; official guidelines are PDF, not read | Weak support for a 10 % floor |
+| Tian and Boken 2005 | Chinese disaster statistics terms | "Damaged area": yield loss over 30 %; "no-yield area": over 80 %. The 10 % "affected area" class often quoted was not confirmed on an open page | China | Abstract only | 30 % edge; 80 % is unreachable for our low-ky crops (below) |
+| Mann et al. 2019 | Predicting village-level drought losses | "Substantial" loss = 25 % or more | Ethiopia | Abstract | Direct SSA use of 25 % |
+| Lesk et al. 2016 | Drought and heat effects on national cereal production | Mean loss 9–10 % in drought and in extreme-heat years | Global | Abstract only (Europe PMC) | An average bad year sits near a 10 % floor |
+| Kim et al. 2019 | Drought yield losses per event | About 8 % wheat, 7 % maize and soy, 3 % rice | Global | Abstract and publisher's press page (per-crop figures from the press page) | Average drought event below 10 % |
+| Mulungu et al. 2026 | Losses in the 2023/24 El Niño drought | Per 1 SD rainfall deficit: maize 30 %, rice 26 %, sorghum 9 %, millet 12 %, groundnut 16 % | Zambia | Abstract | A severe regional drought reaches 25–30 % for maize, about 10 % for drought-tolerant cereals |
+| Ray et al. 2015 | Year-to-year yield variation | SD about 22 % of mean for maize, 17 % wheat, 13 % rice | Global | Full HTML | 0.5 % is far below ordinary noise; 10 % is about half an SD |
+| Leng and Hall 2019 | Drought sensitivity of yields | Same SPI drought classes for all crops; dry years yield up to 25 % less than wet | Top producers, no SSA | Full HTML | One class set for all crops |
+| Kamali et al. 2022; Vogel et al. 2021 | Yield-loss classes and crop failure | Classes by SD (Kamali) or by local 5th percentile (Vogel) | SSA; global | Full HTML | Crop-relative alternative to fixed % edges |
+
+**Verdict per edge (Pending expert review):**
+- **Floor.** No source supports 0.5 %; it is a numerical choice. Sources put the start of a loss class at 5–10 %, with 10 % the closest match: the GEOGLAM early-warning scheme, used for the same countries. A 10 % floor fits "none = within ordinary year-to-year variation", since the average national drought or heat year loses about 10 % (Lesk), the average drought event 3–8 % (Kim), and yields vary by 13–22 % SD (Ray). So the literature points to **10 %** (B2) or, at the low end, 5 %.
+- **Moderate/severe edge at 25 %.** **Supported.** It is the "failure" edge in both GEOGLAM schemes and the "substantial loss" edge in Ethiopia (Mann 2019). Compensation law clusters at 30 % (old EU rule, EU state aid, US disaster designation, Chinese "damaged area"), with the EU now at 20 %. So 30 % is the main alternative. It comes from rules for paying aid, not from classing yield losses.
+- **Severe/extreme edge at 50 %.** **Weaker support.** No yield-shortfall class scheme found has a class above 25 %. The direct support is US compensation rules (NAP and catastrophic cover pay above 50 %), plus the WRSI failure line read through ky for maize. Partly a project convention. The Chinese 80 % "no-yield" level does not suit our functions: with a linear ky below 0.8, loss can never reach 80 % (groundnut, pearl millet, pigeon pea), so the extreme tier would be empty for those crops.
+- **One band set for all crops and both hazards.** **Defensible.** No source found uses different % classes for different crops or hazards: GEOGLAM, the EU and US rules and Leng and Hall all apply one set to every crop. Crops differ in how often they reach each band, not in where the bands sit. The literature does have one alternative: crop-relative floors in SD or percentile units (Vogel 2021, Kamali 2022). Not proposed here, because it would tie "none" to each place's own noise rather than to a loss.
+
+**Tier changes against B1 for the edge sets the literature suggests** (share of crop-area weighted season-years, central parameters; `kenya_test.py` and `sahel_test.py` with `LDT_BANDS`; Sahel run file of 5 Dec, T2):
+
+| Crop, hazard | B2 (10/25/50) | 5/25/50 | 10/30/50 | 10/30/80 |
+|---|---|---|---|---|
+| Maize heat, Kenya | 16.6 % | 11.5 % | 18.2 % | 21.7 % |
+| Sorghum heat, Kenya | 8.1 % | 6.2 % | 8.5 % | 9.0 % |
+| Pearl millet heat, Sahel | 24.2 % | 16.4 % | 27.0 % | 31.0 % |
+| Sorghum heat, Sahel | 18.3 % | 10.7 % | 23.4 % | 47.4 % |
+| Maize drought, Kenya | 6.4 % | 3.1 % | 8.9 % | 16.1 % |
+| Sorghum drought, Kenya | 6.5 % | 3.2 % | 8.2 % | 12.0 % |
+| Common bean drought, Kenya | 4.1 % | 2.0 % | 5.8 % | 8.8 % |
+| Cowpea drought, Kenya | 5.7 % | 2.5 % | 10.2 % | 38.4 % |
+| Groundnut drought, Kenya | 2.4 % | 1.4 % | 2.6 % | 2.7 % |
+
+Reading:
+- A higher floor moves seasons from moderate to none only; nothing else changes.
+- Moving the severe edge from 25 to 30 % adds 1–5 points more, as seasons move from severe to moderate. It also moves maize drought off today's 80 % rain-fraction edge, to 76 %.
+- 80 % for extreme empties that tier for most crops and moves many seasons (cowpea 38 %, Sahel sorghum 47 %). Not recommended.
+
+**Where no source exists and the edge stays a project convention:** the exact 50 % edge outside US compensation rules, and the choice of exactly 25 % over 30 %. Both are inside the range the sources span, but no source fixes them for a loss class defined like ours.
+
+**Recommendation (Pending expert review): B2 (10 / 25 / 50).** The 10 % floor and the 25 % edge have the most direct support. Keep 50 %, marked as a convention with policy precedent. 10 / 30 / 50 is the alternative if Pete prefers the compensation-law level for "severe". Pete decides.
 
 ### 2. Test on the Kenya cube and the Sahel run
 
@@ -135,6 +202,7 @@ Confirmed by Pete's condition, "if we have a yield loss function" (9 Dec 2026).
 - Under loss tiers, each trial season is reclassed by its control's predicted loss. The yield contrast (lnRR, δ) does not change; only the bin it falls in does.
 - `m` per tier stays comparable across crops only after reclassing. Old and new pooled `m` should not be mixed.
 - Trial seasons of crops with no heat function lose their heat tier.
+- Consequence of option B2 (a fact, not a decision): Stream A2 reports that ERA trial seasons with 1–5 % predicted heat loss are "moderate" under B1 and would drop to "none" under a 10 % floor. Under B2 those trials leave the moderate heat bin, so its pooled `m` would rest on fewer, more stressed seasons.
 - Streams A and A2 own those rows. This record changes none of them; it asks them to re-bin once Pete decides.
 
 ### 7. Pipeline (cc4a-hazards; read only for stream B, so these are requests)
@@ -202,7 +270,7 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 
 ## Open
 
-- Band option B1 or B2 (point 1).
+- Band option B1 or B2 (point 1). Literature check done (1a): it favours B2's 10 % floor and the 25 % edge; 50 % is a convention with US policy precedent; 10 / 30 / 50 is the main alternative. Pete decides.
 - ~~Loss-defined or hybrid tiers (point 8).~~ Settled 9 Dec 2026: loss-defined (Pete).
 - The degree-day definition for Lobell's k (point 9), and the daily range or Tmin source.
 - Whether the 0009 QC tests (constant-tier share, yield ordering) are re-run on loss tiers before adoption. Recommended: the Sahel HarvestStat test (0009 section 5) can be repeated with loss tiers at no extra data cost.
@@ -214,6 +282,25 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 - European Union (2013). Regulation (EU) No 1305/2013 on support for rural development by the European Agricultural Fund for Rural Development, Article 37. *Official Journal of the European Union* L 347: 487. EUR-Lex CELEX 32013R1305.
 - European Union (2017). Regulation (EU) 2017/2393 (the Omnibus Regulation), amending Regulation (EU) No 1305/2013 among others. *Official Journal of the European Union* L 350: 15. EUR-Lex CELEX 32017R2393.
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
+- Anderson WB, Seager R, Baethgen W, Cane M, You L (2019). Synchronous crop failures and climate-forced production variability. *Science Advances* 5: eaaw1976. <https://doi.org/10.1126/sciadv.aaw1976>
+- European Court of Auditors (2019). Special report 23/2019: Farmers' income stabilisation. <https://op.europa.eu/webpub/eca/special-reports/cap-23-2019/en/>
+- European Union (2021). Regulation (EU) 2021/2115 establishing rules on support for strategic plans under the common agricultural policy, Article 76. EUR-Lex CELEX 32021R2115.
+- European Union (2022). Commission Regulation (EU) 2022/2472 declaring certain categories of aid in the agricultural and forestry sectors compatible with the internal market, Articles 2 and 25. EUR-Lex CELEX 32022R2472.
+- Funk C, Turner W, McNally A et al. (2021). An agro-pastoral phenological water balance framework for monitoring and predicting growing season water deficits and drought stress. *Frontiers in Climate* 3: 716568. <https://doi.org/10.3389/fclim.2021.716568>
+- GEOGLAM Crop Monitor. Early Warning classification system; Global classification system. <https://cropmonitor.org/early-warning-classification-system>; <https://www.cropmonitor.org/global-classification-system> (read 9 Dec 2026; no version or date on the pages).
+- Kamali B, Jahanbakhshi F, Dogaru D, Dietrich J, Nendel C, AghaKouchak A (2022). Probabilistic modeling of crop-yield loss risk under drought: a spatial showcase for sub-Saharan Africa. *Environmental Research Letters* 17: 024028. <https://doi.org/10.1088/1748-9326/ac4ec1>
+- Kim W, Iizumi T, Nishimori M (2019). Global patterns of crop production losses associated with droughts from 1983 to 2009. *Journal of Applied Meteorology and Climatology* 58: 1233-1244. <https://doi.org/10.1175/jamc-d-18-0174.1>
+- Leng G, Hall J (2019). Crop yield sensitivity of global major agricultural countries to droughts and the projected changes in the future. *Science of the Total Environment* 654: 811-821. <https://doi.org/10.1016/j.scitotenv.2018.10.434>
+- Lesk C, Rowhani P, Ramankutty N (2016). Influence of extreme weather disasters on global crop production. *Nature* 529: 84-87. <https://doi.org/10.1038/nature16467> (abstract only)
+- Mann ML, Warner JM, Malik AS (2019). Predicting high-magnitude, low-frequency crop losses using machine learning: an application to cereal crops in Ethiopia. *Climatic Change* 154: 211-227. <https://doi.org/10.1007/s10584-019-02432-7> (abstract only)
+- Mulungu K, Nyirenda Z, Nakamba B, Ngoma H (2026). Crop-specific impacts of the 2023/2024 drought on Zambia's agricultural production. *Climate Services* 44: 100710. <https://doi.org/10.1016/j.cliser.2026.100710> (abstract only)
+- Ray DK, Gerber JS, MacDonald GK, West PC (2015). Climate variation explains a third of global crop yield variability. *Nature Communications* 6: 5989. <https://doi.org/10.1038/ncomms6989>
+- Tian G, Boken VK (2005). Monitoring agricultural drought in China. In Boken VK, Cracknell AP, Heathcote RL (eds), *Monitoring and Predicting Agricultural Drought: A Global Study*. Oxford University Press, 354-368. <https://doi.org/10.1093/oso/9780195162349.003.0039> (abstract only)
+- US Code of Federal Regulations: 7 CFR 759.5 (secretarial disaster designation); 7 CFR 1437.3 and 1437.5 (Noninsured Crop Disaster Assistance Program); 7 CFR 402.4 (catastrophic risk protection endorsement). Read on Cornell LII, <https://www.law.cornell.edu/cfr/text/7/759.5> and the matching section pages.
+- USDA Economic Research Service. Title XI: crop insurance program provisions. <https://www.ers.usda.gov/> (agriculture improvement act topic page, read 9 Dec 2026).
+- Verdin J, Klaver R (2002). Grid-cell-based crop water accounting for the famine early warning system. *Hydrological Processes* 16: 1617-1630. <https://doi.org/10.1002/hyp.1025> (not read; classes from USGS and World Bank pages)
+- Vogel E, Donat MG, Alexander LV et al. (2019). The effects of climate extremes on global agricultural yields. *Environmental Research Letters* 14: 054010. <https://doi.org/10.1088/1748-9326/ab154b>
+- Vogel J, Rivoire P, Deidda C et al. (2021). Identifying meteorological drivers of extreme impacts: an application to simulated crop yields. *Earth System Dynamics* 12: 151-172. <https://doi.org/10.5194/esd-12-151-2021>
 - Wilhite DA, Glantz MH (1985). Understanding the drought phenomenon: the role of definitions. *Water International* 10(3): 111-120. <https://doi.org/10.1080/02508068508686328>
 
-DOIs checked against Crossref on 9 Dec 2026. The EU regulations have no DOI; they are cited by CELEX number. Lobell's degree-day construction is read from the Methods of the paper (copy in the team library).
+DOIs checked against Crossref on 9 Dec 2026. The EU regulations have no DOI; they are cited by CELEX number. The 1a sources' DOIs and author lists were checked against Crossref the same day; the US rules are cited by CFR section and the GEOGLAM and ERS pages by URL. Sources marked abstract only were not read in full. Lobell's degree-day construction is read from the Methods of the paper (copy in the team library).

@@ -8,5 +8,6 @@ Supports decision 0014 (draft). Pending expert review.
       CC4A_HAZARDS_DATA=<cc4a-hazards>/data .venv/bin/python <this folder>/kenya_test.py runs/kenya.yaml <spam2020V1r2_SSA_A_TA.csv> <out.txt>
 
 - Parameters are copied from `data/loss_functions.csv` and `tables/crop_thresholds.csv` as of 9 Dec 2026 (constants at the top of the script).
-- The Sahel figures in 0014 come from the cc4a-hazards cell file `data/reports/sahel_cells.npz` (5 Dec 2026, T2 tiers): loss = 1 - exp(-0.01 x dd_new), tiered by the same bands, weighted by crop area.
+- `sahel_test.py` does the same for heat on the cc4a-hazards cell file `data/reports/sahel_cells.npz` (5 Dec 2026, T2 tiers): loss = 1 - exp(-k x dd_new), k 0.01 and 0.017, tiered by the same bands, weighted by crop area. Run with any Python that has numpy: `python3 -I sahel_test.py <cc4a-hazards>/data/reports/sahel_cells.npz`.
+- Both scripts take other band sets through the environment variable `LDT_BANDS`, a JSON object of name to [floor, severe edge, extreme edge], e.g. `LDT_BANDS='{"10/30/50": [0.10, 0.30, 0.50]}'`. Each line then also reports the share of season-years whose tier differs from B1. Used for the band-edge literature check in 0014 section 1a.
 - Run on 9 Dec 2026. Output is not committed.
