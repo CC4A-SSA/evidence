@@ -1,6 +1,6 @@
 # 0014 Severity tiers defined by predicted loss, not by the hazard
 
-**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below); the band option (point 1) and the degree-day basis for Lobell's k (point 9) are still open. Nothing in the tiers, the tables, loss_functions or cc4a-hazards changes, and nothing is rebuilt, until the bands are chosen. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
+**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below). Bands decided by Pete, 9 Dec 2026: 10 / 25 / 50 % (point 1). Still open: the degree-day basis for Lobell's k (point 9) and the QC re-run on loss tiers. Nothing in the tiers, the tables, loss_functions or cc4a-hazards has changed yet; the rebuild order is in point 10. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
 
 **Direction confirmed (Pete, 9 Dec 2026, in the orchestrator session):** severity tiers come from predicted loss, not from per-crop hazard cut-offs. The hybrid of point 8 is not adopted. His words:
 
@@ -42,11 +42,11 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
 - The heat spread will widen as crops get their own functions (0013). For example, the groundnut proposal gives 1 / 5 / 12 % against maize's 8 / 34 / 64 %.
 - A "severe" season then means a 5 % loss for one crop and a 34 % loss for another. Practice buffering (`m`) is rated per tier, so tiers that mean different losses for different crops mix unlike seasons.
 
-## Decision (proposed; Pending expert review)
+## Decision (direction and bands decided by Pete, 9 Dec 2026; the rest proposed; Pending expert review)
 
 ### 1. Loss bands
 
-| Tier | Option B1 | Option B2 (recommended after the literature check, 1a) |
+| Tier | Option B1 (not adopted) | Option B2 (**decided**, Pete, 9 Dec 2026) |
 |---|---|---|
 | none | L < 0.5 % (numerical floor) | L < 10 % |
 | moderate | 0.5 % ≤ L < 25 % | 10 % ≤ L < 25 % |
@@ -60,12 +60,25 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
   - Index insurance sets its trigger and exit on the loss to be covered (Carter et al. 2017).
   - EU rural-development rules pay out for losses above 30 % of average production (Regulation (EU) No 1305/2013, Art. 37), cut to 20 % in 2017 (Regulation (EU) 2017/2393). Those values sit inside B1's severe band.
 
-**B1 or B2 (revised 9 Dec 2026 after the literature check in 1a; Pending expert review):**
+**Decided (Pete, 9 Dec 2026, in the orchestrator session):** bands **10 / 25 / 50 %**. His answer to "Which loss bands? 10 / 25 / 50 % (recommended) or 10 / 30 / 50 %", given after the verdict table of 1a: "10 / 25 / 50".
+
+| Tier | Predicted loss L |
+|---|---|
+| none | L < 10 % |
+| moderate | 10 % ≤ L < 25 % |
+| severe | 25 % ≤ L < 50 % |
+| extreme | L ≥ 50 % |
+
+- **"None" means "predicted loss under 10 %", not "no loss".** A season can carry a small predicted loss and still be tiered none.
+- The 10 % floor and the 25 % edge have direct support in the literature (1a). **The 50 % edge is a convention with policy precedent** (US aid for uninsured crops and catastrophic insurance pay above 50 % loss); no crop-class scheme found sets it.
+- B1 (0.5 / 25 / 50) and 10 / 30 / 50 are kept here as the record of what was weighed. Neither is adopted.
+
+**How the choice was reached (record):**
 - The first draft recommended B1, because it keeps "none" as "no loss", as drought is today.
 - The literature check (1a) found no source for a floor near 0.5 %. Classes defined on yield shortfall start at 10 % (GEOGLAM Crop Monitor for Early Warning) or 5 % (GEOGLAM global and AMIS). A 10 % floor is also about the size of the average national loss in a drought or heat year.
 - Recommendation now: **B2** (10 / 25 / 50). Under B2, "none" means "predicted loss under 10 %", not "no loss".
 - Cost of B2: it moves seasons with small predicted losses from moderate to none. That is 6–7 % of Kenya maize drought season-years and 17 % of Kenya maize heat season-years against B1.
-- No band is chosen. Pete decides.
+- Pete chose B2 the same day (above).
 
 **What the bands imply in hazard terms (central parameters):**
 
@@ -138,7 +151,7 @@ Reading:
 
 **Where no source exists and the edge stays a project convention:** the exact 50 % edge outside US compensation rules, and the choice of exactly 25 % over 30 %. Both are inside the range the sources span, but no source fixes them for a loss class defined like ours.
 
-**Recommendation (Pending expert review): B2 (10 / 25 / 50).** The 10 % floor and the 25 % edge have the most direct support. Keep 50 %, marked as a convention with policy precedent. 10 / 30 / 50 is the alternative if Pete prefers the compensation-law level for "severe". Pete decides.
+**Recommendation (Pending expert review): B2 (10 / 25 / 50).** The 10 % floor and the 25 % edge have the most direct support. Keep 50 %, marked as a convention with policy precedent. 10 / 30 / 50 is the alternative if Pete prefers the compensation-law level for "severe". *Pete chose B2 on 9 Dec 2026 (point 1).*
 
 ### 2. Test on the Kenya cube and the Sahel run
 
@@ -177,7 +190,7 @@ Reading:
 | `heat_moderate_c` | Kept as the degree-day base where it equals the function's `metric_base_c` (as for maize, pearl millet, groundnut). Otherwise the function's own base rules |
 | `heat_severe_c`, `heat_extreme_c` | Kept as descriptors (days above them reported beside the tier), not used to set the tier |
 | 10 % day rule and N1 guard (0009 section 1) | Dropped for tiering. Kept in the descriptor output and the QC tests (for example, constant-tier share) |
-| Compound class `hot_dry` (0009 section 2) | Derived: a season is `hot_dry` when Ld and Lh are both at least the moderate floor. Its tier comes from the combined loss, not from "the higher of the two tiers". The flag stays, so `m` can still be rated on it |
+| Compound class `hot_dry` (0009 section 2) | Derived: a season is `hot_dry` when Ld and Lh are both at least the moderate floor, which is now **10 %** (point 1): Ld ≥ 10 % and Lh ≥ 10 %. Its tier comes from the combined loss, not from "the higher of the two tiers". The flag stays, so `m` can still be rated on it |
 
 ### 4. Parameter dependence: rebuild and versioning
 
@@ -202,8 +215,8 @@ Confirmed by Pete's condition, "if we have a yield loss function" (9 Dec 2026).
 - Under loss tiers, each trial season is reclassed by its control's predicted loss. The yield contrast (lnRR, δ) does not change; only the bin it falls in does.
 - `m` per tier stays comparable across crops only after reclassing. Old and new pooled `m` should not be mixed.
 - Trial seasons of crops with no heat function lose their heat tier.
-- Consequence of option B2 (a fact, not a decision): Stream A2 reports that ERA trial seasons with 1–5 % predicted heat loss are "moderate" under B1 and would drop to "none" under a 10 % floor. Under B2 those trials leave the moderate heat bin, so its pooled `m` would rest on fewer, more stressed seasons.
-- Streams A and A2 own those rows. This record changes none of them; it asks them to re-bin once Pete decides.
+- Consequence of the B2 bands, now decided (a fact for Streams A and A2, not a ruling on their rows): Stream A2 reports that ERA trial seasons with 1–5 % predicted heat loss are "moderate" under B1 and would drop to "none" under a 10 % floor. Under B2 those trials leave the moderate heat bin, so its pooled `m` would rest on fewer, more stressed seasons.
+- Streams A and A2 own those rows. This record changes none of them. Drought re-binning can start now (point 10); heat re-binning waits for point 9.
 
 ### 7. Pipeline (cc4a-hazards; read only for stream B, so these are requests)
 
@@ -268,9 +281,50 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 - **Interim alternative:** keep today's metric and scale k by the Kenya ratio (k 0.01 × 5.6 / 7.2 gives about 0.008 effective). That is a crude fix, and it is Kenya-specific.
 - The 30 °C base is not changed. Pete has not ruled on it.
 
+### 10. What gets rebuilt, and in what order (plan only; nothing done yet)
+
+Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **after 9** = waits for the degree-day basis for Lobell's k; **pipeline** = a request to cc4a-hazards (read only for stream B).
+
+**A. cc4a-evidence (stream B's files, and shared files on the orchestrator's go)**
+
+1. **now:** `data/rule_parameters.csv`: add the band set as parameters (`loss_band_moderate` 0.10, `loss_band_severe` 0.25, `loss_band_extreme` 0.50, band-set name `B2`), with decision 0014 as the source. build.py reads the bands from there, never from code.
+2. **now:** `data/definitions.csv` and `data/dictionary.csv`: the meaning of each tier as a loss band ("none" = L < 10 %); a "no estimate" level for crop and hazard pairs with no function (point 5); the band-set and `loss_functions`-version provenance fields (point 4).
+3. **now (drought), after 9 (heat):** `build.py`, `hazard_loss()`. Today it takes hazard bands from `data/hazard_loss_rule.csv` and derives a loss per tier. Under loss tiers it runs the other way: each tier is a loss band, and build.py inverts each crop's function to give the hazard values at the band edges.
+   - Drought: rain fraction 1 − edge / ky, at central, low and high ky. Maize central 0.92 / 0.80 / 0.60.
+   - Heat: degree days −ln(1 − edge) / k. For maize, sorghum and pearl millet these depend on point 9.
+   - The tier's representative loss also needs settling: the band middle in the table for now, the mean of the seasons in the tier once the pipeline gives it.
+4. **now (drought), after 9 (heat):** `tables/hazard_loss.csv` and `tables/crop_thresholds.csv` rebuilt from that.
+   - Drought levels in `crop_thresholds` become crop-specific: 1 − edge / ky times the requirement, instead of 1.0 / 0.8 / 0.6 for every crop.
+   - Heat temperatures stay, as descriptors (point 3).
+   - `data/hazard_loss_rule.csv` (the general hazard bands) becomes a superseded record, kept for the history. The heat-tier columns in `data/crop_thresholds_inputs.csv` are the orchestrator's file and are not touched.
+5. **now:** build.py checks:
+   - bands increasing and inside (0, 1);
+   - every tier row matches its function at the band edges;
+   - deferred functions give "no estimate", never "none";
+   - the low ≤ central ≤ high ordering of the implied hazard edges;
+   - provenance fields filled.
+6. **now (text), applied once 0014 leaves Draft:** amendment notes in 0001 (tiers become loss bands), 0002 point 3 (tier losses are now band edges inverted through the function, not losses at hazard bands), and 0009 sections 1–2 (day rule and N1 guard become descriptors; `hot_dry` derived at Ld and Lh ≥ 10 %, tier from the combined loss). Also `docs/hazard_loss_rule.md` rewritten to match.
+7. **after 9:** if the Lobell basis changes k or the degree-day metric, update the maize heat row and the cereal rows that reuse it in `data/loss_functions.csv`, then rebuild items 3–4 for heat.
+
+**B. Requests to cc4a-hazards (pipeline; stream B does not edit that repo)**
+
+8. **pipeline, drought now:** compute the season rainfall fraction per cell, crop and season, apply ky and tier by the B2 bands (point 7, steps 2–3 and 5). Drought does not depend on point 9.
+9. **pipeline, after 9:** compute degree days on the agreed basis (point 9: sine day between Tmin and Tmax over the season, or Tmax in the window with a scaled k), apply each crop's heat function, combine Ld and Lh, and tier the combined loss.
+10. **pipeline:** keep day counts against the three temperatures as descriptor outputs (point 3), and write the `loss_functions` commit and band-set name into the provenance.
+11. **pipeline, after 8–9:** QC re-run on loss tiers before adoption: constant-tier share, yield ordering, and the Sahel HarvestStat test (0009 section 5).
+
+**C. Other streams (flag only)**
+
+12. Streams A and A2: re-bin D12 and all-ERA trial seasons by the control's predicted loss under B2. Drought can start now; heat after point 9 (point 6).
+
+**Order:**
+- First: 1, 2 and 5. Then 3 and 4 for drought, with request 8 sent to cc4a-hazards. These can all go ahead now.
+- After point 9: 7, then 3 and 4 for heat, then request 9.
+- Then the QC re-run (11). After it passes: 0014 leaves Draft, and the amendments in 6 are applied.
+
 ## Open
 
-- Band option B1 or B2 (point 1). Literature check done (1a): it favours B2's 10 % floor and the 25 % edge; 50 % is a convention with US policy precedent; 10 / 30 / 50 is the main alternative. Pete decides.
+- ~~Band option B1 or B2 (point 1).~~ Settled 9 Dec 2026: 10 / 25 / 50 % (Pete), after the literature check (1a).
 - ~~Loss-defined or hybrid tiers (point 8).~~ Settled 9 Dec 2026: loss-defined (Pete).
 - The degree-day definition for Lobell's k (point 9), and the daily range or Tmin source.
 - Whether the 0009 QC tests (constant-tier share, yield ordering) are re-run on loss tiers before adoption. Recommended: the Sahel HarvestStat test (0009 section 5) can be repeated with loss tiers at no extra data cost.
