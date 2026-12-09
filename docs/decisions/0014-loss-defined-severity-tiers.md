@@ -1,6 +1,12 @@
 # 0014 Severity tiers defined by predicted loss, not by the hazard
 
-**Status:** Draft, 9 Dec 2026. Pending expert review. Direction from Pete, 9 Dec 2026. Analysis and proposal only. Nothing in the tiers, the tables or cc4a-hazards changes until Pete decides. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
+**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below); the band option (point 1) and the degree-day basis for Lobell's k (point 9) are still open. Nothing in the tiers, the tables, loss_functions or cc4a-hazards changes, and nothing is rebuilt, until the bands are chosen. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
+
+**Direction confirmed (Pete, 9 Dec 2026, in the orchestrator session):** severity tiers come from predicted loss, not from per-crop hazard cut-offs. The hybrid of point 8 is not adopted. His words:
+
+> "Does it not make sense to derive the severity using the loss? obviously it will derive from the loss function in turn which depends of the hazard, but it offers a consistent simple way to classify the hazard severity if we have a yield loss function"
+
+His condition, "if we have a yield loss function", is point 5: where a crop has no loss function for a hazard, there is no tier for that hazard, and outputs show "no estimate".
 
 ## Context
 
@@ -117,6 +123,8 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
 
 ### 5. Crops with no function
 
+Confirmed by Pete's condition, "if we have a yield loss function" (9 Dec 2026).
+
 - The 23 non-cereals of decision 0013, and the perennials, have **no heat tier** under this rule until they get a function. Their outputs show "heat: no estimate", not "none".
 - Drought tiers are unaffected for every crop with a ky. Perennials whose drought row is deferred have no drought tier either.
 - Today those crops still get hazard tiers with no valid loss behind them. The proposal makes the gap visible rather than creating it.
@@ -138,6 +146,8 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
 5. Write the `loss_functions` commit and the band set into each output's provenance.
 
 ### 8. The alternative: hazard tiers with per-crop cut-offs calibrated to common losses (hybrid)
+
+Not adopted: Pete confirmed loss-defined tiers on 9 Dec 2026. Kept here as the record of what was weighed.
 
 **What it is:**
 - Keep tiers in hazard space, but set each crop's cut-offs so that the central loss at each edge is 0, 25 and 50 %.
@@ -193,7 +203,7 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 ## Open
 
 - Band option B1 or B2 (point 1).
-- Whether hybrid tiers are wanted as a stepping stone while the pipeline change is built (point 8).
+- ~~Loss-defined or hybrid tiers (point 8).~~ Settled 9 Dec 2026: loss-defined (Pete).
 - The degree-day definition for Lobell's k (point 9), and the daily range or Tmin source.
 - Whether the 0009 QC tests (constant-tier share, yield ordering) are re-run on loss tiers before adoption. Recommended: the Sahel HarvestStat test (0009 section 5) can be repeated with loss tiers at no extra data cost.
 
