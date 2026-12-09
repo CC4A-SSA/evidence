@@ -54,6 +54,7 @@ loss_basis,deferred,,,No parameters yet.
 review_status,Pending expert review,,,Proposed; not yet reviewed.
 review_status,accepted,,,Accepted for use.
 search_source,openalex_mistral,,,"OpenAlex through the Mistral evidence pipeline (target file, discover, screen, extract)."
+search_source,openalex_api,,,"OpenAlex API queried directly, screened by hand or by reader agents. No Mistral pipeline step."
 search_source,cgspace,,,"CGSpace, the CGIAR repository (cgspace.cgiar.org)."
 search_source,agris,,,"AGRIS, FAO's agricultural research database."
 search_source,dataverse_cgiar,,,CGIAR dataverses on Harvard Dataverse other than the three below.

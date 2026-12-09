@@ -104,7 +104,7 @@ search_log,search_id,text,yes,,"Identifier of the search run (SL-...). One searc
 search_log,practice_id,text,yes,practice register ID or hazard_loss,"Practice of the cell searched, or the reserved value hazard_loss for a search for crop loss evidence with no practice (decision 0013). hazard_loss rows are not counted in the decision 0010 cell check."
 search_log,commodity,text,yes,commodity list,"Commodity group of the cell, or general when the query had no commodity terms (it then covers every group the practice applies to)."
 search_log,hazard,text,yes,drought | heat,Hazard of the cell. A query naming both hazards is logged once per hazard.
-search_log,source,text,yes,openalex_mistral | cgspace | agris | dataverse_cgiar | dataverse_cimmyt | dataverse_iita | dataverse_icrisat | gardian | era | cc4a_systematic_review | citation_chase | web_search | rural_scan,"Database, repository or route searched (decision 0010, point 2)."
+search_log,source,text,yes,openalex_mistral | openalex_api | cgspace | agris | dataverse_cgiar | dataverse_cimmyt | dataverse_iita | dataverse_icrisat | gardian | era | cc4a_systematic_review | citation_chase | web_search | rural_scan,"Database, repository or route searched (decision 0010, point 2)."
 search_log,query,text,yes,,"The query exactly as run, with filters; or, for a non-database route, what was read."
 search_log,date,text,yes,,"Date the search ran, YYYY-MM-DD."
 search_log,n_found,number,no,,Records returned after removing duplicates within this search. Empty when not recorded.
