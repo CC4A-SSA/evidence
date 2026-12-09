@@ -46,21 +46,7 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
 
 ### 1. Loss bands
 
-| Tier | Option B1 (not adopted) | Option B2 (**decided**, Pete, 9 Dec 2026) |
-|---|---|---|
-| none | L < 0.5 % (numerical floor) | L < 10 % |
-| moderate | 0.5 % ≤ L < 25 % | 10 % ≤ L < 25 % |
-| severe | 25 % ≤ L < 50 % | 25 % ≤ L < 50 % |
-| extreme | L ≥ 50 % | L ≥ 50 % |
-
-**Why 25 and 50:**
-- For maize drought, today's edges (rain at 100, 80 and 60 % of requirement) sit exactly at 0, 25 and 50 % loss on the central ky line (1.25; Doorenbos and Kassam 1979). B1 keeps maize drought as it is: 0.4 % of Kenya season-years move (below).
-- Impact-defined severity has precedent:
-  - Agricultural drought is defined by its effect on the crop, not by rainfall alone (Wilhite and Glantz 1985).
-  - Index insurance sets its trigger and exit on the loss to be covered (Carter et al. 2017).
-  - EU rural-development rules pay out for losses above 30 % of average production (Regulation (EU) No 1305/2013, Art. 37), cut to 20 % in 2017 (Regulation (EU) 2017/2393). Those values sit inside B1's severe band.
-
-**Decided (Pete, 9 Dec 2026, in the orchestrator session):** bands **10 / 25 / 50 %**. His answer to "Which loss bands? 10 / 25 / 50 % (recommended) or 10 / 30 / 50 %", given after the verdict table of 1a: "10 / 25 / 50".
+**Decided (Pete, 9 Dec 2026, in the orchestrator session; Pending expert review):** loss bands **10 / 25 / 50 %**. Pete's answer to "Which loss bands? 10 / 25 / 50 % (recommended) or 10 / 30 / 50 %", given after the verdict table of 1a: "10 / 25 / 50".
 
 | Tier | Predicted loss L |
 |---|---|
@@ -70,8 +56,52 @@ Central loss per tier in `tables/hazard_loss.csv` (main, 9 Dec 2026):
 | extreme | L ≥ 50 % |
 
 - **"None" means "predicted loss under 10 %", not "no loss".** A season can carry a small predicted loss and still be tiered none.
-- The 10 % floor and the 25 % edge have direct support in the literature (1a). **The 50 % edge is a convention with policy precedent** (US aid for uninsured crops and catastrophic insurance pay above 50 % loss); no crop-class scheme found sets it.
-- B1 (0.5 / 25 / 50) and 10 / 30 / 50 are kept here as the record of what was weighed. Neither is adopted.
+- **Considered and not adopted:**
+  - 0.5 / 25 / 50 (B1, the first proposal);
+  - 10 / 30 / 50 (the compensation-law level for "severe");
+  - 5 / 25 / 50 (the GEOGLAM global floor);
+  - 10 / 30 / 80 (Chinese disaster-statistics levels).
+  - Their tier changes against B1 are in 1a.
+
+**The evidence behind each choice, and where there is none (Pending expert review; full table and references in 1a):**
+
+| Choice | Evidence for (named sources) | Strength | What has no source |
+|---|---|---|---|
+| Floor at 10 % | GEOGLAM Crop Monitor for Early Warning: first loss class ("poor") starts 10 % below the 5-year average. Lesk et al. 2016: national cereal loss about 9–10 % in drought and heat years. Ray et al. 2015: year-to-year yield SD 13–22 %, so 10 % is about half an SD. Weaker: USDA area add-on cover pays from 10 % loss; India PMFBY's highest indemnity level starts at 10 % shortfall (insurer page only) | Supported | Exactly 10 % rather than 5 %: GEOGLAM's global scheme starts at 5 %, Kim et al. 2019 put the average drought event at 3–8 %. The choice of 10 % within 5–10 % is ours |
+| Edge at 25 % | GEOGLAM (both schemes): "failure" at 25 % or more below average. Mann et al. 2019 (Ethiopia): "substantial" loss at 25 % or more. Indirect: FAO ky turns WRSI 80 into 25 % maize loss | Supported | Choosing exactly 25 % over 30 % is a project choice inside the range the sources span. Aid rules cluster at 30 % (old EU rule, EU state aid, US disaster designation, Chinese "damaged area"); the EU now uses 20 % |
+| Edge at 50 % | US aid for uninsured crops (7 CFR 1437) and catastrophic insurance (7 CFR 402.4) pay above 50 % loss. Indirect: the WRSI failure line (below 50) read through ky gives about 62 % maize loss | Weak | **50 % is mostly a project convention.** No crop-class or early-warning scheme found has a class above 25 %. The only direct support is US compensation rules |
+| One band set for all crops and both hazards | GEOGLAM, the EU and US rules, and Leng and Hall 2019 all apply one set of classes to every crop | Supported (by absence of any crop- or hazard-specific scheme) | No source tests whether one set suits both drought and heat. The literature's alternative is crop-relative floors in SD or percentile units (Vogel et al. 2021, Kamali et al. 2022), not adopted |
+
+**No source defines loss the way we do.** Our L is the loss from one hazard against the crop's unstressed expected yield. GEOGLAM compares with the last 5 years' average yield, which already contains the average stress. Compensation rules use average or approved yield and losses from all causes. So the **levels transfer, but their meanings do not exactly**.
+
+**Limits of the evidence:**
+- **Read as abstract only:** Lesk et al. 2016, Mann et al. 2019, Mulungu et al. 2026, Tian and Boken 2005. Kim et al. 2019's per-crop figures come from the publisher's press page.
+- **Not read:** Verdin and Klaver 2002 (the publisher page refused). The WRSI classes come from USGS and World Bank pages instead.
+- **Legal texts:** the EU and US texts were read on mirror sites (legislation.gov.uk, lawplayer.com, Cornell LII), because EUR-Lex and eCFR answered automated reads with bot checks, which were not bypassed. They still need a human check on the official pages.
+- **PDF-only sources, not read:** the IPC manual, the Cadre Harmonisé manual, India's PMFBY guidelines, and African Risk Capacity's trigger notes. No African national law with a % crop-loss threshold was found on open pages.
+- **China:** the 10 % "affected area" class, often quoted with the 30 % and 80 % classes, was not confirmed on any open page.
+- **GEOGLAM global page:** it contradicts itself on where "poor" ends (5–10 % in the class definition, 5–25 % in the introduction). The early-warning page, which the floor and 25 % edge rest on, is consistent.
+
+**Why the first proposal (0.5 % floor) was dropped:**
+- No source supports a floor near 0.5 %; it was a numerical choice.
+- Its only basis was continuity with today's maize drought tiers, whose "none" edge sits at 100 % of the rainfall requirement, i.e. zero loss.
+- Continuity alone did not outweigh the sources, which put the first loss class at 5–10 %.
+
+**Record of the options as first drafted:**
+
+| Tier | Option B1 (not adopted) | Option B2 (**decided**, Pete, 9 Dec 2026) |
+|---|---|---|
+| none | L < 0.5 % (numerical floor) | L < 10 % |
+| moderate | 0.5 % ≤ L < 25 % | 10 % ≤ L < 25 % |
+| severe | 25 % ≤ L < 50 % | 25 % ≤ L < 50 % |
+| extreme | L ≥ 50 % | L ≥ 50 % |
+
+**Why 25 and 50 (first draft, before the literature check):**
+- For maize drought, today's edges (rain at 100, 80 and 60 % of requirement) sit exactly at 0, 25 and 50 % loss on the central ky line (1.25; Doorenbos and Kassam 1979). B1 keeps maize drought as it is: 0.4 % of Kenya season-years move (below).
+- Impact-defined severity has precedent:
+  - Agricultural drought is defined by its effect on the crop, not by rainfall alone (Wilhite and Glantz 1985).
+  - Index insurance sets its trigger and exit on the loss to be covered (Carter et al. 2017).
+  - EU rural-development rules pay out for losses above 30 % of average production (Regulation (EU) No 1305/2013, Art. 37), cut to 20 % in 2017 (Regulation (EU) 2017/2393). The 30 % level sits inside the severe band, the 20 % level inside moderate.
 
 **How the choice was reached (record):**
 - The first draft recommended B1, because it keeps "none" as "no loss", as drought is today.
