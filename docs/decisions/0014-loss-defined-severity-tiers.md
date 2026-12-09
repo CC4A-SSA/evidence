@@ -1,6 +1,6 @@
 # 0014 Severity tiers defined by predicted loss, not by the hazard
 
-**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below). Bands decided by Pete, 9 Dec 2026: 10 / 25 / 50 % (point 1). Maize degree-day basis decided by Pete, 9 Dec 2026: Lobell's basis (point 9). Still open before this record leaves Draft: see "Before 0014 leaves Draft". Nothing in the tiers, the tables, loss_functions or cc4a-hazards has changed yet; the rebuild order is in point 10. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
+**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below). Bands decided by Pete, 9 Dec 2026: 10 / 25 / 50 % (point 1). Maize degree-day basis decided by Pete, 9 Dec 2026: Lobell's basis (point 9). Sorghum heat keeps a wide, approximate flowering window, not whole season (Pete, 9 Dec 2026; interim; window definition proposed, not decided; point 9). Still open before this record leaves Draft: see "Before 0014 leaves Draft". Nothing in the tiers, the tables, loss_functions or cc4a-hazards has changed yet; the rebuild order is in point 10. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
 
 **Direction confirmed (Pete, 9 Dec 2026, in the orchestrator session):** severity tiers come from predicted loss, not from per-crop hazard cut-offs. The hybrid of point 8 is not adopted. His words:
 
@@ -424,6 +424,7 @@ Today's metric (Tmax degree days over the heat window, k 0.01):
 - **Recommendations (Pending expert review; Pete decides, base and rate together):**
   - **Pearl millet:** base 36 °C, season sine degree days, k 0.01 (as now, a lower bound). The window, onset +150 days or the calendar cycle, is still to be ruled.
   - **Sorghum:** do not move to season-long degree days at k 0.01 and 32.5 °C. Either keep the heat-window sum, or lower the rate (k 0.01 is the maize trial rate, Lobell's GDD30+ spanning about 0–120 degree days), or raise the base.
+    - *Ruled 9 Dec 2026 (Pete):* keep a flowering window, wide and approximate; not whole season. Window proposal and numbers in the sorghum sub-point below (after the flowering-weight sub-point).
   - **Pigeon pea:** inherits whatever sorghum gets (0013 amendment). Its own thresholds are 26 / 33 / 40 °C.
 
 **History: earlier Kenya figures from assumed daily ranges (superseded by the real degree days above).**
@@ -630,13 +631,94 @@ The whole-season basis stays decided until he says otherwise.
 - If expert review wants a flowering weight, W2 is the safer form: it changes the fewest tiers (5–10 %) and keeps heat outside flowering in play, as the drought trials need.
 - Before any weighting choice, deal with the larger issue: Kenyan county yields do not confirm the heat loss under any variant.
 
+**Sorghum: a wide, approximate flowering window (Pete, 9 Dec 2026; window definition proposed, not decided; Pending expert review).**
+
+*Ruling.* Pete, orchestrator session, 9 Dec 2026, asked to choose for sorghum heat (pigeon pea follows) between keeping a flowering window (recommended: today's method, marked interim) and lowering the rate, after whole-season degree days at the maize rate gave 37–43 % mean Sahel loss:
+
+> "ok keep flowring window, but i has to be approxmiate and wide not very precise"
+
+His sketch for maize, earlier the same day, shows what he means by wide and approximate: the season scaled to 0–1, flowering at about 0.5–0.6, and a window around it such as 0.4–0.7 (quoted in the flowering-weight sub-point above).
+
+What is decided:
+- Sorghum is **not** moved to whole-season degree days.
+- Sorghum keeps a flowering window, defined widely and approximately. **Interim; Pending expert review.**
+- Still open: the window definition (proposed below), the rate, the base, and the degree-day construction (daily Tmax as today, or Lobell's sine day). The sorghum and pigeon pea rows in `loss_functions` stay as they are (today's metric) until Pete picks the definition.
+
+*Today's sorghum heat window, as a fraction of the cycle.*
+- The loss uses the cc4a-hazards crop-table window: from 4 dekads after the usual onset, 6 dekads long (days 40–100). It comes from the Concern (2017) stages "floral initiation, anthesis" to "blooming, soft dough" (decision 0007 there), rounded to dekads. It is the same number of days in every cell.
+- Against the calendar cycle (cc4a-hazards 0017, proposed), sorghum-area medians:
+
+  | Cells (cycle rule) | Share of sorghum area | Cycle | Today's window as a fraction of the cycle | Calendar's own heat window (0017, not used by the loss today) |
+  |---|---|---|---|---|
+  | Kenya, all (Concern stage sum) | 100 % of 0.55 Mha | 110 d | 0.36–0.91 | 0.38–0.88 |
+  | Sahel, photoperiod rule | 52 % of 13.6 Mha | 152 d | 0.26–0.66 | 0.79–1.00 (flowering to maturity, 32 d) |
+  | Sahel, Sahel fixed length | 26 % | 95 d | 0.42–1.05 (runs past maturity) | 0.39–0.89 |
+  | Sahel, Concern stage sum | 22 % | 110 d | 0.36–0.91 | 0.38–0.88 |
+
+- So today's window is wider than 0.4–0.7: about 0.55 of a 110-day cycle against 0.3, and it reaches further into grain filling. In photoperiod cells it ends before flowering.
+
+*Where sorghum flowers in its cycle (literature).*
+- **Day-neutral or thermal-time types:** half-bloom usually comes at about **two-thirds** of the time from planting to physiological maturity, and flowering to maturity takes about one-third. Growing-point differentiation comes at about one-third (Texas A&M AgriLife Research and Extension Center at San Angelo, from Vanderlip's *How a sorghum plant develops*; Vanderlip and Reeves 1972 define the stages). The calendar's flowering at maturity minus 32 days gives 0.66–0.71 in the same cells, which agrees.
+- **Heat-sensitive stages:** 10-day heat spells at flowering and in the 10 days before it cut seed set and yield most; heat 10–30 days after flowering also cut yield, more at the start of grain filling (Prasad et al. 2008, growth chamber). Days 10 to 5 before anthesis and 5 days either side of it were the most sensitive for floret fertility; heat in grain filling cut grain weight (Prasad et al. 2015). A sensitive span from late booting to mid grain filling is therefore about **0.55–0.9** of a thermal-type cycle.
+- **Photoperiod-sensitive Sahel and savanna types:** they flower by day length, about 10 days before the usual end of the rains, and mature 30–35 days later (cc4a-hazards 0013, citing Haussmann et al. 2012 and Sissoko et al. 2018; Kouressy et al. 2008 and Folliard et al. 2004 model this response in Mali, titles only, not read). The calendar puts flowering at **0.77–0.81 of the cycle** (10–90 % of photoperiod area; median 0.79). The "day 266" in the orchestrator's brief is the day of year: usual onset about day 144 plus about 120 days to flowering, in a 152-day cycle.
+- **One fraction for both?** 0.4–0.7 does not fit sorghum: thermal-type flowering (0.67) sits at its end, and photoperiod flowering (0.79) lies outside it. On the Sahel cube, flowering (maturity minus 32 days) falls inside the window in 26 % of sorghum area for 0.4–0.7, 52 % for 0.35–0.75, and **100 % for 0.5–0.9**. So one fraction can serve both kinds of cell, if it is 0.5–0.9. That window trims the last tenth of grain filling in photoperiod cells.
+
+*Numbers* (`analysis/loss_defined_tiers/sorghum_wide_window.py`; Sahel cube `8265609813f91507` with calendar `e383843ec43d2cd7`, 1981–2025; Kenya cube `f3949d0570514eac` with calendar `713f2211b833bf80`; first season; windows at the usual onset; base 32.5 °C; bands 10 / 25 / 50; sorghum-area weighted). Windows are whole dekads from the usual onset, with cycle C = rint(cycle_days / 10). A fraction a–b runs from floor(aC) to ceil(bC), rounded outwards so it is never narrower than asked. "Shift" moves the window one dekad earlier or later at the same length; the share is of crop-area-years whose tier changes against the unshifted window. The season-anchored rate is k 0.01 divided by the window's share of the season (0.033 for 0.4–0.7, 0.025 for 0.35–0.75 and 0.5–0.9), as for W1 in maize.
+
+Sahel (13.6 Mha):
+
+| Window | Construction, k | Mean DD | Mean loss | Tiers (none / mod / sev / ext) | Tier differs from current row | Shift −1 dekad: mean loss (tiers changed) | Shift +1 dekad |
+|---|---|---|---|---|---|---|---|
+| Today (days 40–100) | Tmax, 0.01: **current row** | 44.8 | 29.6 % | 29.4 / 21.9 / 25.7 / 22.9 | — | 36.2 % (36.5 %) | 27.8 % (26.4 %) |
+| Today (days 40–100) | sine, 0.01 | 8.8 | 7.8 % | 72.4 / 20.6 / 6.5 / 0.5 | 70.1 % | 9.9 % (19.1 %) | 8.1 % (11.6 %) |
+| Calendar heat window (0017) | Tmax, 0.01 | 50.8 | 35.2 % | 19.4 / 15.4 / 35.8 / 29.5 | 42.7 % | 31.1 % (41.3 %) | 41.4 % (33.1 %) |
+| Calendar heat window (0017) | sine, 0.01 | 10.4 | 9.4 % | 59.7 / 34.9 / 5.2 / 0.2 | 64.9 % | 8.0 % (21.6 %) | 12.2 % (23.6 %) |
+| 0.4–0.7 | Tmax, 0.01 | 21.8 | 17.5 % | 45.1 / 25.6 / 24.1 / 5.3 | 45.9 % | 22.3 % (30.4 %) | 17.0 % (24.3 %) |
+| 0.4–0.7 | sine, 0.01 | 3.9 | 3.7 % | 89.5 / 9.9 / 0.6 / 0.0 | 70.6 % | 5.3 % (10.3 %) | 3.6 % (6.6 %) |
+| 0.4–0.7 | sine, 0.033 | 3.9 | 10.9 % | 62.7 / 22.9 / 12.5 / 1.9 | 65.9 % | 15.1 % (26.0 %) | 10.6 % (20.0 %) |
+| 0.35–0.75 | Tmax, 0.01 | 40.4 | 28.4 % | 28.6 / 23.2 / 27.1 / 21.1 | 30.7 % | 35.2 % (33.9 %) | 27.3 % (27.1 %) |
+| 0.35–0.75 | sine, 0.01 | 7.8 | 7.0 % | 73.5 / 22.3 / 4.1 / 0.2 | 70.2 % | 9.8 % (17.2 %) | 6.7 % (11.5 %) |
+| 0.35–0.75 | sine, 0.025 | 7.8 | 15.5 % | 51.3 / 24.4 / 19.5 / 4.8 | 56.0 % | 20.9 % (31.1 %) | 14.7 % (22.0 %) |
+| **0.5–0.9** | Tmax, 0.01 | 41.9 | 29.8 % | 26.2 / 19.0 / 33.5 / 21.3 | 51.4 % | 25.3 % (36.4 %) | 37.9 % (36.0 %) |
+| **0.5–0.9** | sine, 0.01 | 8.1 | 7.4 % | 71.1 / 25.3 / 3.5 / 0.1 | 67.3 % | 5.8 % (16.0 %) | 10.7 % (24.0 %) |
+| **0.5–0.9** | sine, 0.025 | 8.1 | 16.4 % | 44.8 / 29.2 / 22.0 / 4.0 | 56.7 % | 13.1 % (30.5 %) | 22.8 % (36.7 %) |
+| Flowering (maturity − 32 d), −3 to +2 dekads | Tmax, 0.01 | 44.5 | 31.0 % | 26.5 / 18.0 / 31.1 / 24.4 | 41.6 % | 28.4 % (37.6 %) | 36.5 % (35.8 %) |
+| Flowering (maturity − 32 d), −3 to +2 dekads | sine, 0.01 | 8.9 | 8.1 % | 67.5 / 27.6 / 4.7 / 0.2 | 68.1 % | 7.9 % (18.7 %) | 10.0 % (22.5 %) |
+| Flowering (maturity − 32 d), −3 to +2 dekads | sine, 0.01 × C/5 (median 0.022) | 8.9 | 17.6 % | 41.2 / 28.6 / 25.9 / 4.2 | 55.6 % | 16.0 % (35.0 %) | 22.3 % (36.2 %) |
+| Whole season (onset to calendar cycle), reference | Tmax, 0.01 | 209.5 | 78.0 % | 2.5 / 3.0 / 8.6 / 85.9 | 74.6 % | 83.1 % (8.9 %) | 73.9 % (10.5 %) |
+| Whole season (onset to calendar cycle), reference | sine, 0.01 | 51.7 | 37.1 % | 12.3 / 16.1 / 42.8 / 28.8 | 54.0 % | 44.0 % (27.5 %) | 32.6 % (22.4 %) |
+
+Kenya (0.55 Mha; 110-day cycle everywhere): sorghum rarely reaches 32.5 °C. Current row: 1.7 Tmax DD, mean loss 1.4 %, tiers 95.7 / 2.5 / 1.4 / 0.4; a one-dekad shift changes 2.3–2.4 % of tiers. 0.5–0.9: 1.3 Tmax DD, 1.1 %; on sine degree days, 0.2 DD and 0.2 % (0.4 % at k 0.025). Whole season: 7.6 Tmax DD and 5.5 %, or 1.2 sine DD and 1.1 %. Every window is within 2.5 % of today's tiers on Tmax and within 4.3 % on sine degree days.
+
+*Reading:*
+- **Construction matters more than the window.** In the Sahel, Tmax degree days above 32.5 °C are about five times sine degree days in every window (44.8 against 8.8 for today's window). On today's construction, 0.5–0.9 keeps the current level (29.8 % against 29.6 %); 0.4–0.7 halves it (17.5 %). On sine degree days every in-season window gives 4–9 DD: 4–8 % mean loss at k 0.01, and 11–18 % at the season-anchored rate.
+- **Sahel heat sits at the edges of the season.** Season sine degree days are 51.7, but any window between 0.35 and 0.9 holds only 4–9. Most hours above 32.5 °C fall in the weeks just after onset, before the rains cool the days, and some after the rains end. That is why the season-long sum gave implausible losses and a flowering window does not.
+- **The test of "not very precise" fails for every window.** A one-dekad shift changes 24–41 % of Sahel tiers on today's construction, and 20–37 % on sine degree days at the season-anchored rates (mean losses 11–18 %). A wider window does not help: 0.35–0.75 moves no less than 0.4–0.7. The window edges sit on the steep heat gradient around onset and cessation, so placement matters whatever the width. Only 0.4–0.7 at k 0.01 moves little (7–10 %), and only because it sits in the cool mid-season and almost every season stays in "none". The whole-season sum changes few tiers (9–11 %) only because 86 % of seasons are already extreme. Kenya moves little because it has little heat.
+- **Yield test (Sahel, HarvestStat main season, 7,649 unit-years in 258 units, 1981–2023; Kenya has no 'Long'-season sorghum unit with 10 or more years):** no window, on either construction, gives the expected negative ρ. All unit-years: +0.001 to +0.032. Partial on drought loss: −0.002 to +0.038, with only the whole-season Tmax sum below zero, and it is not significant. Drought loss under 10 %: +0.016 to +0.044. Today's window and the maturity-anchored window are significantly positive in places; the 0.4–0.7, 0.35–0.75 and 0.5–0.9 windows have intervals spanning zero, or touching it.
+
+*Recommendation (Pending expert review; Pete decides):*
+- **Window: 0.5–0.9 of the calendar cycle, in whole dekads** (start floor(0.5 C), end ceil(0.9 C)), from the usual onset.
+  - It is a fraction, not a phenology date, and holds flowering in both thermal-time cells (about 0.67) and photoperiod cells (about 0.79): 100 % of Sahel sorghum area, against 26 % for 0.4–0.7.
+  - It matches the sensitive span in the literature (late booting to mid grain filling, about 0.55–0.9).
+  - It leaves out the hot weeks after sowing that made the season-long sum implausible.
+  - On today's construction it keeps the current level of loss (29.8 % against 29.6 %), so taking it changes the window, not the size of sorghum losses.
+  - Its weakness is shared by every option: tiers move with a one-dekad shift. Placement uncertainty stays a caveat on sorghum heat tiers in the Sahel.
+- **Rate, base and construction stay open** and should be decided together. Same window, Sahel mean loss: 29.8 % (Tmax degree days, k 0.01, today's construction), 7.4 % (sine, k 0.01), 16.4 % (sine, season-anchored k 0.025). Pigeon pea inherits whichever is chosen.
+- **One rule for the other crops?** Not one fraction, but one form: a window from about 0.15 of the cycle before the crop's flowering fraction to about 0.2 after, in whole dekads, rounded outwards.
+  - Maize (flowering at 0.51–0.55, literature above) gives about 0.4–0.7, which is Pete's sketch and the W1 option. Maize keeps whole-season degree days, as decided; this only fixes the window W1 would use if expert review asks for a flowering weight.
+  - Sorghum (0.67 thermal, 0.79 photoperiod) gives about 0.5–0.9.
+  - The other general-rule cereals (barley, wheat, small millet, other cereals) would need their own flowering fraction from the literature. None has been checked, so they keep today's heat window until then.
+  - Pearl millet: the recommendation stays season sine degree days at 36 °C (Sahel results above). If Pete prefers a window there too, the same form applies, with photoperiod-type flowering from the calendar.
+- **Yield caveat stays attached:** no heat function or window, sorghum's included, has yet ordered observed yields in the expected direction (Kenya maize, Sahel pearl millet and sorghum).
+- **For the pipeline (note, not a request):** the calendar's own per-cell heat window (0017) differs from the crop-table window used today. It changes 43 % of Sahel sorghum tiers on today's construction (mean loss 35.2 % against 29.6 %). In photoperiod cells it runs from flowering to maturity (0.79–1.00).
+
 **Scope beyond maize: proposal only (Pete has ruled on maize, nothing else).** Each heat loss function is listed with the degree-day construction and season window its source used, against what we apply today:
 
 | Function in `loss_functions` | Source of k | Source: construction, window, base | Applied today | Mismatch |
 |---|---|---|---|---|
 | maize (own) | Lobell et al. 2011 (E-0006) | Hourly sine from Tmin and Tmax; sowing to 150 days; 30 °C | Daily Tmax minus 30; heat window | Construction and window. **Decided: Lobell's basis** |
 | general cereal rule (barley, wheat, small millet, other cereals) | Lobell et al. 2011, lent by decision 0002 | As maize | Daily Tmax above each crop's `heat_moderate_c`; heat window | Construction, window and base: k fitted at 30 °C is applied at other bases (decision 0005) |
-| sorghum (general k, base 32.5 °C) | Lobell et al. 2011; Schlenker and Lobell 2010 (F-0007) as cross-check: daily sine from Tmin and Tmax, whole growing season, country yields | As maize | Daily Tmax minus 32.5; heat window | Construction, window, base. **Sahel cube (9 Dec 2026):** season sine DD at 32.5 °C give 37–43 % mean loss at k 0.01, which is implausible. Do not move to the season basis at this rate and base (see the Sahel results) |
+| sorghum (general k, base 32.5 °C) | Lobell et al. 2011; Schlenker and Lobell 2010 (F-0007) as cross-check: daily sine from Tmin and Tmax, whole growing season, country yields | As maize | Daily Tmax minus 32.5; heat window | Construction, window, base. **Sahel cube (9 Dec 2026):** season sine DD at 32.5 °C give 37–43 % mean loss at k 0.01, which is implausible. **Ruled (Pete, 9 Dec 2026): not moved to whole-season degree days; a flowering window is kept, wide and approximate. Interim, Pending expert review.** Proposed window: 0.5–0.9 of the calendar cycle in whole dekads (sorghum sub-point). Rate, base and construction still open |
 | pearl millet (general k, base 36 °C) | Lobell et al. 2011 | As maize | Daily Tmax minus 36; heat window | Construction, window, base. ~~Flag: on a sine day DD and loss would fall sharply.~~ **Checked on the Sahel cube (9 Dec 2026): they do not.** Season sine DD at 36 °C are 10–17, giving 9–15 % mean loss against 8.5 % today. Recommended: base 36 °C, season sine DD, k 0.01 |
 | rice (own) | Dong et al. 2023 (E-0540) | Hourly degree days above 30 °C; fixed season 1 May to 30 Sep (about the whole season); 30 °C | Daily Tmax minus 30 in practice (the row's metric says hourly); heat window | Construction (in practice) and window |
 | groundnut (proposal) | Schlenker and Lobell 2010 (E-0689) | Daily sine from Tmin and Tmax; whole growing season (crop calendar); 30 °C; country yields | Proposal: degree days above 30 °C over the heat window, Tmax | Construction and window |
@@ -754,5 +836,13 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 - Vogel E, Donat MG, Alexander LV et al. (2019). The effects of climate extremes on global agricultural yields. *Environmental Research Letters* 14: 054010. <https://doi.org/10.1088/1748-9326/ab154b>
 - Vogel J, Rivoire P, Deidda C et al. (2021). Identifying meteorological drivers of extreme impacts: an application to simulated crop yields. *Earth System Dynamics* 12: 151-172. <https://doi.org/10.5194/esd-12-151-2021>
 - Wilhite DA, Glantz MH (1985). Understanding the drought phenomenon: the role of definitions. *Water International* 10(3): 111-120. <https://doi.org/10.1080/02508068508686328>
+
+- Prasad PVV, Pisipati SR, Mutava RN, Tuinstra MR (2008). Sensitivity of grain sorghum to high temperature stress during reproductive development. *Crop Science* 48: 1911-1917. <https://doi.org/10.2135/cropsci2008.01.0036> (abstract read)
+- Prasad PVV, Djanaguiraman M, Perumal R, Ciampitti IA (2015). Impact of high temperature stress on floret fertility and individual grain weight of grain sorghum: sensitive stages and thresholds for temperature and duration. *Frontiers in Plant Science* 6: 820. <https://doi.org/10.3389/fpls.2015.00820> (abstract read)
+- Vanderlip RL, Reeves HE (1972). Growth stages of sorghum [*Sorghum bicolor* (L.) Moench]. *Agronomy Journal* 64: 13-16. <https://doi.org/10.2134/agronj1972.00021962006400010005x> (abstract read: stage definitions, no timings)
+- Texas A&M AgriLife Research and Extension Center at San Angelo. How a sorghum plant develops (web page, from Vanderlip's Kansas State extension bulletin). <https://sanangelo.tamu.edu/agronomy/agronomy-publications/how-a-sorghum-plant-develops> (read 9 Dec 2026; half-bloom at about two-thirds of planting to physiological maturity)
+- Kouressy M, Dingkuhn M, Vaksmann M, Heinemann AB (2008). Adaptation to diverse semi-arid environments of sorghum genotypes having different plant type and sensitivity to photoperiod. *Agricultural and Forest Meteorology* 148: 357-371. <https://doi.org/10.1016/j.agrformet.2007.09.009> (title and search-result summary only; not read)
+- Folliard A, Traoré PCS, Vaksmann M, Kouressy M (2004). Modeling of sorghum response to photoperiod: a threshold-hyperbolic approach. *Field Crops Research* 89: 59-70. <https://doi.org/10.1016/j.fcr.2004.01.006> (title only; not read)
+- Haussmann BIG, Rattunde HF, Weltzien-Rattunde E, Traoré PSC et al. (2012). Breeding strategies for adaptation of pearl millet and sorghum to climate variability and change in West Africa. *Journal of Agronomy and Crop Science* 198: 327-339. <https://doi.org/10.1111/j.1439-037x.2012.00526.x> (as cited in cc4a-hazards decision 0013 for the photoperiod rule; not read by stream B)
 
 DOIs checked against Crossref on 9 Dec 2026. The EU regulations have no DOI; they are cited by CELEX number. The 1a sources' DOIs and author lists were checked against Crossref the same day; the US rules are cited by CFR section and the GEOGLAM and ERS pages by URL. Sources marked abstract only were not read in full. Lobell's degree-day construction is read from the Methods of the paper (copy in the team library).
