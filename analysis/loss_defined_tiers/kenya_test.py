@@ -97,6 +97,31 @@ def main(argv: list[str]) -> int:
     glat, glon = np.meshgrid(lat, lon, indexing="ij")
     areas = crop_area(Path(argv[2]), glat[land], glon[land])
     onset = _onset_dekads(cfg, land)  # (years, cells), -1 = no season
+    # Window placement (cc4a-hazards 0016, Pete 9 Dec 2026: windows at the usual onset).
+    # LDT_ONSET=each (default, each year's own onset), median (the median of the years' onset
+    # dekads in each cell, the pipeline's proposal), or mean_start (the onset store's
+    # climatological first-season start). Fixed placements put the window in every year,
+    # including years with no season.
+    mode = os.environ.get("LDT_ONSET", "each")
+    if mode != "each":
+        rows = np.arange(onset.shape[0])[:, None]
+        if mode == "median":
+            doy = np.where(onset >= 0, onset - rows * 36, np.nan)
+            ok = np.isfinite(doy).any(axis=0)
+            usual = np.full(onset.shape[1], -1, dtype=np.int64)
+            usual[ok] = np.rint(np.nanmedian(doy[:, ok], axis=0)).astype(np.int64)
+        elif mode == "mean_start":
+            og = zarr.open_group(output_dir(cfg, get_stage("onset")) / "onset.zarr", mode="r")
+            ms = np.asarray(array_of(og, "mean_start")[0], dtype=np.int64)[land]
+            ok = ms >= 0
+            dates = np.datetime64("2001-01-01") + ms[ok].astype("timedelta64[D]")
+            month = dates.astype("datetime64[M]").astype(int) % 12
+            day = (dates - dates.astype("datetime64[M]").astype("datetime64[D]")).astype(int)
+            usual = np.full(onset.shape[1], -1, dtype=np.int64)
+            usual[ok] = month * 3 + np.minimum(day // 10, 2)
+        else:
+            raise SystemExit(f"LDT_ONSET={mode}?")
+        onset = np.where(usual[None, :] >= 0, rows * 36 + usual[None, :], -1)
     cells = np.arange(onset.shape[1])[None, :]
     hot = array_of(group, "hot_days")
 
@@ -127,7 +152,7 @@ def main(argv: list[str]) -> int:
         return areas.get(code, np.zeros(int(land.sum())))
 
     say(f"{cfg.name}: {cfg.first_year}-{cfg.last_year}, {int(land.sum())} land cells; "
-        "crop-area weighted shares of season-years (first season, window from onset).")
+        f"crop-area weighted shares of season-years (first season, window from onset; placement: {mode}).")
 
     heat_loss_central: dict[str, tuple[np.ndarray, np.ndarray]] = {}
     for crop, (kc, kl, kh) in HEAT_K.items():

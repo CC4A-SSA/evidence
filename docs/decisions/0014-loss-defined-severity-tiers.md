@@ -432,7 +432,31 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 - **No cube test outside Kenya.** The cube comparison is for first-season Kenya maize only. The ERA site check covers 167 SSA sites, but at trial planting dates, not a grid.
 - **Stage weighting is dropped.** Lobell's Supplementary Fig. S3 shows sensitivity is highest around silking. The 150-day sum weights a hot day at emergence like a hot day at silking. A stage-specific k could restore this later; no source gives one for SSA in our form.
 - **150 days against real cycle length.** Lobell fixed 150 days for his trials. Real cycles vary by variety and zone. "To maturity" is closer to the meaning of the sum, but it changes the exposure k was fitted on. The pipeline should report both. cc4a-hazards decision 0013 (9 Dec 2026) fixes cycle length per cell, with thermal time on daily mean temperature, which needs the same Tmin.
-- **Open question for Pete: where does the window start?** Each year's own onset, or the cell's mean onset? "Sowing to +150 days" depends on it, and cc4a-hazards has not settled it. Not assumed here. The Kenya cube test used each year's onset (point 2). The ERA site check used the trials' planting dates.
+- **Window placement: decided by Pete.** Windows sit at the cell's usual onset.
+  - Pete's answer, "Yes, mean onset", was given in the cc4a-hazards session on 9 Dec 2026 at 13:39:51 UTC (checked by the orchestrator in that session's transcript). It is recorded there as cc4a-hazards decision 0016, accepted, uncommitted.
+  - The question was where the degree-day window (sowing to +150 days) sits: at each year's onset or at the mean onset.
+  - What follows in the pipeline:
+    - A window sits at the cell's usual onset, on the same dates every year in a cell.
+    - Heat, degree days and the annual-crop drought window are all summed over it. For Lobell's window, sowing is the usual onset, then +150 days.
+    - Each year's own onset is kept as drought information (late start, failed season). How it enters drought is still open.
+    - One sensitivity run places windows at each year's onset.
+  - **Pipeline proposal, not Pete's ruling, awaiting Pete:** "usual onset" is the median of the years' onsets in a cell, not the onset store's climatological `mean_start`. The median is 14 days later in Kenya's first season and 6 days later in the Sahel.
+  - **Stream B's Kenya figures elsewhere in this record used each year's onset (point 2), so they are now the sensitivity case.**
+  - **Difference from Lobell:** he summed from each trial's actual sowing date. A fixed usual onset is a cell-level stand-in for sowing, not a sowing date. The ERA site checks (stream B's `era_range_check.py`, A2's re-bin) stay on the trials' planting dates. That is right for trials and needs no change.
+- **Kenya cube rerun with fixed windows** (9 Dec dekad store, read only; `LDT_ONSET`; Tmin on Pete's convention, assumed 8.9 °C range; B2 bands; maize, first season):
+
+  | Placement | Today's metric (Tmax − 30, heat window): mean loss | Lobell's basis (sine, usual onset to +150 days): mean loss | Sine DD30, 150 days | Heat B2 tiers, Lobell's basis (none / mod / sev / ext) | Drought B2 tiers (none / mod / sev / ext) |
+  |---|---|---|---|---|---|
+  | Each year's onset (sensitivity; earlier figures) | 7.2 % | 6.3 % | 8.1 | 81.6 / 9.8 / 6.3 / 2.3 | 71.4 / 8.7 / 11.0 / 8.9 |
+  | Median of the years' onsets (pipeline proposal) | 8.4 % | 7.1 % | 9.1 | 79.1 / 10.8 / 7.4 / 2.7 | 62.0 / 9.4 / 13.8 / 14.7 |
+  | Stored `mean_start` | 8.8 % | 8.7 % | 11.4 | 75.4 / 11.6 / 9.3 / 3.8 | 60.3 / 9.5 / 14.4 / 15.8 |
+
+  - Fixed windows raise both heat and drought losses in Kenya.
+    - They put a window in every year, including years with no detected season, which then count towards drought (and heat) instead of dropping out.
+    - In years with a late onset, the fixed window starts before the rains. Stream B has not separated how much of the rise comes from each cause.
+  - `mean_start` is earlier than the median (by 14 days in Kenya's first season, per the pipeline), and its 150 days hold more degree days above 30 °C (11.4 against 9.1). Its maize heat loss on Lobell's basis is about a quarter higher than the median's.
+  - Today's metric against Lobell's basis: about 1.15 times (each year's onset), 1.2 times (median), 1.0 times (`mean_start`).
+  - Interim on two counts: the Tmin range is assumed, and degree days come from dekad hot-day counts. The rebuilt cube gives the real figures.
 - **Field trials, well fertilised.** Lobell notes nitrogen stress mutes the heat response, so low-input farms may lose less. That is unchanged by this choice.
 
 **Scope beyond maize: proposal only (Pete has ruled on maize, nothing else).** Each heat loss function is listed with the degree-day construction and season window its source used, against what we apply today:
@@ -491,7 +515,9 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 
 **B. Requests to cc4a-hazards (pipeline; stream B does not edit that repo)**
 
-8. **pipeline, drought now:** compute the season rainfall fraction per cell, crop and season, apply ky and tier by the B2 bands (point 7, steps 2–3 and 5). Drought does not depend on point 9.
+8. **pipeline, drought now:** compute the season rainfall fraction per cell, crop and season, apply ky and tier by the B2 bands (point 7, steps 2–3 and 5). Drought does not depend on the degree-day basis.
+   - The drought window is fixed at the cell's usual onset too (cc4a-hazards 0016). In Kenya that raises drought tiers against each year's onset: none 62 % instead of 71 % for maize (point 9 table), because failed and late seasons now fall inside a fixed window.
+   - Each year's own onset is separate drought information (late start, failed season). How it enters the drought loss is still open: a second drought term, a ky on the shortened season, or a flag. It is not settled here.
 9. **pipeline, needs Tmin:** acquire daily Tmin (with a station check like the Tmax offset), compute sine degree days above each function's base from onset to 150 days (and to maturity, for comparison), apply each crop's heat function, combine Ld and Lh, and tier the combined loss.
 10. **pipeline:** keep day counts against the three temperatures as descriptor outputs (point 3), and write the `loss_functions` commit and band-set name into the provenance.
 11. **pipeline, after 8–9:** QC re-run on loss tiers before adoption: constant-tier share, yield ordering, and the Sahel HarvestStat test (0009 section 5).
@@ -508,7 +534,7 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 
 ### Before 0014 leaves Draft
 
-1. **QC re-run on loss tiers** (point 10, request 11): constant-tier share, yield ordering, and the Sahel HarvestStat test. It needs drought tiers from the pipeline, and heat tiers on sine degree days. Add Lobell's text check: cells with season mean Tmax below 28 °C (Tavg below 23 °C) should show little maize heat loss on the new basis.
+1. **QC re-run on loss tiers** (point 10, request 11): constant-tier share, yield ordering, and the Sahel HarvestStat test. It needs drought tiers from the pipeline, and heat tiers on sine degree days. Add Lobell's text check: cells with season mean Tmax below 28 °C (Tavg below 23 °C) should show little maize heat loss on the new basis. Run the QC on fixed windows (the default), and repeat it on each year's onset (the sensitivity), since the two give different tier shares (point 9). The yield-ordering test should show whether failed seasons inside fixed windows line up with low yields.
 2. **Tmin acquired and checked** against stations, so maize heat stops being interim. Without it, the maize decision cannot be applied.
 3. **Expert review** of the bands and their evidence (1a), the degree-day basis (point 9), and the "no estimate" rule (point 5).
 4. **Pete's rulings on the other heat functions**, one at a time (point 9 scope table). At minimum: pearl millet, whose 36 °C base was set on Tmax day counts and would give almost no degree days on a sine day.
@@ -521,7 +547,7 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 - ~~Band option B1 or B2 (point 1).~~ Settled 9 Dec 2026: 10 / 25 / 50 % (Pete), after the literature check (1a).
 - ~~Loss-defined or hybrid tiers (point 8).~~ Settled 9 Dec 2026: loss-defined (Pete).
 - ~~The degree-day definition for Lobell's k (point 9).~~ Settled 9 Dec 2026 for maize: Lobell's basis (Pete). Still open: the Tmin source and its bias; the other heat functions (point 9 scope table); the 30 °C base (not ruled on).
-- Window start for degree days and seasons: each year's onset or the cell's mean onset (point 9; cc4a-hazards 0013). Question for Pete.
+- ~~Window start for degree days and seasons (point 9).~~ Settled 9 Dec 2026: the cell's usual onset (Pete, "Yes, mean onset"; cc4a-hazards 0016). Still open: median of the years' onsets (pipeline proposal) or `mean_start`; and how each year's onset enters drought.
 - Whether the 0009 QC tests (constant-tier share, yield ordering) are re-run on loss tiers before adoption. Recommended: the Sahel HarvestStat test (0009 section 5) can be repeated with loss tiers at no extra data cost.
 
 ## References
