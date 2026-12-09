@@ -390,6 +390,42 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   - The text check holds: 39 % of crop-area-years are below a 28 °C season mean, with 0.03 % mean loss.
   - Pearl millet waits for the Sahel cube.
 
+**Sahel: real pipeline degree days** (cube `8265609813f91507`, calendar `e383843ec43d2cd7`, 9 Dec 2026; `sahel_real_dd.py`, stores only; windows at the usual onset; crop-area weighted; bands 10 / 25 / 50; Pending expert review).
+
+*Spot-check:*
+- In 8 random dekads, rain, Tmax sums, maxima, valid days and hot_days (3 rungs) are identical to the old store `eaba68b1…`.
+- Degree days at 30 °C (300 cells, all dekads) are never above zero without a day above 30 °C, and never above the ladder Tmax sum. The ladder/sine ratio is 2.9.
+
+| Crop, base, window | Mean sine DD | Mean loss k 0.01 | Mean loss k 0.017 | Tiers k 0.01 (none / mod / sev / ext) | Changed vs today's T2 tiers |
+|---|---|---|---|---|---|
+| Pearl millet, 36 °C, onset +150 d | 16.8 | 14.6 % | 22.6 % | 39.9 / 42.2 / 17.3 / 0.6 | 45.9 % |
+| Pearl millet, 36 °C, onset + calendar cycle (median 114 d) | 10.3 | 9.3 % | 14.9 % | 60.4 / 34.7 / 4.8 / 0.1 | 47.7 % |
+| Pearl millet, 32.5 °C, +150 d (sensitivity) | 99.1 | 57.2 % | 72.5 % | 5.1 / 7.3 / 18.0 / 69.6 | 94.9 % |
+| Pearl millet, 30 °C, +150 d (sensitivity) | 232.5 | 84.3 % | 92.9 % | 0.6 / 1.2 / 4.9 / 93.4 | 99.4 % |
+| Sorghum, 32.5 °C, onset +150 d | 66.9 | 42.7 % | 57.0 % | 12.2 / 16.3 / 29.1 / 42.4 | 67.7 % |
+| Sorghum, 32.5 °C, onset + calendar cycle (median 110 d) | 51.7 | 37.1 % | 51.9 % | 12.3 / 16.1 / 42.8 / 28.8 | 61.3 % |
+
+Today's metric (Tmax degree days over the heat window, k 0.01):
+- Pearl millet: 10.6 Tmax DD, mean loss 8.5 %. Today's T2 tiers are 66.3 / 31.7 / 2.0 / 0.0.
+- Sorghum: 44.8 Tmax DD, mean loss 29.6 %. Today's T2 tiers are 21.1 / 41.0 / 30.9 / 6.9.
+
+- **Pearl millet at 36 °C does not collapse on a sine day** (the flag in the scope table). The season-long window holds more hot hours than the heat window: 16.8 sine DD against 10.6 Tmax DD. Mean loss is 9–15 % at k 0.01, close to today's 8.5 %.
+- Bases of 30 or 32.5 °C with k 0.01 give 57–93 % mean loss, so they are ruled out at this rate.
+- **Sorghum at 32.5 °C over the season** gives 37–43 % mean loss at k 0.01, and puts 29–42 % of season-years in the extreme tier. That is implausible as an average Sahel loss. The maize rate on sorghum's base, summed over the whole season, overstates here.
+- **Yield test (HarvestStat, main season)** (rho < 0 means more predicted loss goes with lower yield):
+
+  | Crop | Unit-years | Units | Rho, season-long loss | Rho, today's metric |
+  |---|---|---|---|---|
+  | Pearl millet | 6,670 | 213 | −0.01 to +0.01 (base 36 °C), intervals spanning 0 | +0.005 to +0.039 |
+  | Sorghum | 7,649 | 258 | +0.04 to +0.07, significant | +0.03 to +0.04 |
+
+  - The expected negative sign appears for neither crop, as in the Kenya maize test.
+  - The Sahel yields therefore give no support to the heat-loss functions, on either basis.
+- **Recommendations (Pending expert review; Pete decides, base and rate together):**
+  - **Pearl millet:** base 36 °C, season sine degree days, k 0.01 (as now, a lower bound). The window, onset +150 days or the calendar cycle, is still to be ruled.
+  - **Sorghum:** do not move to season-long degree days at k 0.01 and 32.5 °C. Either keep the heat-window sum, or lower the rate (k 0.01 is the maize trial rate, Lobell's GDD30+ spanning about 0–120 degree days), or raise the base.
+  - **Pigeon pea:** inherits whatever sorghum gets (0013 amendment). Its own thresholds are 26 / 33 / 40 °C.
+
 **History: earlier Kenya figures from assumed daily ranges (superseded by the real degree days above).**
 
 **Kenya cube, maize:** crop-area-weighted mean per season-year, first season, from onset.
@@ -600,8 +636,8 @@ The whole-season basis stays decided until he says otherwise.
 |---|---|---|---|---|
 | maize (own) | Lobell et al. 2011 (E-0006) | Hourly sine from Tmin and Tmax; sowing to 150 days; 30 °C | Daily Tmax minus 30; heat window | Construction and window. **Decided: Lobell's basis** |
 | general cereal rule (barley, wheat, small millet, other cereals) | Lobell et al. 2011, lent by decision 0002 | As maize | Daily Tmax above each crop's `heat_moderate_c`; heat window | Construction, window and base: k fitted at 30 °C is applied at other bases (decision 0005) |
-| sorghum (general k, base 32.5 °C) | Lobell et al. 2011; Schlenker and Lobell 2010 (F-0007) as cross-check: daily sine from Tmin and Tmax, whole growing season, country yields | As maize | Daily Tmax minus 32.5; heat window | Construction, window, base. k is already marked a lower bound at this base |
-| pearl millet (general k, base 36 °C) | Lobell et al. 2011 | As maize | Daily Tmax minus 36; heat window | Construction, window, base. **Flag:** on a sine day, few hours exceed 36 °C, so DD and loss would fall sharply. The 36 °C base was set on daily-Tmax day counts (0009 section 5, T2) |
+| sorghum (general k, base 32.5 °C) | Lobell et al. 2011; Schlenker and Lobell 2010 (F-0007) as cross-check: daily sine from Tmin and Tmax, whole growing season, country yields | As maize | Daily Tmax minus 32.5; heat window | Construction, window, base. **Sahel cube (9 Dec 2026):** season sine DD at 32.5 °C give 37–43 % mean loss at k 0.01, which is implausible. Do not move to the season basis at this rate and base (see the Sahel results) |
+| pearl millet (general k, base 36 °C) | Lobell et al. 2011 | As maize | Daily Tmax minus 36; heat window | Construction, window, base. ~~Flag: on a sine day DD and loss would fall sharply.~~ **Checked on the Sahel cube (9 Dec 2026): they do not.** Season sine DD at 36 °C are 10–17, giving 9–15 % mean loss against 8.5 % today. Recommended: base 36 °C, season sine DD, k 0.01 |
 | rice (own) | Dong et al. 2023 (E-0540) | Hourly degree days above 30 °C; fixed season 1 May to 30 Sep (about the whole season); 30 °C | Daily Tmax minus 30 in practice (the row's metric says hourly); heat window | Construction (in practice) and window |
 | groundnut (proposal) | Schlenker and Lobell 2010 (E-0689) | Daily sine from Tmin and Tmax; whole growing season (crop calendar); 30 °C; country yields | Proposal: degree days above 30 °C over the heat window, Tmax | Construction and window |
 | groundnut, high value (proposal) | Sembene et al. 2025 (E-0691) | Degree days above 35 °C over the growing season, ERA5; the temperature statistic is not seen | Converted to a 30 °C base by assumption | Construction unknown |

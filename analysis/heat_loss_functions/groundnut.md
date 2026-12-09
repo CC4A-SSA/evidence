@@ -153,6 +153,25 @@ The orchestrator read the paper's pages 2–7 independently, in the same narrow 
 | confidence | low |
 | `loss_functions` | not changed |
 
+### Level check on our cube (Sahel cube, 9 Dec 2026; `sahel_real_dd.py`)
+
+Sine degree days above 35 °C from offset-corrected Tmin and Tmax, over the dekads 11–20 June to 11–20 November (160 days, against the paper's 10 June to 20 November). Weighted by groundnut area over 13.5–14.5° N, 16.5–14° W (1,000 cells, 588,000 ha of groundnut).
+
+| Year | Our DD35 (groundnut-area weighted; cell 10 / 50 / 90 %) | Kaolack / Kaffrine / Koumpentoum cells | Paper's village mean (ERA5-Land) | Ratio |
+|---|---|---|---|---|
+| 2019 | 53.8 (27.5 / 51.7 / 85.0) | 58.7 / 65.2 / 64.4 | 29.8 | 1.8 |
+| 2020 | 46.6 (29.3 / 43.3 / 65.1) | 51.1 / 55.5 / 47.2 | 12.8 | 3.6 |
+
+- **Our data run much hotter above 35 °C than the paper's ERA5-Land**, and the gap between the two years is much smaller (7 degree days against 17).
+- On our data, k 0.01 gives mean losses of 41.6 % (2019) and 37.3 % (2020). k 0.025 gives 73.9 % and 68.8 %. Both are implausible as ordinary-season losses.
+- To reproduce the paper's losses on our level, k would have to fall to about 0.01 × 29.8 / 53.8 = 0.0055 (2019) or 0.01 × 12.8 / 46.6 = 0.0027 (2020). Those two numbers disagree because the year contrasts differ.
+- **So the paper's rate cannot be carried to our cube as it stands.** A rate fitted on ERA5-Land degree days does not transfer to offset-corrected CHIRTS-ERA5 degree days at a 35 °C threshold.
+- Recommendation (Pending expert review): do not adopt the candidate row (base 35, k 0.01) on our cube yet. Options:
+  - re-express the paper's estimate on our data (needs the paper's village points and a refit, which is not possible from the published tables);
+  - use base 30 °C with the Schlenker and Lobell rate (0.0013), which was fitted on sine degree days from station data;
+  - leave groundnut on the proposal list until a level-matched rate exists.
+- The offset correction itself may be part of the gap. ERA5-Land's Tmax level in the Groundnut Basin is not known here.
+
 **Level caution:** a 35 °C threshold is very sensitive to the temperature level. ERA5-Land and offset-corrected CHIRTS-ERA5 may differ by a degree or more in the Groundnut Basin, and no comparison has been made. Before route B is used, compare the cube's degree days above 35 °C with Sembene's village means for 2019 and 2020, once the Sahel cube covers Senegal.
 
 ### Revised proposal (Pending expert review; Pete decides)
