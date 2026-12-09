@@ -1,6 +1,6 @@
 # 0014 Severity tiers defined by predicted loss, not by the hazard
 
-**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below). Bands decided by Pete, 9 Dec 2026: 10 / 25 / 50 % (point 1). Still open: the degree-day basis for Lobell's k (point 9) and the QC re-run on loss tiers. Nothing in the tiers, the tables, loss_functions or cc4a-hazards has changed yet; the rebuild order is in point 10. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
+**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below). Bands decided by Pete, 9 Dec 2026: 10 / 25 / 50 % (point 1). Maize degree-day basis decided by Pete, 9 Dec 2026: Lobell's basis (point 9). Still open before this record leaves Draft: see "Before 0014 leaves Draft". Nothing in the tiers, the tables, loss_functions or cc4a-hazards has changed yet; the rebuild order is in point 10. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
 
 **Direction confirmed (Pete, 9 Dec 2026, in the orchestrator session):** severity tiers come from predicted loss, not from per-crop hazard cut-offs. The hybrid of point 8 is not adopted. His words:
 
@@ -278,17 +278,30 @@ Not adopted: Pete confirmed loss-defined tiers on 9 Dec 2026. Kept here as the r
 
 In plain words: for one hazard and fixed parameters the two give the same tiers. The hybrid is cheaper to build and easier to explain physically. The loss-defined route handles hot, dry seasons and parameter updates without extra rules, and is what Pete asked for.
 
-### 9. Separate check: is Lobell's k applied on the right degree days?
+### 9. Degree-day basis for Lobell's k (decided for maize)
 
-**Lobell et al. 2011 (E-0006):**
-- GDD30+ is summed over hours from sowing to 150 days after sowing.
-- Each hour's temperature is interpolated between daily Tmin and Tmax on a sine curve (Methods, equation 2).
-- k = 0.01 (0.017 under drought) is per degree day on that basis.
+**Decided (Pete, 9 Dec 2026, in the orchestrator session; Pending expert review):** maize degree days are counted on **Lobell's basis**. Pete's answer, "Lobell's basis", was to this question:
 
-**Today:**
-- 0001 and 0002 apply k to degree days in the maize heat window only (tasselling to kernel development).
-- In the cc4a-hazards degree days, each day counts as Tmax minus the base.
-- The interim general bands assume a 12 °C daily range.
+> Which basis for maize degree days? Lobell's basis (recommended): hourly curve between daily minimum and maximum, sowing to 150 days; matches the paper; pipeline needs minimum temperature and a rebuild. Or keep today's: daily maximum over the heat window; no pipeline change; reads 1.3x high in Kenya.
+
+**The rule for maize:**
+- L_heat = 1 − exp(−k × DD30), with k 0.01 (0.017 high).
+- DD30 is the degree days above 30 °C, with each hour's temperature interpolated between daily Tmin and Tmax on a sine curve.
+- DD30 is summed from sowing (the season's onset in the pipeline) to 150 days or to maturity.
+- **Interim:** until the pipeline delivers that, every maize heat figure on today's metric (daily Tmax minus 30 over the heat window) is marked interim. That includes the tier losses in `hazard_loss` and the Kenya and Sahel tests in point 2.
+- The 30 °C base is unchanged. Pete has not ruled on it.
+- **Considered and not adopted:**
+  - Keeping today's metric (daily Tmax over the heat window).
+  - Scaling k to about 0.008 on today's metric. This was not offered to Pete: it is crude and fitted to Kenya only.
+- The warm offset of the Kenya Tmax source (about +2.9 °C against stations) is a separate issue. It is not settled here.
+
+**Evidence for the choice (Pending expert review):**
+- **Lobell et al. 2011 (E-0006), Methods, full text read 24 Nov 2026:**
+  - Each hour's temperature is interpolated between daily Tmin and Tmax on a sine curve (equation 2).
+  - Degree days above 30 °C are summed from sowing to 150 days after sowing.
+  - The model is fitted to log yield, so k = 0.01 (0.017 under drought) is a per-degree-day coefficient on that basis only.
+  - The trials span about 0–120 such degree days.
+  - Applying k to degree days counted any other way changes its meaning.
 
 **Kenya cube, maize:** crop-area-weighted mean per season-year, first season, from onset.
 
@@ -305,25 +318,56 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
 - Net, today's practice gives a mean maize heat loss 1.3 times Lobell's basis in Kenya (7.2 against 5.6 %). So the restricted window does **not** understate loss against the calibration. Today's use overstates it modestly, because of the Tmax construction.
 - The two errors cancel only on average. Season by season, a short hot spell at flowering weighs more under today's metric.
 
-**Proposed fix (Pending expert review):** compute maize degree days as Lobell did: a sine day between Tmin and Tmax, summed from sowing to maturity (or 150 days).
-- The pipeline has Tmax only, so Tmin needs a source or an assumed daily range. The 12 °C now assumed is an interim value, and the range changes the result strongly.
-- The window and stage weighting can come back later as a stage-specific k (Lobell's Supplementary Fig. S3 finds the strongest sensitivity around silking).
-- **Interim alternative:** keep today's metric and scale k by the Kenya ratio (k 0.01 × 5.6 / 7.2 gives about 0.008 effective). That is a crude fix, and it is Kenya-specific.
-- The 30 °C base is not changed. Pete has not ruled on it.
+**Evidence gaps for this choice:**
+- **No Tmin source yet.** The cc4a-hazards stores hold daily Tmax and rainfall only. The same source (CHIRTS-ERA5 daily) has a Tmin variable, which the pipeline already reads for its station covariates, but no Tmin has been acquired into a store. Its bias is unknown. The Tmax warm offset in Kenya (+2.9 °C) suggests Tmin needs its own check against stations.
+- **The 12 °C daily range is an assumption.** It is used for every number on the sine basis above. The real range varies by place and season, and the result is very sensitive to it, because a smaller range keeps more hours near Tmax.
+- **No test outside Kenya.** The 7.2 against 5.6 % comparison is for first-season Kenya maize only.
+- **Stage weighting is dropped.** Lobell's Supplementary Fig. S3 shows sensitivity is highest around silking. The 150-day sum weights a hot day at emergence like a hot day at silking. A stage-specific k could restore this later; no source gives one for SSA in our form.
+- **150 days against real cycle length.** Lobell fixed 150 days for his trials. Real cycles vary by variety and zone. "To maturity" is closer to the meaning of the sum, but it changes the exposure k was fitted on. The pipeline should report both.
+- **Field trials, well fertilised.** Lobell notes nitrogen stress mutes the heat response, so low-input farms may lose less. That is unchanged by this choice.
+
+**Scope beyond maize: proposal only (Pete has ruled on maize, nothing else).** Each heat loss function is listed with the degree-day construction and season window its source used, against what we apply today:
+
+| Function in `loss_functions` | Source of k | Source: construction, window, base | Applied today | Mismatch |
+|---|---|---|---|---|
+| maize (own) | Lobell et al. 2011 (E-0006) | Hourly sine from Tmin and Tmax; sowing to 150 days; 30 °C | Daily Tmax minus 30; heat window | Construction and window. **Decided: Lobell's basis** |
+| general cereal rule (barley, wheat, small millet, other cereals) | Lobell et al. 2011, lent by decision 0002 | As maize | Daily Tmax above each crop's `heat_moderate_c`; heat window | Construction, window and base: k fitted at 30 °C is applied at other bases (decision 0005) |
+| sorghum (general k, base 32.5 °C) | Lobell et al. 2011; Schlenker and Lobell 2010 (F-0007) as cross-check: daily sine from Tmin and Tmax, whole growing season, country yields | As maize | Daily Tmax minus 32.5; heat window | Construction, window, base. k is already marked a lower bound at this base |
+| pearl millet (general k, base 36 °C) | Lobell et al. 2011 | As maize | Daily Tmax minus 36; heat window | Construction, window, base. **Flag:** on a sine day, few hours exceed 36 °C, so DD and loss would fall sharply. The 36 °C base was set on daily-Tmax day counts (0009 section 5, T2) |
+| rice (own) | Dong et al. 2023 (E-0540) | Hourly degree days above 30 °C; fixed season 1 May to 30 Sep (about the whole season); 30 °C | Daily Tmax minus 30 in practice (the row's metric says hourly); heat window | Construction (in practice) and window |
+| groundnut (proposal) | Schlenker and Lobell 2010 (E-0689) | Daily sine from Tmin and Tmax; whole growing season (crop calendar); 30 °C; country yields | Proposal: degree days above 30 °C over the heat window, Tmax | Construction and window |
+| groundnut, high value (proposal) | Sembene et al. 2025 (E-0691) | Degree days above 35 °C over the growing season, ERA5; the temperature statistic is not seen | Converted to a 30 °C base by assumption | Construction unknown |
+| soybean (proposal) | Schauberger et al. 2017 (E-0694) | Days in 3 °C temperature bins from Tmin and Tmax; season March to August; per-day effect converted to per degree day by an assumed excess | Proposal: degree days above 30 °C over the heat window | Form (time in bins, not degree days), window and construction |
+| cassava, yam, other roots | none (`form` none) | — | No heat loss | None |
+
+Reading:
+- Every source with a degree-day slope used a sine or hourly construction from Tmin and Tmax, over the whole season. None used daily Tmax over a reproductive window.
+- So the maize decision, if extended, would move every function onto its source's basis.
+- The biggest effect would be for pearl millet at 36 °C. Its base and its k need to be looked at together.
+
+**Amendment text for other records (to apply once 0014 leaves Draft; not edited yet):**
+- **0001 point 3:** replace "summed over the heat window" with "summed from sowing (onset) to 150 days or maturity, hourly on a sine curve between daily Tmin and Tmax, as in Lobell et al. 2011 (decision 0014 point 9)". The 24 Nov amendment already adopted Lobell's construction but kept the heat window. This closes that gap for maize.
+- **0002, Context and the `metric` example:** "degree days above the crop's moderate threshold in its heat window" becomes "degree days above `metric_base_c` over the window its source used (maize: sowing to 150 days)".
+- **0005, `exp_dd` row of the forms table:** "DD = hourly degree days above `metric_base_c` over the heat window" becomes "… over the season window of the source that fitted k". For Lobell, that is sowing to 150 days.
+- **0009 section 1:** the heat window stays for the day-count descriptors only (point 3); losses no longer use it for maize.
+- **`docs/hazard_loss_rule.md`, heat section:** it already says how Lobell counted. Drop the heat-window wording for maize, and mark the general bands as interim.
+- **`data/loss_functions.csv`, maize `metric` field** (at rebuild, point 10): "hourly sine degree days above 30 °C from Tmin and Tmax, sowing to 150 days".
 
 ### 10. What gets rebuilt, and in what order (plan only; nothing done yet)
 
-Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **after 9** = waits for the degree-day basis for Lobell's k; **pipeline** = a request to cc4a-hazards (read only for stream B).
+Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **needs Tmin** = waits for the sine degree days that point 9 now requires (decided 9 Dec 2026), which need daily Tmin; **pipeline** = a request to cc4a-hazards (read only for stream B). Draft request: OneDrive topic folder "Stress tiers and heat loss", "2026-12-09 - REQUEST - cc4a-hazards loss tiers and sine degree days.md".
+
+**Data on disk (checked 9 Dec 2026):** the cc4a-hazards Kenya and Sahel stores hold daily Tmax and rainfall only (dekad cube, hot-day ladder, onset). No store holds Tmin. The source (CHIRTS-ERA5 daily) has a Tmin variable, which the pipeline already opens for its station covariates. Acquiring it is a download and a pipeline step, so stream B does not do it. Until then, maize heat on Lobell's basis can only be approximated from the Tmax ladder with an assumed daily range (point 9 table), and is marked interim.
 
 **A. cc4a-evidence (stream B's files, and shared files on the orchestrator's go)**
 
 1. **now:** `data/rule_parameters.csv`: add the band set as parameters (`loss_band_moderate` 0.10, `loss_band_severe` 0.25, `loss_band_extreme` 0.50, band-set name `B2`), with decision 0014 as the source. build.py reads the bands from there, never from code.
 2. **now:** `data/definitions.csv` and `data/dictionary.csv`: the meaning of each tier as a loss band ("none" = L < 10 %); a "no estimate" level for crop and hazard pairs with no function (point 5); the band-set and `loss_functions`-version provenance fields (point 4).
-3. **now (drought), after 9 (heat):** `build.py`, `hazard_loss()`. Today it takes hazard bands from `data/hazard_loss_rule.csv` and derives a loss per tier. Under loss tiers it runs the other way: each tier is a loss band, and build.py inverts each crop's function to give the hazard values at the band edges.
+3. **now (drought), needs Tmin (heat):** `build.py`, `hazard_loss()`. Today it takes hazard bands from `data/hazard_loss_rule.csv` and derives a loss per tier. Under loss tiers it runs the other way: each tier is a loss band, and build.py inverts each crop's function to give the hazard values at the band edges.
    - Drought: rain fraction 1 − edge / ky, at central, low and high ky. Maize central 0.92 / 0.80 / 0.60.
-   - Heat: degree days −ln(1 − edge) / k. For maize, sorghum and pearl millet these depend on point 9.
+   - Heat: degree days −ln(1 − edge) / k. These edges do not depend on how degree days are counted (maize at k 0.01: 10.5 / 28.8 / 69.3 DD). What changes under point 9 is how many seasons reach them, which needs the pipeline.
    - The tier's representative loss also needs settling: the band middle in the table for now, the mean of the seasons in the tier once the pipeline gives it.
-4. **now (drought), after 9 (heat):** `tables/hazard_loss.csv` and `tables/crop_thresholds.csv` rebuilt from that.
+4. **now (drought, and heat edges), needs Tmin (heat tier losses and shares):** `tables/hazard_loss.csv` and `tables/crop_thresholds.csv` rebuilt from that.
    - Drought levels in `crop_thresholds` become crop-specific: 1 − edge / ky times the requirement, instead of 1.0 / 0.8 / 0.6 for every crop.
    - Heat temperatures stay, as descriptors (point 3).
    - `data/hazard_loss_rule.csv` (the general hazard bands) becomes a superseded record, kept for the history. The heat-tier columns in `data/crop_thresholds_inputs.csv` are the orchestrator's file and are not touched.
@@ -334,29 +378,40 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **aft
    - the low ≤ central ≤ high ordering of the implied hazard edges;
    - provenance fields filled.
 6. **now (text), applied once 0014 leaves Draft:** amendment notes in 0001 (tiers become loss bands), 0002 point 3 (tier losses are now band edges inverted through the function, not losses at hazard bands), and 0009 sections 1–2 (day rule and N1 guard become descriptors; `hot_dry` derived at Ld and Lh ≥ 10 %, tier from the combined loss). Also `docs/hazard_loss_rule.md` rewritten to match.
-7. **after 9:** if the Lobell basis changes k or the degree-day metric, update the maize heat row and the cereal rows that reuse it in `data/loss_functions.csv`, then rebuild items 3–4 for heat.
+7. **now:** in `data/loss_functions.csv`, the maize heat row's `metric` becomes "hourly sine degree days above 30 °C from Tmin and Tmax, sowing to 150 days". k is unchanged. Mark today's maize tier losses interim (point 9). The other heat rows wait for Pete, one function at a time (point 9 scope table).
 
 **B. Requests to cc4a-hazards (pipeline; stream B does not edit that repo)**
 
 8. **pipeline, drought now:** compute the season rainfall fraction per cell, crop and season, apply ky and tier by the B2 bands (point 7, steps 2–3 and 5). Drought does not depend on point 9.
-9. **pipeline, after 9:** compute degree days on the agreed basis (point 9: sine day between Tmin and Tmax over the season, or Tmax in the window with a scaled k), apply each crop's heat function, combine Ld and Lh, and tier the combined loss.
+9. **pipeline, needs Tmin:** acquire daily Tmin (with a station check like the Tmax offset), compute sine degree days above each function's base from onset to 150 days (and to maturity, for comparison), apply each crop's heat function, combine Ld and Lh, and tier the combined loss.
 10. **pipeline:** keep day counts against the three temperatures as descriptor outputs (point 3), and write the `loss_functions` commit and band-set name into the provenance.
 11. **pipeline, after 8–9:** QC re-run on loss tiers before adoption: constant-tier share, yield ordering, and the Sahel HarvestStat test (0009 section 5).
 
 **C. Other streams (flag only)**
 
-12. Streams A and A2: re-bin D12 and all-ERA trial seasons by the control's predicted loss under B2. Drought can start now; heat after point 9 (point 6).
+12. Streams A and A2: re-bin D12 and all-ERA trial seasons by the control's predicted loss under B2. Drought can start now. Heat waits for sine degree days from Tmin (point 6). Trial sites with station Tmin could be done earlier.
 
 **Order:**
 - First: 1, 2 and 5. Then 3 and 4 for drought, with request 8 sent to cc4a-hazards. These can all go ahead now.
-- After point 9: 7, then 3 and 4 for heat, then request 9.
-- Then the QC re-run (11). After it passes: 0014 leaves Draft, and the amendments in 6 are applied.
+- Also now: 7 (the maize metric text), and the request note to cc4a-hazards (8–10).
+- When the pipeline has Tmin: request 9, then 3 and 4 for heat.
+- Then the QC re-run (11). After it passes: 0014 leaves Draft, and the amendments in 6 and in point 9 are applied.
+
+### Before 0014 leaves Draft
+
+1. **QC re-run on loss tiers** (point 10, request 11): constant-tier share, yield ordering, and the Sahel HarvestStat test. It needs drought tiers from the pipeline, and heat tiers on sine degree days.
+2. **Tmin acquired and checked** against stations, so maize heat stops being interim. Without it, the maize decision cannot be applied.
+3. **Expert review** of the bands and their evidence (1a), the degree-day basis (point 9), and the "no estimate" rule (point 5).
+4. **Pete's rulings on the other heat functions**, one at a time (point 9 scope table). At minimum: pearl millet, whose 36 °C base was set on Tmax day counts and would give almost no degree days on a sine day.
+5. **Streams A and A2 re-binning** of trial seasons on loss tiers (point 6), at least for drought, so that `m` is not pooled across old and new tiers.
+6. **Human check of the EU and US legal texts** on the official pages (1a limits).
+7. Then apply the amendments to 0001, 0002, 0005 and 0009 (point 10 item 6, point 9).
 
 ## Open
 
 - ~~Band option B1 or B2 (point 1).~~ Settled 9 Dec 2026: 10 / 25 / 50 % (Pete), after the literature check (1a).
 - ~~Loss-defined or hybrid tiers (point 8).~~ Settled 9 Dec 2026: loss-defined (Pete).
-- The degree-day definition for Lobell's k (point 9), and the daily range or Tmin source.
+- ~~The degree-day definition for Lobell's k (point 9).~~ Settled 9 Dec 2026 for maize: Lobell's basis (Pete). Still open: the Tmin source and its bias; the other heat functions (point 9 scope table); the 30 °C base (not ruled on).
 - Whether the 0009 QC tests (constant-tier share, yield ordering) are re-run on loss tiers before adoption. Recommended: the Sahel HarvestStat test (0009 section 5) can be repeated with loss tiers at no extra data cost.
 
 ## References
