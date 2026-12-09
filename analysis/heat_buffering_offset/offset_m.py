@@ -56,7 +56,10 @@ from cc4a_hazards.store import array_of  # noqa: E402
 K = 0.01  # central exp_dd slope for all three (Lobell et al. 2011, general cereal rule)
 THRESH = {"maize": (30.0, 33.0, 36.0), "sorghum": (32.5, 34.75, 37.0), "pearl_millet": (36.0, 39.5, 43.0)}
 # Measured cooling under trees, as a daily-Tmax offset (low, central, high), C. See the note.
-DT = {"C3.1 parkland": (1.0, 2.5, 6.0), "C3.2 Grevillea/alley": (1.2, 3.4, 6.0)}
+# Run 2 (9 Dec 2026, after the full-text reads E-1159 to E-1175): daily-maximum cooling under
+# trees is usually 0-2 C and only close to the trees. Low / central / high = 0.5 / 1.0 / 2.0 C;
+# 2.5 and 6.0 C kept as sensitivity. Run 1 used C3.1 (1.0, 2.5, 6.0) and C3.2 (1.2, 3.4, 6.0).
+DT = {"trees (C3.1, C3.2)": (0.5, 1.0, 2.0, 2.5, 6.0)}
 BANDS = (0.005, 0.25, 0.50)
 MOD_SHARE, MOD_MIN, ACUTE = 0.10, 3, 5
 RANGE_C = 12.0

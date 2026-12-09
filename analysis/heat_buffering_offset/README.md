@@ -45,4 +45,7 @@ The results are shown on two tier versions:
 
 ## Runs
 
-Run on 9 Dec 2026. The output is not committed.
+Both runs were made on 9 Dec 2026. The output is not committed; text copies are in the OneDrive folder `Heat buffering evidence/`.
+
+- **Run 1:** ΔT ranges from the first evidence. C3.1 used 1.0 / 2.5 / 6.0 °C; C3.2 used 1.2 / 3.4 / 6.0 °C.
+- **Run 2:** after the full-text reads (E-1159 to E-1175), ΔT was 0.5 / 1.0 / 2.0 °C, with 2.5 and 6.0 °C kept as sensitivity. These are the constants now in the script.
