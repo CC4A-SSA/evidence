@@ -377,7 +377,7 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   - Tmax degree days are about 6 times the sine-day degree days. Applying k to them overstates.
   - The heat window holds about a quarter of the season's hot degree days. That understates.
 - Net, at the assumed 12 °C range, today's practice gives a mean maize heat loss 1.3 times Lobell's basis in Kenya (7.2 against 5.6 %).
-- **But the 1.3 depends on the assumed range** (site check below). At the 6.2 °C range observed at Kenyan trial sites, the cube gives 9.9 sine degree days over 150 days and 7.4 % mean loss, about the same as today's 7.2 %. So today's metric is not clearly high or low against Lobell's basis. The difference is in which seasons carry the loss, not in the mean. The decision rests on matching the paper's construction, not on the 1.3.
+- **But the 1.3 depends on the assumed range** (site check below). At the 6.2 °C range observed at Kenyan trial sites (convention A), the cube gives 9.9 sine degree days over 150 days and 7.4 % mean loss, about the same as today's 7.2 %. At the 8.9 °C raw range (convention B, the pipeline's), it gives 8.1 DD and 6.3 %, so today's metric reads about 1.15 times high. So today's metric is not clearly high or low against Lobell's basis. The difference is in which seasons carry the loss, not in the mean. The decision rests on matching the paper's construction, not on the 1.3.
 - The two errors cancel only on average. Season by season, a short hot spell at flowering weighs more under today's metric.
 
 **Evidence gaps for this choice:**
@@ -393,17 +393,39 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   | Daily range, corrected Tmax − raw Tmin (quartiles) | 7.3 °C (6.3–8.6) | 6.2 °C (5.0–7.5) |
   | Daily range, raw Tmax − raw Tmin | 8.1 °C | 8.9 °C |
   | DD30, daily Tmax minus 30 | 77.3 | 31.3 |
-  | DD30, sine with observed Tmin | 19.1 (loss 14.1 %) | 8.6 (loss 6.7 %) |
+  | DD30, sine, convention A: corrected Tmax, raw Tmin (as 0012) | 19.1 (loss 14.1 %) | 8.6 (loss 6.7 %) |
+  | DD30, sine, convention B: Tmax and Tmin both corrected by the cell offset, so the raw range (cc4a-hazards draft 0015) | 18.6 (loss 13.8 %) | 6.7 (loss 5.6 %) |
   | DD30, sine with a 12 °C range | 16.2 (loss 12.3 %) | 6.2 (loss 5.3 %) |
   | For comparison: DD30, Tmax minus 30, heat window only | 21.8 (loss 14.0 %) | 7.8 (loss 5.3 %) |
 
   - The observed range is 6–9 °C, not 12.
-  - With observed Tmin, sine degree days are 20–40 % higher than at 12 °C.
-  - At Kenyan sites, Lobell's basis (6.7 %) is **above** today's heat-window metric (5.3 %), not below it.
+  - Under convention A, sine degree days are 20–40 % higher than at 12 °C. Under convention B they are 4–15 % higher.
+  - At Kenyan sites, Lobell's basis under A (6.7 %) is **above** today's heat-window metric (5.3 %). Under B (5.6 %) it is about equal.
+  - Across all SSA sites A and B barely differ (offsets there are small). In Kenya they differ, because the Kenya offset is large (raw minus corrected range averages +2.7 °C at the Kenyan sites).
   - Two cautions:
     - The range mixes corrected Tmax with uncorrected Tmin. If Tmin is also read warm, the true range is wider, and degree days fall back towards the 12 °C figures.
     - The Kenya box (lat −4.7 to 5.0, lon 33.9 to 41.9) also takes in border areas of neighbouring countries.
-  - Rerunning the cube at the 6.2 °C range (`LDT_RANGE_C=6.2`) gives the 9.9 DD and 7.4 % above.
+  - **Cube, by assumed range** (Kenya maize, onset to +150 days, k 0.01; dekad hot-day counts, not real Tmin):
+
+    | Assumed daily range | Convention it stands for | Sine DD30 | Mean loss |
+    |---|---|---|---|
+    | 12 °C | interim assumption (no source) | 6.9 | 5.6 % |
+    | 8.9 °C | B: raw Kenya-site range, the pipeline's convention | 8.1 | 6.3 % |
+    | 6.2 °C | A: corrected Tmax minus raw Tmin at Kenyan sites | 9.9 | 7.4 % |
+    | — | today's metric (Tmax − 30, heat window) | 10.3 Tmax DD | 7.2 % |
+
+  - None of these is final. The real figure waits for the rebuilt cube, which carries real pipeline degree days from daily Tmin and Tmax.
+
+**How CHIRTS-ERA5 makes Tmin, and what it means for the offset** (stream B, 9 Dec 2026, on the cc4a-hazards claim; Pending expert review):
+- The Climate Hazards Center product pages (CHIRTS-ERA5 and CHIRTS-daily, open HTML, read 9 Dec 2026) say the same thing: daily Tmin is CHIRTS Tmax minus the daily range from ERA5 (ERA5 Tmax − ERA5 Tmin) at each 0.05° pixel.
+  - Product references: CHIRTS-ERA5, Climate Hazards Center 2025, DataCite <https://doi.org/10.15780/G2F08J>. CHIRTS-daily: Verdin et al. 2020 (Crossref-checked). The paper itself was not read: the publisher page redirected to a login, so the method is taken from the product pages.
+- **So the claim is partly supported.**
+  - A level error in CHIRTS Tmax passes one to one into Tmin, because Tmin = Tmax − range. So correcting Tmin by the Tmax offset is consistent with how the product is built.
+  - It does not correct errors in the ERA5 daily range. The pages describe no correction to the range.
+  - The 0010 offset is fitted to station Tmax. Whether station Tmin has the same offset is untested.
+- The cc4a-hazards session cites Parsons et al. 2022 for this; stream B has not located or read that source.
+- Under the pipeline's convention the daily range is the source's raw range: about 8.9 °C at Kenyan maize sites, 8.1 °C across SSA sites.
+- Pete has not ruled on it. cc4a-hazards treats it as its own decision (draft 0015), for Pete to overrule.
   - Stream A2's ERA re-bin on Lobell's basis has landed (commit 5e9cf9f, `analysis/heat_buffering_offset/era_rebin_0014.py`, interim). Its main variant uses, for maize, the sine day above 30 °C from sowing to +150 days. Sorghum and pearl millet keep the heat-window sine sum, because their basis is not ruled. Its sensitivities include the season-long sum, the sum to harvest, the heat-window sine and daily Tmax. It is not duplicated here.
 - **No cube test outside Kenya.** The cube comparison is for first-season Kenya maize only. The ERA site check covers 167 SSA sites, but at trial planting dates, not a grid.
 - **Stage weighting is dropped.** Lobell's Supplementary Fig. S3 shows sensitivity is highest around silking. The 150-day sum weights a hot day at emergence like a hot day at silking. A stage-specific k could restore this later; no source gives one for SSA in our form.
@@ -523,6 +545,8 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 - Tian G, Boken VK (2005). Monitoring agricultural drought in China. In Boken VK, Cracknell AP, Heathcote RL (eds), *Monitoring and Predicting Agricultural Drought: A Global Study*. Oxford University Press, 354-368. <https://doi.org/10.1093/oso/9780195162349.003.0039> (abstract only)
 - US Code of Federal Regulations: 7 CFR 759.5 (secretarial disaster designation); 7 CFR 1437.3 and 1437.5 (Noninsured Crop Disaster Assistance Program); 7 CFR 402.4 (catastrophic risk protection endorsement). Read on Cornell LII, <https://www.law.cornell.edu/cfr/text/7/759.5> and the matching section pages.
 - USDA Economic Research Service. Title XI: crop insurance program provisions. <https://www.ers.usda.gov/> (agriculture improvement act topic page, read 9 Dec 2026).
+- Climate Hazards Center (2025). CHIRTS-ERA5. UC Santa Barbara. DataCite <https://doi.org/10.15780/G2F08J>; product page <https://www.chc.ucsb.edu/data/chirts-era5> (read 9 Dec 2026).
+- Verdin A, Funk C, Peterson P et al. (2020). Development and validation of the CHIRTS-daily quasi-global high-resolution daily temperature data set. *Scientific Data* 7: 303. <https://doi.org/10.1038/s41597-020-00643-7> (paper not read; method from <https://www.chc.ucsb.edu/data/chirtsdaily>)
 - Verdin J, Klaver R (2002). Grid-cell-based crop water accounting for the famine early warning system. *Hydrological Processes* 16: 1617-1630. <https://doi.org/10.1002/hyp.1025> (not read; classes from USGS and World Bank pages)
 - Vogel E, Donat MG, Alexander LV et al. (2019). The effects of climate extremes on global agricultural yields. *Environmental Research Letters* 14: 054010. <https://doi.org/10.1088/1748-9326/ab154b>
 - Vogel J, Rivoire P, Deidda C et al. (2021). Identifying meteorological drivers of extreme impacts: an application to simulated crop yields. *Earth System Dynamics* 12: 151-172. <https://doi.org/10.5194/esd-12-151-2021>

@@ -8,10 +8,14 @@ daily CHIRPS v3 rain and CHIRTS-ERA5 Tmax and Tmin per trial site) and site_seas
 For each maize site-season it takes planting (the middle of plant_lo and plant_hi), and two
 windows: planting to +149 days (Lobell's 150-day season) and the maize heat window of 0012
 (planting +52 days, 57 days long). Tmax is corrected by the site's decision-0010 offset, as in
-0012; Tmin is raw (no station check exists for it). It reports, per window:
+0012. Tmin is taken two ways: raw (convention A, as 0012) and corrected by the same offset
+(convention B, the cc4a-hazards convention of its draft decision 0015: CHIRTS-ERA5 Tmin is Tmax
+less the ERA5 daily range, so the Tmax offset is in Tmin too, and the range stays the source's raw
+range). It reports, per window:
 - the mean daily range, corrected Tmax minus raw Tmin (and raw Tmax minus raw Tmin);
-- degree days above 30 C three ways: daily Tmax minus 30; single sine between observed Tmin and
-  Tmax (Baskerville and Emin 1969, as 0012's dd_main); single sine with Tmin = Tmax - 12;
+- degree days above 30 C four ways: daily Tmax minus 30; single sine between corrected Tmax and
+  raw Tmin (A; Baskerville and Emin 1969, as 0012's dd_main); single sine between corrected Tmax
+  and corrected Tmin (B, raw range); single sine with Tmin = Tmax - 12;
 - the mean loss 1 - exp(-0.01 DD) for each.
 All SSA maize site-seasons, then those inside a Kenya bounding box (lat -4.7 to 5.0, lon 33.9 to
 41.9; approximate, it also takes in border areas of neighbours). Unweighted means over
@@ -65,6 +69,7 @@ def main(folder: Path) -> None:
                          "range_corr": np.nanmean(tx - tn), "range_raw": np.nanmean(w.tmax_chirts - tn),
                          "dd_tmax": np.nansum(np.clip(tx - BASE, 0, None)),
                          "dd_sine_obs": np.nansum(sine_dd(tn, tx, BASE)),
+                         "dd_sine_raw_range": np.nansum(sine_dd(tn - offd[key], tx, BASE)),
                          "dd_sine_12": np.nansum(sine_dd(tx - ASSUMED, tx, BASE))})
     d = pd.DataFrame(rows)
     d["kenya_box"] = d.lat.between(-4.7, 5.0) & d.lon.between(33.9, 41.9)
@@ -74,7 +79,8 @@ def main(folder: Path) -> None:
             q = g.range_corr.quantile([0.25, 0.5, 0.75]).round(1).tolist()
             print(f"  {name}: {len(g)} site-seasons at {g[['lat', 'lon']].drop_duplicates().shape[0]} sites; "
                   f"range corrected Tmax - Tmin mean {g.range_corr.mean():.1f} C (quartiles {q}), raw {g.range_raw.mean():.1f} C")
-            for col, lab in (("dd_tmax", "Tmax minus 30"), ("dd_sine_obs", "sine, observed Tmin"),
+            for col, lab in (("dd_tmax", "Tmax minus 30"), ("dd_sine_obs", "sine, A: corrected Tmax, raw Tmin"),
+                             ("dd_sine_raw_range", "sine, B: both corrected (raw range)"),
                              ("dd_sine_12", "sine, 12 C range")):
                 print(f"    DD30 {lab}: mean {g[col].mean():.1f}; mean loss {100 * (1 - np.exp(-K * g[col])).mean():.1f} %")
 
