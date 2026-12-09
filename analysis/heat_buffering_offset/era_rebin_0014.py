@@ -18,7 +18,9 @@ For every season of a C/G practice comparison that 0012 classed as heat or hot_d
   B2 (Pete, 9 Dec 2026): floor 10 %. B1 (earlier option) floor 0.5 %, shown for reference.
 
 Degree days, from the 0012 climate files (CHIRTS-ERA5 Tmax with the 0010 offset, CHIRTS Tmin):
-- "pete" (main, interim): maize on Pete's basis (0014 point 9, 9 Dec 2026), single-sine day between Tmin and
+- "peteT" (main, interim): as "pete" below, with the cell Tmax offset also subtracted from CHIRTS Tmin (Pete,
+  9 Dec 2026: "same offset"; the cc4a-hazards convention).
+- "pete" (sensitivity: Tmax-only correction): maize on Pete's basis (0014 point 9, 9 Dec 2026), single-sine day between Tmin and
   Tmax above 30 C, from sowing (0012 window_central_start) to +149 days; sorghum and pearl millet (basis not
   ruled) on the heat-window sine sum.
 - "s150" / "smat" (sensitivity): season-long sine sum for every crop, to +150 days / to 0012's harvest date.
@@ -39,10 +41,10 @@ import pandas as pd
 HW = {"maize": (52, 57), "sorghum": (42, 55), "pearl_millet": (63, 52)}  # 0012 config, days from planting
 BASE = {"maize": 30.0, "sorghum": 32.5, "pearl_millet": 36.0}
 KY = {"maize": 1.25, "sorghum": 0.9, "pearl_millet": 0.7}
-# Main (interim): Pete's basis for maize (0014 point 9, 9 Dec 2026): sine day, sowing to +150 days.
-# Sorghum and pearl millet keep the heat-window sine sum in the main variant (their basis is not ruled).
-# "peteT": the same with the Tmax cell offset also subtracted from Tmin (cc4a-hazards pipeline convention,
-# 9 Dec 2026: CHIRTS Tmin is Tmax less ERA5's daily range, so the Tmax offset is already in Tmin).
+# Main (interim): "peteT", Pete's basis for maize (0014 point 9, 9 Dec 2026): sine day, sowing to +150 days,
+# Tmax and Tmin both corrected by the cell offset (Pete, 9 Dec 2026). "pete" = Tmax-only correction (sensitivity).
+# Sorghum and pearl millet keep the heat-window sine sum (their basis is not ruled).
+# Tmin correction: CHIRTS Tmin is Tmax less ERA5's daily range, so the Tmax offset is already in Tmin.
 VARIANTS = {"pete_k0.01_B2": ("pete", 0.01, 0.10), "pete_k0.017_B2": ("pete", 0.017, 0.10),
             "peteT_k0.01_B2": ("peteT", 0.01, 0.10), "peteT_k0.017_B2": ("peteT", 0.017, 0.10),
             "s150all_k0.01_B2": ("s150", 0.01, 0.10), "smat_k0.01_B2": ("smat", 0.01, 0.10),
