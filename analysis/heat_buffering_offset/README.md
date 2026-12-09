@@ -59,6 +59,6 @@ Both runs were made on 9 Dec 2026. The output is not committed; text copies are 
 - **Heat loss:** each crop's own `exp_dd` function, at the function base (maize 30 °C, sorghum 32.5 °C, pearl millet 36 °C).
   - 0012 used 28 and 29 °C for sorghum and pearl millet, so their degree days are recomputed from the 0012 climate files.
 - **Degree days:**
-  - main: the sine-shaped day;
-  - sensitivity: the daily-maximum basis (0014 point 9).
+  - main (interim): for maize, Pete's basis (0014 point 9, 9 Dec 2026), the sine-shaped day above 30 °C from sowing to 150 days. For sorghum and pearl millet, whose basis is not ruled, the sine-shaped day over the 0012 heat window.
+  - sensitivities: the season-long sum for all crops; the sum to 0012's harvest date; the heat-window sine (0012's construction); and the daily maximum over the heat window.
 - **Run of 9 Dec 2026:** the output is in OneDrive, `Heat buffering evidence/era-rebin-0014-2026-12-09.txt`, with the note `A2-heat-part1-era-rebin-2026-12-09.md`.

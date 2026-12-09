@@ -17,9 +17,12 @@ For every season of a C/G practice comparison that 0012 classed as heat or hot_d
   Tier from L: none < floor, moderate < 25 %, severe < 50 %, extreme >= 50 %.
   B2 (Pete, 9 Dec 2026): floor 10 %. B1 (earlier option) floor 0.5 %, shown for reference.
 
-Degree days, from the 0012 climate files (CHIRTS-ERA5 Tmax with the 0010 offset, CHIRTS Tmin), over the
-0012 heat window:
-- "sine" (main): single-sine day between Tmin and Tmax (Lobell's construction; 0012's dd_main for maize).
+Degree days, from the 0012 climate files (CHIRTS-ERA5 Tmax with the 0010 offset, CHIRTS Tmin):
+- "pete" (main, interim): maize on Pete's basis (0014 point 9, 9 Dec 2026), single-sine day between Tmin and
+  Tmax above 30 C, from sowing (0012 window_central_start) to +149 days; sorghum and pearl millet (basis not
+  ruled) on the heat-window sine sum.
+- "s150" / "smat" (sensitivity): season-long sine sum for every crop, to +150 days / to 0012's harvest date.
+- "sine" (sensitivity): single-sine day over the 0012 heat window (0012's dd_main for maize).
   0012 computed dd_main for sorghum and pearl millet at its then thresholds (28 and 29 C), so they are
   recomputed here at the function bases.
 - "tmax" (sensitivity, 0014 point 9 open): sum of (Tmax - base), the pipeline's construction.
@@ -36,8 +39,13 @@ import pandas as pd
 HW = {"maize": (52, 57), "sorghum": (42, 55), "pearl_millet": (63, 52)}  # 0012 config, days from planting
 BASE = {"maize": 30.0, "sorghum": 32.5, "pearl_millet": 36.0}
 KY = {"maize": 1.25, "sorghum": 0.9, "pearl_millet": 0.7}
-VARIANTS = {"sine_k0.01_B2": ("sine", 0.01, 0.10), "sine_k0.017_B2": ("sine", 0.017, 0.10),
+# Main (interim): Pete's basis for maize (0014 point 9, 9 Dec 2026): sine day, sowing to +150 days.
+# Sorghum and pearl millet keep the heat-window sine sum in the main variant (their basis is not ruled).
+VARIANTS = {"pete_k0.01_B2": ("pete", 0.01, 0.10), "pete_k0.017_B2": ("pete", 0.017, 0.10),
+            "s150all_k0.01_B2": ("s150", 0.01, 0.10), "smat_k0.01_B2": ("smat", 0.01, 0.10),
+            "sine_k0.01_B2": ("sine", 0.01, 0.10), "sine_k0.017_B2": ("sine", 0.017, 0.10),
             "tmax_k0.01_B2": ("tmax", 0.01, 0.10), "sine_k0.01_B1": ("sine", 0.01, 0.005)}
+NAN4 = (np.nan,) * 5
 
 
 def sine_dd(tmin, tmax, base):
@@ -56,14 +64,19 @@ def degree_days(d: str, keys) -> dict:
     for key in keys:
         r = st.loc[key]
         if r.window_central_start < pd.Timestamp("1981-01-01"):
-            res[key] = (np.nan, np.nan)  # pre-1981: no CHIRTS in the climate file
+            res[key] = NAN4  # pre-1981: no CHIRTS in the climate file
             continue
         clim = pd.read_csv(f"{d}/climate/{r.lat:.4f}_{r.lon:.4f}.csv", parse_dates=["date"]).set_index("date")
         w = clim.loc[r.window_central_start:r.window_central_end]
         a = r.window_central_start + pd.Timedelta(days=HW[r.crop][0])
         hw = w.loc[a:min(a + pd.Timedelta(days=HW[r.crop][1] - 1), r.window_central_end)]
         tx, tn, b = (hw.tmax_chirts - r.tmax_offset_c).to_numpy(), hw.tmin_chirts.to_numpy(), BASE[r.crop]
-        res[key] = (float(np.nansum(sine_dd(tn, tx, b))), float(np.nansum(np.clip(tx - b, 0, None))))
+        def sine_sum(a0, a1):
+            s = clim.loc[a0:a1]
+            return float(np.nansum(sine_dd(s.tmin_chirts.to_numpy(), (s.tmax_chirts - r.tmax_offset_c).to_numpy(), b))), len(s)
+        s150, n150 = sine_sum(r.window_central_start, r.window_central_start + pd.Timedelta(days=149))
+        smat, _ = sine_sum(r.window_central_start, r.window_central_end)
+        res[key] = (float(np.nansum(sine_dd(tn, tx, b))), float(np.nansum(np.clip(tx - b, 0, None))), s150, smat, n150)
     return res
 
 
@@ -73,15 +86,18 @@ def main(d: str, out: str) -> None:
     h = p[p.hazard.isin(["heat", "hot_dry"])].copy()
     fn = h.crop.isin(list(BASE))
     dd = degree_days(d, h.loc[fn, "season_key"].unique())
-    h["dd_sine"] = h.season_key.map(lambda k: dd.get(k, (np.nan, np.nan))[0])
-    h["dd_tmax"] = h.season_key.map(lambda k: dd.get(k, (np.nan, np.nan))[1])
+    for i, c in enumerate(("dd_sine", "dd_tmax", "dd_s150", "dd_smat", "days_s150")):
+        h[c] = h.season_key.map(lambda k, i=i: dd.get(k, NAN4)[i])
+    h["dd_pete"] = np.where(h.crop == "maize", h.dd_s150, h.dd_sine)
+    h["dd_s150all"] = h.dd_s150
+    print("seasons with fewer than 150 climate days after sowing:", int((h.drop_duplicates("season_key").days_s150 < 150).sum()))
     mz = h.crop == "maize"
     print("check: maize sine recompute vs 0012 dd_main, max abs diff",
           round(float((h.loc[mz, "dd_sine"] - h.loc[mz, "dd_main"]).abs().max()), 3))
     irr = h.irrigated_no_drought.astype(str) == "True"
     h["Ld"] = np.where(irr, 0.0, np.clip(h.crop.map(KY) * (1 - h.rain_ratio), 0, 1))
     for v, (basis, k, fl) in VARIANTS.items():
-        lh = 1 - np.exp(-k * h[f"dd_{basis}"])
+        lh = 1 - np.exp(-k * h[f"dd_{basis}all" if basis == "s150" else f"dd_{basis}"])
         L = 1 - (1 - h.Ld) * (1 - lh)
         h[f"Lh_{v}"] = lh
         h[f"class_{v}"] = np.select([lh.isna(), (lh >= fl) & (h.Ld >= fl), lh >= fl, h.Ld >= fl],
@@ -94,10 +110,11 @@ def main(d: str, out: str) -> None:
           "trials", h.trial_id.nunique(), "practice x crop cells", h.groupby(["practice_id", "crop"]).ngroups)
     print("  no heat function:", h[~fn].group_id.nunique(), "comparisons,", h[~fn].trial_id.nunique(), "trials")
     u = h[fn].drop_duplicates("season_key")
-    print("\nseason Lh, sine basis, k 0.01, function base:")
-    print(u.groupby(["hazard", "crop"]).agg(n=("season_key", "size"), median=("Lh_sine_k0.01_B2", "median"),
-          p90=("Lh_sine_k0.01_B2", lambda x: x.quantile(.9)), max=("Lh_sine_k0.01_B2", "max"),
-          n_ge_10pc=("Lh_sine_k0.01_B2", lambda x: int((x >= .1).sum()))).round(3).to_string())
+    for v in ("pete_k0.01_B2", "s150all_k0.01_B2", "sine_k0.01_B2"):
+        print(f"\nseason Lh, {v}, function base:")
+        print(u.groupby(["hazard", "crop"]).agg(n=("season_key", "size"), median=(f"Lh_{v}", "median"),
+              p90=(f"Lh_{v}", lambda x: x.quantile(.9)), max=(f"Lh_{v}", "max"),
+              n_ge_10pc=(f"Lh_{v}", lambda x: int((x >= .1).sum()))).round(3).to_string())
     c = pd.read_csv(f"{d}/comparison_estimates.csv")
     e = c[c.hazard.isin(["heat", "hot_dry"]) & (c.estimable == True) & (c.tier != "any")]  # noqa: E712
     for v in VARIANTS:
@@ -118,7 +135,11 @@ def main(d: str, out: str) -> None:
             if (s.trial_id, s.season_key) in seen:
                 continue
             seen.add((s.trial_id, s.season_key))
-            print(f"{s.practice_id} {s.trial_id} {s.season} (0012 {s.hazard}/{s.tier}): DD sine {s.dd_sine:.1f}, Tmax {s.dd_tmax:.1f}; "
+            print(f"{s.practice_id} {s.trial_id} {s.season} (0012 {s.hazard}/{s.tier}): DD sine150 {s.dd_s150:.1f} -> Lh "
+                  f"{100 * h.at[s.Index, 'Lh_pete_k0.01_B2']:.1f} % (k 0.017 {100 * h.at[s.Index, 'Lh_pete_k0.017_B2']:.1f} %), "
+                  f"Pete basis B2 {h.at[s.Index, 'class_pete_k0.01_B2']}/{h.at[s.Index, 'tier_pete_k0.01_B2']} "
+                  f"(k 0.017 {h.at[s.Index, 'class_pete_k0.017_B2']}/{h.at[s.Index, 'tier_pete_k0.017_B2']}); "
+                  f"DD to maturity {s.dd_smat:.1f}; window sine {s.dd_sine:.1f}, Tmax {s.dd_tmax:.1f}; "
                   f"Lh {100 * h.at[s.Index, 'Lh_sine_k0.01_B2']:.1f} %, "
                   f"Lh Tmax {100 * (1 - math.exp(-0.01 * s.dd_tmax)):.1f} %, Ld {100 * s.Ld:.0f} % -> B2 "
                   f"{h.at[s.Index, 'class_sine_k0.01_B2']}/{h.at[s.Index, 'tier_sine_k0.01_B2']}; Tmax basis "
