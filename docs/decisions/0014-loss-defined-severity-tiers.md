@@ -303,6 +303,60 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
   - The trials span about 0–120 such degree days.
   - Applying k to degree days counted any other way changes its meaning.
 
+**Lobell's method, checked line by line.** Pete asked, 9 Dec 2026, to "carefully check lobell's methodology to make sure we are calculating the GDD properly".
+- The orchestrator read the paper and its Supplementary Information (team library, `Literature/hazard_loss`) and listed ten findings: the orchestrator's independent read, 9 Dec 2026.
+- Stream B then checked each against the same PDFs on 9 Dec 2026. Figure values are read off the figures and are approximate.
+- Pending expert review.
+
+| # | Finding (orchestrator's read) | Stream B's check against the PDFs |
+|---|---|---|
+| 1 | Hourly time step. T_t is the hour's mean temperature on a sine curve between daily Tmin and Tmax. DD_t = T_t − 30 when T_t > 30, else 0, with no upper cap (Topt = ∞). N = hours from sowing to maturity | **Confirmed** (Methods, eq. 2). One addition: the paper sums hourly terms but calls the result degree days without stating a division by 24. The range in SI Fig. S1 (0–120) only makes sense as degree days, so the division is implied |
+| 2 | Maturity was reported at few sites, so the mean length, 150 days (3,600 h), was used for every trial. The intended window is sowing to maturity; 150 days is a workaround. It starts at each trial's sowing date, not at rainfall onset | **Confirmed** (Methods; main text: "from sowing to 150 days after sowing for each trial"). So "150 days or maturity" in this record means: maturity is what Lobell meant, 150 days is what he could compute. Our pipeline starts at rainfall onset, which is a proxy for sowing (see the window-start question below) |
+| 3 | SI Fig. S1 shows GDD30+ per trial from 0 to about 120 over the season; the panel is mislabelled "Days > 30C" (the caption says GDD30+). Most optimal trials sit below 20. Kenya's 6.9 falls in that mass; 39.2 would be in the tail | **Confirmed.** Under optimal management most trials are in the lowest bin; drought trials spread to about 60. Plausibility check: the cube's season sine values (6.9 at a 12 °C range, 9.9 at 6.2 °C) sit in the optimal-trial mass, and the Tmax-basis 39.2 sits in its tail. Caveat: ours are crop-area means over cells, theirs are single trials |
+| 4 | Model: log(yield) = a1·GDD8,30 + a2·GDD30+ + a3·rain in the 21 days around anthesis + station and year fixed effects. So −0.01 is a within-station marginal effect. Using 1 − exp(−k·GDD30+) as an absolute loss against zero heat is our extrapolation; Lobell applies it to changes (+1 °C) | **Confirmed** (eq. 1; Fig. 2b and 3 use +1 °C). GDD8,30 was not significant in either regime. Other moisture terms gave similar temperature sensitivity (SI Fig. S6). Our use as an absolute loss is an extrapolation, to be named as such beside the function |
+| 5 | Daily Tmin and Tmax from GSOD stations by thin-plate spline on latitude, longitude and elevation (cross-validated error 1.9 °C for mean temperature). CHIRTS-ERA5 with the 0010 offset is a different product, and a threshold metric is very sensitive to level | **Confirmed** (Methods: RMSE 1.3 °C, cross-validated 1.9 °C). The paper adds that residual daily error attenuates the coefficients towards zero, so k is if anything conservative on its own data. On ours, the level difference matters more than the attenuation |
+| 6 | 17,713 optimal and 3,244 managed-drought trials, 1999–2007, 123 stations, eastern and southern Africa (about 10° N to 30° S; no Sahel). Season mean temperature about 16–28 °C. Beyond GDD30+ of about 120, or outside that region, is extrapolation | **Confirmed** (text; Fig. 1; Fig. 2b axis 16–28 °C). Applying k in the Sahel, and to pearl millet and sorghum through the general rule, goes outside the sample |
+| 7 | Fig. 2a's 95 % interval for the optimal GDD30+ coefficient runs from about 0 to about −0.02. `loss_functions` has param_low = param_central = 0.01, so no lower bound is carried. 0.017 is the managed-drought estimate, not an upper confidence bound | **Confirmed** (Fig. 2a; the drought interval is about −0.010 to −0.024). **Flag for the maize row:** the low value should come from the interval (near 0), and "high" should be labelled as the drought-regime estimate, not an upper bound. Not changed here |
+| 8 | SI Fig. S3, optimal: about −0.07 per degree day for the 21 days around silking (interval about −0.035 to beyond −0.10), about 0 before silking, slightly positive and not significant after. Drought: about −0.047 pre-silking, −0.023 silking, +0.03 post-silking | **Confirmed, with one correction.** Under drought, post-silking (+0.03) has an interval of about +0.011 to +0.051, so it is significantly positive, not just positive. Optimal post-silking (+0.01, about −0.015 to +0.035) is not significant. Two figure faults to keep in mind: the S3 caption says "same as Figure 2b" but it shows coefficients like Fig. 2a, and the lower y-axis tick prints "0.05" where it means −0.05. Stage limits (caption): pre-silk = planting to 10 days before silking; silk = 21 days around silking; post-silk = 10 days after silking to 150 days |
+| 9 | Text cross-check: yields are hurt where temperatures commonly exceed 30 °C, roughly season Tavg of 23 °C or Tmax of 28 °C. Cells with season mean Tmax below 28 °C should show little maize heat loss on the new basis | **Confirmed** (p. 44). Added to the QC list below |
+| 10 | High-N trials "would exaggerate the impacts on actual farmers under present conditions" | **Confirmed** (p. 44, about the Fig. 3 maps). Already in E-0006; keep it next to the function |
+
+**Our calculation, checked:**
+- **The single sine equals Lobell's hourly construction.** The analytic single-sine formula (Baskerville and Emin 1969; `sine_dd` in 0012's `s03_classify.py` and A2's `era_rebin_0014.py`) gives the same degree days.
+  - The orchestrator checked eight Tmin/Tmax pairs: largest difference 0.015 DD per day.
+  - Stream B checked eight pairs against a 1,440-step integration: identical to 0.001 DD.
+  - Daily Tmax − 30 is 2.6 to 14 times the sine value, and the ratio falls as days get hotter. So no single factor converts one into the other.
+- **kenya_test.py is not on Lobell's basis in two ways.** It assumes the daily range instead of using real Tmin, and it rebuilds degree days from dekad hot-day counts per rung, not from daily values. So the 5.6 % (and 7.4 % at 6.2 °C) are approximations. The real test needs Tmin in the daily copy, or the ERA site files (site check below).
+
+**Consequences for what we apply:**
+- **Stage results against the season-long k.** Under optimal management the season-long −0.01 averages a strong silking effect with near-zero effects elsewhere.
+  - So sine degree days in a heat window with k 0.01 (0001's 24 Nov amendment; 0012's `dd_main`) understate against the paper's own stage result whenever the window centres on silking.
+  - In the Kenya cube: sine DD in the two dekads around silking × 0.07 gives 3.0 % mean loss, against 1.5 % for the 60-day heat window at k 0.01 (12 °C range). That is about twice, not several times, because the 60-day window also holds post-silking days.
+- **Today's pipeline metric sits near the stage model by coincidence.** Tmax − 30 in the heat window with k 0.01 equals about 0.045–0.065 per sine degree day there (the Tmax-to-sine ratio is 6.4 at a 12 °C range, 4.5 at 6.2 °C). That is close to S3's silking coefficient of about 0.07, but over a 60-day window, not 21 days. It is coincidence, not design. Today's metric is nearer the paper's stage model than its season model.
+- **Pete chose the season-long basis.** That stands. The stage-weighted variant is a labelled sensitivity and an option for expert review. Caveat: S3 gives its coefficients only as a figure, with the faults noted above.
+
+**Stage-weighted sensitivity (Kenya cube, maize, labelled sensitivity only):**
+- Method: sine DD in dekads 5–6 after onset (days 50–69) × 0.07.
+  - 21 days around silking is approximated by two dekads.
+  - Silking is put at about day 60 from the cc4a-hazards maize stages (stages 3–4 start at day 40–65 and end at day 55–85).
+- Store: the 9 Dec dekad store, pinned with `LDT_DEKAD_DIR`, because the package's current settings point at a store not yet built.
+
+| Daily range | Silking sine DD | Mean loss, stage (k 0.07) | Mean loss, season (k 0.01, Lobell's basis) | B2 tiers, stage (none/mod/sev/ext) | B2 tiers, season | Stage vs season, tier changed |
+|---|---|---|---|---|---|---|
+| 12 °C | 0.55 | 3.0 % | 5.6 % | 91.2 / 4.8 / 2.9 / 1.1 | 83.4 / 9.4 / 5.7 / 1.6 | 12.9 % |
+| 6.2 °C | 0.79 | 4.0 % | 7.4 % | 89.4 / 5.0 / 3.5 / 2.1 | 79.5 / 10.3 / 6.8 / 3.4 | 16.3 % |
+
+- In Kenya the stage-weighted loss is lower on average than the season-long one. The hot days of the season fall more outside silking than in it.
+- The two put 13–16 % of season-years in different tiers.
+
+**Heat under drought (hot, dry seasons):**
+- Decision 0002 point 7 applies the drought-regime k (0.017) when the season is also in a drought tier, and combines the two losses by the product rule.
+  - Under loss tiers, "in a drought tier" becomes Ld ≥ 10 %.
+- **What Lobell found:** heat sensitivity itself rises under drought (−0.017 against −0.01). So switching k matches the direction.
+  - But his drought trials were managed stress: irrigation cut after establishment, through flowering and grain filling. That is two regimes, not a gradient.
+  - A switch at Ld ≥ 10 % is our rule. It applies the managed-stress coefficient to mild droughts.
+- **Flag:** `kenya_test.py`'s combined maize loss (point 2) used k 0.01 throughout. It did not switch to 0.017 in dry seasons, so its combined figures understate against 0002 point 7.
+
 **Kenya cube, maize:** crop-area-weighted mean per season-year, first season, from onset.
 
 *How these degree days were made (stated at the pipeline session's request, 9 Dec 2026):*
@@ -350,7 +404,7 @@ In plain words: for one hazard and fixed parameters the two give the same tiers.
     - The range mixes corrected Tmax with uncorrected Tmin. If Tmin is also read warm, the true range is wider, and degree days fall back towards the 12 °C figures.
     - The Kenya box (lat −4.7 to 5.0, lon 33.9 to 41.9) also takes in border areas of neighbouring countries.
   - Rerunning the cube at the 6.2 °C range (`LDT_RANGE_C=6.2`) gives the 9.9 DD and 7.4 % above.
-  - Stream A2 is re-running its ERA re-bin on Lobell's basis. Cite it here when it lands; not duplicated.
+  - Stream A2's ERA re-bin on Lobell's basis has landed (commit 5e9cf9f, `analysis/heat_buffering_offset/era_rebin_0014.py`, interim). Its main variant uses, for maize, the sine day above 30 °C from sowing to +150 days. Sorghum and pearl millet keep the heat-window sine sum, because their basis is not ruled. Its sensitivities include the season-long sum, the sum to harvest, the heat-window sine and daily Tmax. It is not duplicated here.
 - **No cube test outside Kenya.** The cube comparison is for first-season Kenya maize only. The ERA site check covers 167 SSA sites, but at trial planting dates, not a grid.
 - **Stage weighting is dropped.** Lobell's Supplementary Fig. S3 shows sensitivity is highest around silking. The 150-day sum weights a hot day at emergence like a hot day at silking. A stage-specific k could restore this later; no source gives one for SSA in our form.
 - **150 days against real cycle length.** Lobell fixed 150 days for his trials. Real cycles vary by variety and zone. "To maturity" is closer to the meaning of the sum, but it changes the exposure k was fitted on. The pipeline should report both. cc4a-hazards decision 0013 (9 Dec 2026) fixes cycle length per cell, with thermal time on daily mean temperature, which needs the same Tmin.
@@ -430,7 +484,7 @@ Marks: **now** = stream B can do it in cc4a-evidence without the pipeline; **nee
 
 ### Before 0014 leaves Draft
 
-1. **QC re-run on loss tiers** (point 10, request 11): constant-tier share, yield ordering, and the Sahel HarvestStat test. It needs drought tiers from the pipeline, and heat tiers on sine degree days.
+1. **QC re-run on loss tiers** (point 10, request 11): constant-tier share, yield ordering, and the Sahel HarvestStat test. It needs drought tiers from the pipeline, and heat tiers on sine degree days. Add Lobell's text check: cells with season mean Tmax below 28 °C (Tavg below 23 °C) should show little maize heat loss on the new basis.
 2. **Tmin acquired and checked** against stations, so maize heat stops being interim. Without it, the maize decision cannot be applied.
 3. **Expert review** of the bands and their evidence (1a), the degree-day basis (point 9), and the "no estimate" rule (point 5).
 4. **Pete's rulings on the other heat functions**, one at a time (point 9 scope table). At minimum: pearl millet, whose 36 °C base was set on Tmax day counts and would give almost no degree days on a sine day.

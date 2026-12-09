@@ -84,8 +84,11 @@ def main(argv: list[str]) -> int:
         print(*a)
         print(*a, file=out)
 
-    group = zarr.open_group(output_dir(cfg, get_stage("dekads")) / STORE, mode="r")
-    assert is_complete(output_dir(cfg, get_stage("dekads")))
+    # LDT_DEKAD_DIR pins a finished dekad store (e.g. data/kenya/dekads/a2f7d18a9accfe61, the
+    # store of the 9 Dec runs) when the package's current settings point at one not yet built.
+    dek_dir = Path(os.environ["LDT_DEKAD_DIR"]) if os.environ.get("LDT_DEKAD_DIR") else output_dir(cfg, get_stage("dekads"))
+    group = zarr.open_group(dek_dir / STORE, mode="r")
+    assert is_complete(dek_dir)
     ladder = np.asarray(array_of(group, "threshold")[:], dtype=np.float64)
     valid = np.asarray(array_of(group, "tmax_valid_days")[:]).astype(np.int32)
     land = valid.sum(axis=0) > 0
@@ -136,6 +139,10 @@ def main(argv: list[str]) -> int:
         wins = {"heat": window(offset, length)}
         if crop == "maize":
             wins["sow150"] = window(0, 15)
+            # Stage sensitivity (Lobell et al. 2011, SI Fig. S3): 21 days around silking. The dekad
+            # data allow 2 dekads; silking taken at about day 60 after onset (cc4a-hazards maize
+            # stages 3-4 start at day 40-65 and end at day 55-85), so dekads 5 and 6 (days 50-69).
+            wins["silk"] = window(5, 2)
         base = th.moderate
         r0 = rung_at_or_below(ladder, 30.0 if crop == "maize" else base)
         rungs = list(range(min(r0, rung_at_or_below(ladder, base)), ladder.size))
@@ -195,6 +202,20 @@ def main(argv: list[str]) -> int:
             for name, a in (("Tmax window (today)", dd30_w), ("Tmax 150 d", dd30_150),
                             ("sinus window", sd_w), ("sinus 150 d (Lobell's basis)", sd_150)):
                 say(f"    mean loss at k 0.01 with {name}: {100 * wmean(1 - np.exp(-0.01 * a)):.1f} %")
+            # Stage-weighted sensitivity: sine DD in the 2 dekads around silking x 0.07 (SI Fig. S3,
+            # optimal management, read off the figure; approximate). Labelled sensitivity only.
+            sd_silk = sin_dd(counts["silk"])
+            l_stage = 1 - np.exp(-0.07 * sd_silk)
+            l_season = 1 - np.exp(-0.01 * sd_150)
+            l_today = 1 - np.exp(-0.01 * dd30_w)
+            say(f"    STAGE SENSITIVITY: sinusoidal-day DD, 2 dekads around silking {wmean(sd_silk):.2f}; "
+                f"mean loss at k 0.07: {100 * wmean(l_stage):.1f} %")
+            for bname, edges in BANDS.items():
+                ts, tl, tt = tier_of(l_stage, edges), tier_of(l_season, edges), tier_of(l_today, edges)
+                say(f"      {bname}: stage {share_str(np.where(m, ts, -1), np.where(m, wt, 0))} | "
+                    f"season (Lobell's basis) {share_str(np.where(m, tl, -1), np.where(m, wt, 0))} | "
+                    f"stage vs season changed {100 * (wt * m * (ts != tl)).sum() / (wt * m).sum():.1f} % | "
+                    f"stage vs today changed {100 * (wt * m * (ts != tt)).sum() / (wt * m).sum():.1f} %")
 
     for crop, ky in DROUGHT_KY.items():
         sw = stage_windows(crop)

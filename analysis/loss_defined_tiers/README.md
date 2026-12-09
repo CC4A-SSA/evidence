@@ -13,3 +13,4 @@ Supports decision 0014 (draft). Pending expert review.
 - Run on 9 Dec 2026. Output is not committed.
 - `kenya_test.py` also takes `LDT_RANGE_C` (default 12), the assumed daily range for the sine-day Lobell check.
 - `era_range_check.py` checks that assumption at the decision-0012 ERA trial sites, which hold CHIRTS-ERA5 Tmin: `python3 -I era_range_check.py <OneDrive .../d12_era_all>`. Read only; a site-level check, not a cube result (0014 point 9).
+- `kenya_test.py` also prints a stage-weighted sensitivity for maize (sine degree days in the two dekads around silking x 0.07, Lobell et al. 2011 SI Fig. S3; labelled sensitivity only). `LDT_DEKAD_DIR` pins a finished dekad store, e.g. `data/kenya/dekads/a2f7d18a9accfe61` (the 9 Dec runs), when the package's current settings point at one not yet built.
