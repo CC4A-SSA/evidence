@@ -78,6 +78,24 @@ Proposal (Pending expert review): the Schlenker and Lobell low-fertiliser slopes
   - (B) estimate one with a crop model.
 - Both are scoped, as a proposal only, in OneDrive `Crop loss response evidence/2026-12-09 - PROPOSAL - rest of crops heat, two routes.md` (Pending expert review). That note also says how far the routes reach for the other 22 deferred non-cereals; their status does not change here.
 
+## Amendment, 9 Dec 2026: pigeon pea takes sorghum's heat function by proxy (Pete)
+
+**Ruling (Pete, orchestrator session, 9 Dec 2026):** "Sorghum proxy". This was his answer to: "pigeon pea heat loss. Evidence says cereal-sized (about 12 % per °C, like sorghum). Sorghum proxy (recommended; marked proxy, low confidence) / Leave uncovered until crop model or better evidence".
+
+- `pigeon_pea` heat moves from `deferred_evidence` to sorghum's heat function. Same form (`exp_dd`), base 32.5 °C and parameters (k 0.01, 0.01, 0.017), with basis `proxy`, proxy commodity sorghum, evidence E-2010, confidence low, Pending expert review.
+- It inherits whatever is later decided for sorghum.
+- **An evidence-based exception to point 2 ("the maize rule is for cereals only").** Sorghum's heat row itself borrows the maize rate (basis `general`, proxy maize). So pigeon pea now carries the maize rate, at sorghum's base, through a proxy.
+- **Evidence:** Birthal et al. 2014 (E-2010), India, 200 districts, kharif 1969–2005, log yield on season-mean daily Tmax. Pigeon pea −0.117 per +1 °C (SE 0.019) against sorghum −0.123 (SE 0.023) in the same table: a cereal-sized loss of about 12 % per °C.
+- **Limits:**
+  - one study, in India, not SSA;
+  - season-mean Tmax over fixed months, not degree days, no heat window;
+  - sorghum's own rate is open (k 0.01 is a lower bound at 32.5 °C);
+  - the degree-day basis for sorghum is not ruled (0014 point 9).
+  - Pigeon pea's own `heat_moderate_c` is 26 °C (Concern, flowering range), not 32.5 °C. The proxy counts degree days from sorghum's base, so fewer days count than from pigeon pea's own threshold.
+  - Its late, often cool-season flowering in East Africa (result note) is not reflected.
+- **Build rule (proposal for the orchestrator):** `build.py` derives tier losses for a function whose base differs from the crop's `heat_moderate_c` only from the crop's own bands, which pigeon pea does not have. Proposed: a `proxy` row may count from its proxy crop's base, using the bands that crop uses.
+- **Remaining deferred non-cereal heat rows: 22** (of the 23 in point 2).
+
 ## Open
 
 - Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.
