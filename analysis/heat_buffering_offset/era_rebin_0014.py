@@ -41,11 +41,14 @@ BASE = {"maize": 30.0, "sorghum": 32.5, "pearl_millet": 36.0}
 KY = {"maize": 1.25, "sorghum": 0.9, "pearl_millet": 0.7}
 # Main (interim): Pete's basis for maize (0014 point 9, 9 Dec 2026): sine day, sowing to +150 days.
 # Sorghum and pearl millet keep the heat-window sine sum in the main variant (their basis is not ruled).
+# "peteT": the same with the Tmax cell offset also subtracted from Tmin (cc4a-hazards pipeline convention,
+# 9 Dec 2026: CHIRTS Tmin is Tmax less ERA5's daily range, so the Tmax offset is already in Tmin).
 VARIANTS = {"pete_k0.01_B2": ("pete", 0.01, 0.10), "pete_k0.017_B2": ("pete", 0.017, 0.10),
+            "peteT_k0.01_B2": ("peteT", 0.01, 0.10), "peteT_k0.017_B2": ("peteT", 0.017, 0.10),
             "s150all_k0.01_B2": ("s150", 0.01, 0.10), "smat_k0.01_B2": ("smat", 0.01, 0.10),
             "sine_k0.01_B2": ("sine", 0.01, 0.10), "sine_k0.017_B2": ("sine", 0.017, 0.10),
             "tmax_k0.01_B2": ("tmax", 0.01, 0.10), "sine_k0.01_B1": ("sine", 0.01, 0.005)}
-NAN4 = (np.nan,) * 5
+NAN4 = (np.nan,) * 7
 
 
 def sine_dd(tmin, tmax, base):
@@ -71,12 +74,14 @@ def degree_days(d: str, keys) -> dict:
         a = r.window_central_start + pd.Timedelta(days=HW[r.crop][0])
         hw = w.loc[a:min(a + pd.Timedelta(days=HW[r.crop][1] - 1), r.window_central_end)]
         tx, tn, b = (hw.tmax_chirts - r.tmax_offset_c).to_numpy(), hw.tmin_chirts.to_numpy(), BASE[r.crop]
-        def sine_sum(a0, a1):
+        def sine_sum(a0, a1, tmin_off=0.0):
             s = clim.loc[a0:a1]
-            return float(np.nansum(sine_dd(s.tmin_chirts.to_numpy(), (s.tmax_chirts - r.tmax_offset_c).to_numpy(), b))), len(s)
+            return float(np.nansum(sine_dd((s.tmin_chirts - tmin_off).to_numpy(), (s.tmax_chirts - r.tmax_offset_c).to_numpy(), b))), len(s)
         s150, n150 = sine_sum(r.window_central_start, r.window_central_start + pd.Timedelta(days=149))
         smat, _ = sine_sum(r.window_central_start, r.window_central_end)
-        res[key] = (float(np.nansum(sine_dd(tn, tx, b))), float(np.nansum(np.clip(tx - b, 0, None))), s150, smat, n150)
+        s150t, _ = sine_sum(r.window_central_start, r.window_central_start + pd.Timedelta(days=149), r.tmax_offset_c)
+        sinet = float(np.nansum(sine_dd(tn - r.tmax_offset_c, tx, b)))
+        res[key] = (float(np.nansum(sine_dd(tn, tx, b))), float(np.nansum(np.clip(tx - b, 0, None))), s150, smat, n150, s150t, sinet)
     return res
 
 
@@ -86,9 +91,10 @@ def main(d: str, out: str) -> None:
     h = p[p.hazard.isin(["heat", "hot_dry"])].copy()
     fn = h.crop.isin(list(BASE))
     dd = degree_days(d, h.loc[fn, "season_key"].unique())
-    for i, c in enumerate(("dd_sine", "dd_tmax", "dd_s150", "dd_smat", "days_s150")):
+    for i, c in enumerate(("dd_sine", "dd_tmax", "dd_s150", "dd_smat", "days_s150", "dd_s150T", "dd_sineT")):
         h[c] = h.season_key.map(lambda k, i=i: dd.get(k, NAN4)[i])
     h["dd_pete"] = np.where(h.crop == "maize", h.dd_s150, h.dd_sine)
+    h["dd_peteT"] = np.where(h.crop == "maize", h.dd_s150T, h.dd_sineT)
     h["dd_s150all"] = h.dd_s150
     print("seasons with fewer than 150 climate days after sowing:", int((h.drop_duplicates("season_key").days_s150 < 150).sum()))
     mz = h.crop == "maize"
@@ -110,7 +116,7 @@ def main(d: str, out: str) -> None:
           "trials", h.trial_id.nunique(), "practice x crop cells", h.groupby(["practice_id", "crop"]).ngroups)
     print("  no heat function:", h[~fn].group_id.nunique(), "comparisons,", h[~fn].trial_id.nunique(), "trials")
     u = h[fn].drop_duplicates("season_key")
-    for v in ("pete_k0.01_B2", "s150all_k0.01_B2", "sine_k0.01_B2"):
+    for v in ("pete_k0.01_B2", "peteT_k0.01_B2", "s150all_k0.01_B2", "sine_k0.01_B2"):
         print(f"\nseason Lh, {v}, function base:")
         print(u.groupby(["hazard", "crop"]).agg(n=("season_key", "size"), median=(f"Lh_{v}", "median"),
               p90=(f"Lh_{v}", lambda x: x.quantile(.9)), max=(f"Lh_{v}", "max"),
@@ -135,7 +141,10 @@ def main(d: str, out: str) -> None:
             if (s.trial_id, s.season_key) in seen:
                 continue
             seen.add((s.trial_id, s.season_key))
-            print(f"{s.practice_id} {s.trial_id} {s.season} (0012 {s.hazard}/{s.tier}): DD sine150 {s.dd_s150:.1f} -> Lh "
+            print(f"{s.practice_id} {s.trial_id} {s.season} (0012 {s.hazard}/{s.tier}): Tmin offset too: DD {s.dd_s150T:.1f} -> Lh "
+                  f"{100 * h.at[s.Index, 'Lh_peteT_k0.01_B2']:.1f} % (k 0.017 {100 * h.at[s.Index, 'Lh_peteT_k0.017_B2']:.1f} %), "
+                  f"{h.at[s.Index, 'class_peteT_k0.01_B2']}/{h.at[s.Index, 'tier_peteT_k0.01_B2']} "
+                  f"(k 0.017 {h.at[s.Index, 'class_peteT_k0.017_B2']}/{h.at[s.Index, 'tier_peteT_k0.017_B2']}); raw Tmin: DD sine150 {s.dd_s150:.1f} -> Lh "
                   f"{100 * h.at[s.Index, 'Lh_pete_k0.01_B2']:.1f} % (k 0.017 {100 * h.at[s.Index, 'Lh_pete_k0.017_B2']:.1f} %), "
                   f"Pete basis B2 {h.at[s.Index, 'class_pete_k0.01_B2']}/{h.at[s.Index, 'tier_pete_k0.01_B2']} "
                   f"(k 0.017 {h.at[s.Index, 'class_pete_k0.017_B2']}/{h.at[s.Index, 'tier_pete_k0.017_B2']}); "
