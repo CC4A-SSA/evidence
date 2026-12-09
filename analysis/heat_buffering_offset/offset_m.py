@@ -25,6 +25,7 @@ extreme at 5 days; same rule as kenya_test.py) and the loss bands of draft 0014 
 
 m by tier = 1 - sum(w L_T) / sum(w L_C) over seasons in the tier (w = crop physical area);
 spread = area-weighted 10th and 90th percentiles of the per-season m (seasons with L_C >= 0.5 %).
+Bands default to 0014 B2 (10 / 25 / 50 %); OFFSET_BANDS and OFFSET_DT override them.
 
 Optional 4th argument "cropland": keep only cells with crop area (needed for the Sahel cube).
 Optional 5th argument: comma-separated crops to run (default all three).
@@ -32,7 +33,9 @@ Optional 5th argument: comma-separated crops to run (default all three).
 
 from __future__ import annotations
 
+import json
 import math
+import os
 import sys
 from pathlib import Path
 
@@ -60,7 +63,12 @@ THRESH = {"maize": (30.0, 33.0, 36.0), "sorghum": (32.5, 34.75, 37.0), "pearl_mi
 # trees is usually 0-2 C and only close to the trees. Low / central / high = 0.5 / 1.0 / 2.0 C;
 # 2.5 and 6.0 C kept as sensitivity. Run 1 used C3.1 (1.0, 2.5, 6.0) and C3.2 (1.2, 3.4, 6.0).
 DT = {"trees (C3.1, C3.2)": (0.5, 1.0, 2.0, 2.5, 6.0)}
-BANDS = (0.005, 0.25, 0.50)
+# Optional override, e.g. OFFSET_DT='{"mulch (C2.1, C2.2)": [0.5, 1.0, 2.0]}' (run 3, other practices).
+if os.environ.get("OFFSET_DT"):
+    DT = {k: tuple(v) for k, v in json.loads(os.environ["OFFSET_DT"]).items()}
+BANDS = (0.10, 0.25, 0.50)  # draft 0014 option B2, chosen by Pete on 9 Dec 2026 (runs 1 and 2 used B1: 0.005)
+if os.environ.get("OFFSET_BANDS"):
+    BANDS = tuple(json.loads(os.environ["OFFSET_BANDS"]))
 MOD_SHARE, MOD_MIN, ACUTE = 0.10, 3, 5
 RANGE_C = 12.0
 TIERS = ("none", "moderate", "severe", "extreme")
@@ -181,7 +189,7 @@ def main(argv: list[str]) -> int:
                     res[dt] = 1 - np.exp(-K * ddt)
                 for tname, tier in (("today 0009", today), ("0014 bands", band)):
                     for t in range(4):
-                        sel = (tier == t) & (w > 0) & (lc >= BANDS[0])
+                        sel = (tier == t) & (w > 0) & (lc >= 0.005)
                         ws = w[sel]; share = 100 * w[(tier == t) & (w > 0)].sum() / w.sum()
                         if ws.sum() == 0:
                             say(f"   {prac:22s} {tname:10s} {TIERS[t]:8s} share {share:5.1f} % | no seasons with loss"); continue

@@ -62,3 +62,15 @@ Both runs were made on 9 Dec 2026. The output is not committed; text copies are 
   - main (interim): for maize, Pete's basis (0014 point 9, 9 Dec 2026), the sine-shaped day above 30 °C from sowing to 150 days. For sorghum and pearl millet, whose basis is not ruled, the sine-shaped day over the 0012 heat window.
   - sensitivities: the season-long sum for all crops; the sum to 0012's harvest date; the heat-window sine (0012's construction); and the daily maximum over the heat window.
 - **Run of 9 Dec 2026:** the output is in OneDrive, `Heat buffering evidence/era-rebin-0014-2026-12-09.txt`, with the note `A2-heat-part1-era-rebin-2026-12-09.md`.
+
+## Run 3 (not yet run)
+
+On 9 Dec 2026 `offset_m.py` was changed so that a rerun needs no code edit:
+- its bands now default to Pete's 10 / 25 / 50 % (draft 0014, B2);
+- `OFFSET_DT` (a JSON map of practice name to ΔT list) and `OFFSET_BANDS` override the defaults.
+
+Run 3 is meant for the ΔT values of practices other than trees (part 2 of the heat job: mulch, residue, irrigation; 0.3–3 °C). It was attempted on 9 Dec 2026 and stopped:
+- the cc4a-hazards dekad stage no longer resolved to a finished output;
+- another session was adding a Tmin stage there.
+
+The part 2 note uses run 2 instead, since m for a given ΔT does not depend on the practice.
