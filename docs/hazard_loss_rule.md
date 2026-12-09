@@ -1,10 +1,10 @@
 # The general rule for hazard loss
 
-*Working note, first written 21 Nov 2026, updated 22 Nov 2026; heat rule replaced 23 Nov 2026 (v2) and put in Lobell's log-yield form 24 Nov 2026 (v2.1). Source `S-CC4A-NOTE1` in `data/sources.csv`. This is a referenced heuristic with low confidence, derived for maize and applied to all crops until crop-specific deep dives (`data/deep_dive_log.csv`) are done.*
+*Working note, first written 21 Nov 2026, updated 22 Nov 2026; heat rule replaced 23 Nov 2026 (v2) and put in Lobell's log-yield form 24 Nov 2026 (v2.1). Source `S-CC4A-NOTE1` in `data/sources.csv`. This is a referenced heuristic with low confidence, derived for maize and applied to all crops (heat: cereals only since 9 Dec 2026, decision 0013) until crop-specific deep dives (`data/deep_dive_log.csv`) are done.*
 
 `tables/hazard_loss.csv` holds the yield loss per commodity, hazard and stress level, as a percentage of normal-season yield with no practice. Since decision 0002 (proposed) the loss function is the primary record and the tier losses are derived from it by `build.py`:
 
-- `data/loss_functions.csv`: one function per commodity and hazard (form, metric, central, low and high parameters, basis, evidence). Only the `general` rows are filled; they hold the rules below and apply to every crop until crop rows are accepted.
+- `data/loss_functions.csv`: one function per commodity and hazard (form, metric, central, low and high parameters, basis, evidence). The `general` rows hold the rules below. For drought they apply to every crop until its own row is accepted; for heat they apply to cereals only, and other crops without their own heat row have no heat loss estimate yet, which is a gap, not a zero (decision 0013).
 - `data/hazard_loss_rule.csv`: per commodity (now only `general`), the hazard values of seasons in each tier: the band and the point the central value is taken at.
 - `data/rule_parameters.csv`: the one global constant, `drought_zero_yield_at`.
 

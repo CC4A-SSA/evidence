@@ -45,9 +45,10 @@ loss_form,exposure_days,,,"Heat: loss = sum over temperature bins of b_i x days 
 loss_form,piecewise,,,"Heat: loss = 0 below a break point, b x (window mean temperature - break) above it, capped at 100 %; metric_base_c is the break point (Tack et al. 2017; decision 0005)."
 loss_form,none,,,No loss from this hazard for this crop (evidence of no effect).
 loss_form,deferred_perennial,,,Not computed yet: a perennial whose losses lag and carry over between years; needs a multi-season metric.
+loss_form,deferred_evidence,,,"Not computed yet: the crop has no heat function that may be used. The maize-based general rule is for cereals only (decision 0013); waiting for the crop's own evidence, a proxy from a close crop, or a crop model."
 loss_basis,own,,,Parameters from evidence for this crop.
 loss_basis,proxy,,,"Parameters borrowed from another crop (proxy_commodity), for the reason in the note."
-loss_basis,general,,,"The general rule, derived for maize and applied to this crop."
+loss_basis,general,,,"The general rule, derived for maize and applied to this crop. Heat: cereals only (decision 0013)."
 loss_basis,deferred,,,No parameters yet.
 review_status,Pending expert review,,,Proposed; not yet reviewed.
 review_status,accepted,,,Accepted for use.

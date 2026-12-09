@@ -1,6 +1,6 @@
 # 0002 Yield loss as a function per crop; stress-tier losses derived from it
 
-**Status:** Accepted, 25 Nov 2026 (table layout). Direction agreed on 24 and 25 Nov 2026: "yearly loss would be better for both hazards", and "function primary", with moderate, severe and extreme losses derived from the function. The per-crop parameter values are not yet in the tables and are Pending expert review. Builds on decision 0001 (as amended 24 Nov 2026). Amended 25 Nov 2026: one high drought parameter (the zero-yield line) for all crops (see Amendment).
+**Status:** Accepted, 25 Nov 2026 (table layout). Direction agreed on 24 and 25 Nov 2026: "yearly loss would be better for both hazards", and "function primary", with moderate, severe and extreme losses derived from the function. The per-crop parameter values are not yet in the tables and are Pending expert review. Builds on decision 0001 (as amended 24 Nov 2026). Amended 25 Nov 2026: one high drought parameter (the zero-yield line) for all crops (see Amendment). Point 4 (heat) superseded on 9 Dec 2026 for non-cereals: the maize-based general heat rule applies to cereals only (decision 0013).
 
 ## Context
 
@@ -18,7 +18,7 @@ Binning them into tiers throws information away, and the tier losses had to be b
 3. **Tier losses are derived, not compiled.** `build.py` evaluates each crop's function at the hazard values of seasons in each tier: median for the central value, 25th and 75th percentiles for low and high, and the high value with the high parameter. The two can never disagree, and tier losses are rebuilt whenever tier edges or hazard metrics change.
 4. **Crops without their own evidence borrow a parameter**, not a whole loss table:
    - **Drought:** ky from the nearest crop with one (pea for lentil and chickpea; sweet potato for cassava, yam and taro; cotton for jute; safflower for other oil crops).
-   - **Heat:** Lobell's k at each crop's own threshold from `cc4a-hazards`.
+   - **Heat:** Lobell's k at each crop's own threshold from `cc4a-hazards`. **Superseded 9 Dec 2026 (decision 0013):** cereals only; the 23 other crops have no heat function until they get their own evidence, a proxy from a close crop, or a crop model.
    - **Zero heat loss** for cassava (evidence: no heat effect at African temperatures), and for yam and taro by proxy.
 5. **Perennials** (coffee, cocoa, tea, oil palm, coconut, rubber, and heat for banana, plantain and the fruit crops) are `deferred`. Their losses lag and carry over between years, so they need a multi-season metric. Until then, no loss is computed for them, and the deep-dive log records it.
 6. **Hazard metrics may change** where something works better: a water-balance index in place of rainfall against a requirement, and degree days in place of hot-day counts. That is for the hazard pipeline (`cc4a-hazards`). The function's `metric` column names what each parameter applies to.

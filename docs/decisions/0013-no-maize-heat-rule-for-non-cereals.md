@@ -1,0 +1,79 @@
+# 0013 The maize-based heat rule is for cereals only
+
+**Status:** Ruling by Pete, 9 Dec 2026; the marking below is Draft, 9 Dec 2026, Pending expert review. Supersedes the heat bullet of decision 0002, point 4, for every crop outside the cereal group. Drafted by stream B at the orchestrator's request. The orchestrator checked Pete's words in the session where he typed them (9 Dec 2026, 07:26–07:34 UTC). It changes no parameter value; it withdraws the general heat parameters from 23 crops.
+
+## Context
+
+Decision 0002, point 4, let crops without their own heat evidence borrow "Lobell's k at each crop's own threshold". In `data/loss_functions.csv` that is basis `general`, proxy `maize`: k = 0.01 per degree day above the crop's moderate threshold (0.017 in a drought season), from African maize trials (Lobell et al. 2011; E-0006, E-0007). On main at a46a00c, 29 crops carried it: 6 cereals and 23 others.
+
+Pete ruled on 9 Dec 2026:
+
+1. "We cannot use a general rule based on maize for yield-loss function for other crops this would be incorrect."
+2. "it adjust the yield loss to that of maize, we could use this for cereals perhaps, but not very different crops"
+3. "unless we really cannot find another information.....perhaps we could use crop model to simulate yield losses"
+
+The evidence agrees that heat response is crop-specific, in threshold, slope and shape:
+
+- In US county yields, the temperature above which yields fall differs by crop: 29 °C for maize, 30 °C for soybean and 32 °C for cotton (Schlenker and Roberts 2009, abstract).
+- In the same African country panel, the low-fertiliser slope per degree day above 30 °C is −0.00130 for groundnut against −0.000234 (not significant) for maize (Schlenker and Lobell 2010, supplement Table A3; crop scan F-0001, F-0004).
+- Groundnut seed yield in controlled environments falls steeply above about 32/22 °C: −14 % at 36/26 °C, −59 % at 40/30 °C, −90 % at 44/34 °C (Vara Prasad et al. 2003, abstract; F-0083). That is a different curve from maize's.
+- Global sensitivity to mean warming is −7.4 % per °C for maize and −3.1 % per °C (not significant) for soybean (Zhao et al. 2017; F-0009, F-0080).
+
+## Decision
+
+### Pete's ruling
+
+1. **The `general` heat rule applies to cereals only.** It may stand in for a cereal without its own row: barley, small millet, other cereals, pearl millet, sorghum and wheat (commodity group `cereal` in `data/commodities.csv`). Maize keeps its own row. Rice keeps its own row (decision 0005).
+2. **It may not be used for any other crop.** That covers 23 crops: common bean, chickpea, cowpea, groundnut, lentil, other pulses, pigeon pea, soybean; other oil crops, rapeseed, sesame, sunflower; cotton, other fibre crops; sugar beet, sugarcane; onion, tomato, vegetables; potato, sweet potato; tobacco; rest of crops.
+3. **Order of fallback for those 23:** the crop's own evidence first; then, if none, a parameter from a close crop (not maize, unless the crop is a cereal); then, only if neither exists, a crop model run in a separate session.
+
+### How the 23 rows are marked while open (Pending expert review)
+
+4. **Form `deferred_evidence`** (new level of `loss_form` in `data/definitions.csv`): no loss is computed, as for perennials, but for a different reason. The crop needs a heat function, has none that may be used, and is waiting for its own evidence, a proxy or a crop model.
+5. **Basis `deferred`** (existing level: no parameters yet). `proxy_commodity` is empty. `param_central`, `param_low` and `param_high` are empty. `evidence_ids` is empty, because no evidence stands behind a parameter. `confidence` stays `low`, `status` stays `Pending expert review`.
+6. **The note keeps the leads** each row already had (for example chickpea F-0062, potato F-0119), and starts with "No heat function: the maize-based general rule is not used for this crop (decision 0013)."
+7. **`build.py`** skips `deferred_evidence` rows when it derives `tables/hazard_loss`, exactly as it skips `deferred_perennial`. So the 23 crops have no heat rows in `tables/hazard_loss` until they get a function. Drought rows are unchanged.
+8. **The `general` row stays.** `build.py --check` needs the general heat rows, and the 6 cereals still use it. Its note, and the notes of the three general heat bands in `data/hazard_loss_rule.csv`, now say "applied to cereals" instead of "applied to all crops".
+
+### What `build.py --check` should enforce (proposal for the orchestrator; Pending expert review)
+
+9. A `loss_functions` heat row with basis `general` must be for commodity `general` or for a crop in commodity group `cereal`.
+10. A row with form `deferred_evidence` must have basis `deferred`, empty parameters and an empty `proxy_commodity`.
+11. A heat row with basis `proxy` must name `proxy_commodity`, and that crop must have a row with basis `own`. (A proxy of a proxy hides where the number came from.)
+12. The existing check "no rows derived" must skip `deferred_evidence`, as it skips `deferred_perennial`. That skip is in this commit, because without it the build fails; the checks in points 9–11 are left to the orchestrator.
+
+## Consequences
+
+- **Avoided-loss runs (decision 0004)** get no heat loss for the 23 crops until they are filled. That is a known gap, not a zero: anything that reads `tables/hazard_loss` must treat a missing (commodity, heat) pair as "no estimate". Outputs for those crops should say heat loss is not included.
+- The gap is temporary. Stream B searches for crop-specific evidence for the 23 (orchestrator ask C, 9 Dec 2026) and sorts them into: usable own evidence, a defensible proxy from a close crop, or nothing. Only the last group goes to a crop model.
+- Drought is not affected. Decision 0002's drought transfers (pea for lentil and chickpea, and so on) borrow a crop's own ky, not maize's.
+- Cassava, other roots and yam keep their deliberate zero (`none`); it rests on cassava evidence, not on maize.
+
+## Cereals that already have better evidence (proposal, not applied)
+
+The 24 Nov crop scan graded three cereals A for heat with African data the table does not use yet. Sorghum and pearl millet k are already open with Pete; nothing here changes them.
+
+| Crop | Evidence | What it is | Fit to `exp_dd` |
+|---|---|---|---|
+| Sorghum | Schlenker and Lobell 2010, supplement Table A3 (F-0002, F-0007) | Change in log yield per degree day above 30 °C, country FAO yields 1961–2002: −0.00170 in low-fertiliser countries (p < 0.01), −0.00624 in South Africa and Zimbabwe (p < 0.05) | Same form as Lobell 2011, but country yields and season-long degree days. The low-fertiliser slope is about one sixth of k = 0.01 |
+| Millet (pearl and finger together, as FAO reports them) | Same table (F-0003, F-0008) | −0.00116 low-fertiliser (p < 0.01); −0.00260 high-fertiliser (not significant) | As for sorghum |
+| Wheat | Shew et al. 2020 (F-0014) | −12.5 % yield per extra 24 hours above 30 °C, 71 dryland cultivars at 17 sites in South Africa, 1998–2014 | Exposure hours, not degree days; needs hourly exposure from the pipeline, or a conversion |
+
+Proposal (Pending expert review): the Schlenker and Lobell low-fertiliser slopes become the low parameter, or a low-input variant, for sorghum and millet. That answers decision 0002's open question on low-input farms for these two crops. Wheat gets its own row once the pipeline can count hours above 30 °C. None of this is applied.
+
+## Open
+
+- Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.
+- The proxy rules for the 23 (which close crop, and how close is close enough). Stream B proposes them after the search; each needs Pete's yes.
+- The crop model set-up (which model, which crops, what output becomes `k`): a separate session, only for crops with nothing usable.
+
+## References
+
+- Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
+- Schlenker W, Lobell DB (2010). Robust negative impacts of climate change on African agriculture. *Environmental Research Letters* 5(1): 014010. <https://doi.org/10.1088/1748-9326/5/1/014010>
+- Schlenker W, Roberts MJ (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *Proceedings of the National Academy of Sciences* 106(37): 15594-15598. <https://doi.org/10.1073/pnas.0906865106>
+- Shew AM, Tack JB, Nalley LL, Chaminuka P (2020). Yield reduction under climate warming varies among wheat cultivars in South Africa. *Nature Communications* 11: 4408. <https://doi.org/10.1038/s41467-020-18317-8>
+- Vara Prasad PV, Boote KJ, Allen LH, Thomas JMG (2003). Super-optimal temperatures are detrimental to peanut (*Arachis hypogaea* L.) reproductive processes and yield at both ambient and elevated carbon dioxide. *Global Change Biology* 9(12): 1775-1787. <https://doi.org/10.1046/j.1365-2486.2003.00708.x>
+- Zhao C, Liu B, Piao S, Wang X, Lobell DB, Huang Y, et al. (2017). Temperature increase reduces global yields of major crops in four independent estimates. *Proceedings of the National Academy of Sciences* 114(35): 9326-9331. <https://doi.org/10.1073/pnas.1701762114>
+
+All DOIs checked against Crossref on 9 Dec 2026. The crop scan F-numbers refer to `crop_response_evidence.csv` in OneDrive `Technical Development/Adaptation & Production Benefits/Crop loss response evidence/`.

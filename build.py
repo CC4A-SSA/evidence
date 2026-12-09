@@ -85,13 +85,13 @@ def hazard_loss(functions, bands, heat_moderate=None):
     A function with its own metric_base_c (decision 0005, option B) counts exposure from that base,
     so it needs its own bands in that base; it falls back to the general bands (counted from each
     crop's heat_moderate_c) only when metric_base_c is empty or equals the crop's heat_moderate_c.
-    Deferred functions (perennials) produce no rows. Formulas: docs/hazard_loss_rule.md."""
+    Deferred functions (perennials; non-cereal heat rows with no function, decision 0013) produce no rows. Formulas: docs/hazard_loss_rule.md."""
     by = {}
     for b in bands:
         by.setdefault((b["commodity"], b["hazard"]), []).append(b)
     rows = []
     for f in functions:
-        if f["form"] == "deferred_perennial":
+        if f["form"] in ("deferred_perennial", "deferred_evidence"):   # decision 0013
             continue
         tiers = by.get((f["commodity"], f["hazard"]))
         base = f.get("metric_base_c", "")
@@ -217,7 +217,7 @@ def check(folder):
         if ("general", h) not in series:
             errs.append(f"hazard_loss: the general {h} rows are missing")
     for f in t["loss_functions"]:
-        if f["form"] in ("deferred_perennial", "none"):
+        if f["form"] in ("deferred_perennial", "deferred_evidence", "none"):
             continue
         lo, c, hi = num(f["param_low"]), num(f["param_central"]), num(f["param_high"])
         if None in (lo, c, hi) or not lo <= c <= hi:
