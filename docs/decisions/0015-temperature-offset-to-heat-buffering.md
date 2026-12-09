@@ -81,7 +81,15 @@ Where it does not work yet:
 - A THI-based route for animals would follow the same logic as point 1: lower THI under shade, applied through a THI-to-output loss function.
 - That needs stream B to adopt a livestock heat function first. Until then, G2.1 heat stays on direct animal-output evidence (step 1: low, direction only).
 
-**7. Direction can be negative.** If a practice raises the relevant temperature, DD_T > DD_C and m < 0. Examples:
+**7. The rule covers the air or canopy temperature effect only. Soil-cover practices get no model-based heat m.**
+
+- The crop models in reach drive heat damage from the weather file's air temperature: DSSAT, APSIM, ORYZA and AquaCrop. In those models, mulch, residue, tillage, biochar and rice water management act only through soil water.
+- A model m for those practices in hot years would therefore be drought buffering, and would double count next to the drought m. The source for this is the crop-model heat-loss scoping note of 9 Dec 2026, Part B, in OneDrive: `Adaptation & Production Benefits/Crop model heat loss/2026-12-09 crop-model heat loss scoping.md`.
+- One published APSIM study for southern Africa (Rusinamhodzi et al. 2025, E-1158) found exactly this. No-till with mulch did not offset the warming loss to maize, because the loss came through temperature.
+- Shade is the exception. Some models compute the temperature under trees: DynACof for coffee canopy temperature, Hi-sAFe for agroforestry. Even so, the recommended route for C3.1, C3.2, C3.3 and G2.1 is this rule: take the measured cooling under trees, convert it to fewer degree days, and apply the project's own loss function.
+- Soil-cover practices (C2.1, C2.2, C2.3) keep only direct field evidence, such as canopy cooling measured under the practice. Their soil-temperature effects are excluded (point 3).
+
+**8. Direction can be negative.** If a practice raises the relevant temperature, DD_T > DD_C and m < 0. Examples:
 
 - AWD drying during flowering raises canopy and panicle temperature (E-1080, E-1103).
 - Residue in a hot, wet season can raise soil temperature.
@@ -112,6 +120,7 @@ A small table for stream A2 to fill, with each row linked to evidence_register r
 - Dong X, Zhang T, Yang X, Li T, Li X (2023) Rice yield benefits from historical climate warming to be negated by extreme heat in Northeast China. International Journal of Biometeorology 67:835-846. https://doi.org/10.1007/s00484-023-02458-8 (E-0540)
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011) Nonlinear heat effects on African maize as evidenced by historical yield trials. Nature Climate Change 1:42-45. https://doi.org/10.1038/nclimate1043 (E-0006)
 - Niether W, Jacobi J, Blaser WJ, Andres C, Armengot L (2020) Cocoa agroforestry systems versus monocultures: a multi-dimensional meta-analysis. Environmental Research Letters 15:104085. https://doi.org/10.1088/1748-9326/abb053 (E-0116)
+- Rusinamhodzi L, Berre D, Thierfelder C, Ridaura SL, Corbeels M (2025) Modelling the climate change adaptation potential of no-tillage maize systems in southern Africa. Mitigation and Adaptation Strategies for Global Change 30(5):36. https://doi.org/10.1007/s11027-025-10223-y (E-1158; abstract read)
 - Schlenker W, Roberts MJ (2009) Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. Proceedings of the National Academy of Sciences 106:15594-15598. https://doi.org/10.1073/pnas.0906865106
 - Sida TS, Baudron F, Kim H, Giller KE (2018) Climate-smart agroforestry: Faidherbia albida trees buffer wheat against climatic extremes in the Central Rift Valley of Ethiopia. Agricultural and Forest Meteorology 248:339-347. https://doi.org/10.1016/j.agrformet.2017.10.013 (E-1010)
 - Siebert S, Webber H, Zhao G, Ewert F (2017) Heat stress is overestimated in climate impact studies for irrigated agriculture. Environmental Research Letters 12:054023. https://doi.org/10.1088/1748-9326/aa702f
