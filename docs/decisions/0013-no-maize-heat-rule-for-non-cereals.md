@@ -57,7 +57,7 @@ The 24 Nov crop scan graded three cereals A for heat with African data the table
 | Crop | Evidence | What it is | Fit to `exp_dd` |
 |---|---|---|---|
 | Sorghum | Schlenker and Lobell 2010, supplement Table A3 (F-0002, F-0007) | Change in log yield per degree day above 30 °C, country FAO yields 1961–2002: −0.00170 in low-fertiliser countries (p < 0.01), −0.00624 in South Africa and Zimbabwe (p < 0.05) | Same form as Lobell 2011, but country yields and season-long degree days. The low-fertiliser slope is about one sixth of k = 0.01 |
-| Millet (pearl and finger together, as FAO reports them) | Same table (F-0003, F-0008) | −0.00116 low-fertiliser (p < 0.01); −0.00260 high-fertiliser (not significant) | As for sorghum |
+| Millet (pearl and finger together, as FAO reports them) | Same table (F-0003) | −0.00116 low-fertiliser (p < 0.01); no high-fertiliser estimate, because millet is not grown in South Africa and Zimbabwe (SI section 2.2) | As for sorghum |
 | Wheat | Shew et al. 2020 (F-0014) | −12.5 % yield per extra 24 hours above 30 °C, 71 dryland cultivars at 17 sites in South Africa, 1998–2014 | Exposure hours, not degree days; needs hourly exposure from the pipeline, or a conversion |
 
 Proposal (Pending expert review): the Schlenker and Lobell low-fertiliser slopes become the low parameter, or a low-input variant, for sorghum and millet. That answers decision 0002's open question on low-input farms for these two crops. Wheat gets its own row once the pipeline can count hours above 30 °C. None of this is applied.
