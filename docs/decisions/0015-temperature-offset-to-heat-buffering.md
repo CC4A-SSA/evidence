@@ -85,7 +85,7 @@ Where it does not work yet:
 
 - The crop models in reach drive heat damage from the weather file's air temperature: DSSAT, APSIM, ORYZA and AquaCrop. In those models, mulch, residue, tillage, biochar and rice water management act only through soil water.
 - A model m for those practices in hot years would therefore be drought buffering, and would double count next to the drought m. The source for this is the crop-model heat-loss scoping note of 9 Dec 2026, Part B, in OneDrive: `Adaptation & Production Benefits/Crop model heat loss/2026-12-09 crop-model heat loss scoping.md`.
-- One published APSIM study for southern Africa (Rusinamhodzi et al. 2025, E-1158) found exactly this. No-till with mulch did not offset the warming loss to maize, because the loss came through temperature.
+- One published APSIM study for southern Africa illustrates the limit (Rusinamhodzi et al. 2025, E-1158). No-till with mulch did not offset the warming loss to maize. That shows only that the soil-water route does not offset losses that come through temperature. The model cannot cool the canopy, so the study says nothing about whether mulch or residue cools the crop. It must not turn a C2.1 or C2.2 heat cell into "cannot buffer".
 - Shade is the exception. Some models compute the temperature under trees: DynACof for coffee canopy temperature, Hi-sAFe for agroforestry. Even so, the recommended route for C3.1, C3.2, C3.3 and G2.1 is this rule: take the measured cooling under trees, convert it to fewer degree days, and apply the project's own loss function.
 - Soil-cover practices (C2.1, C2.2, C2.3) keep only direct field evidence, such as canopy cooling measured under the practice. Their soil-temperature effects are excluded (point 3).
 
