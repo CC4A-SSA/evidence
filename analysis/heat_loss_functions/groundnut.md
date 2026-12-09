@@ -61,13 +61,97 @@ Our basis is sine degree days from offset-corrected Tmin and Tmax, summed over t
 
 **Route B: use Sembene's own base, 35 °C** (recommended form, Pending expert review).
 - `exp_dd`, `metric_base_c` 35, sine degree days over the season (onset to maturity, which matches the fixed 10 June to 20 November window).
-- k 0.025, low 0.0015 and high 0.0485 (± 1.96 SE). The specification with a field-quality proxy and year effects gives 0.045, inside that range.
+- k 0.025, low 0.0015 and high 0.0485 (± 1.96 SE). The specification with a field-quality proxy gives 0.0453, inside that range. *(Corrected 9 Dec 2026: Table A.1 lists person fixed effects only; the text mentions year effects, but the table does not show them.)*
 - It follows the source's construction, as the Lobell decision does for maize (0014 point 9). The cc4a-hazards cube already stores degree days at 35 °C, so **no new pipeline output is needed**.
 
 **Absolute-level check (stream B's arithmetic, crude):**
-- Applied as a loss against zero heat, k 0.025 predicts mean losses of 53 % in 2019 (29.8 degree days) and 27 % in 2020 (12.8). So 2019 yields would be about 36 % below 2020's.
-- The paper's own summary table has household yields 12 % lower in 2019 (611 against 692 kg/ha). That contrast implies about 0.007 per degree day. It is crude: rainfall, prices and inputs also differed between the years.
+- Applied as a loss against zero heat, k 0.025 predicts mean losses of 53 % in 2019 (29.8 degree days) and 27 % in 2020 (12.8). So 2019 yields would be about 36 % below 2020's. *(Corrected 9 Dec 2026: 34.6 %, from exp(−0.025 × 16.98) − 1; see the check below.)*
+- The paper's own summary table has household yields 12 % lower in 2019 (611 against 692 kg/ha). That contrast implies about 0.007 per degree day. It is crude: rainfall, prices and inputs also differed between the years. *(Corrected 9 Dec 2026: this compared household yields with the person-level estimate. Level for level, the raw table implies 0.001 to 0.007; see the check below.)*
 - So the paper's marginal effect, read as an absolute loss, probably overstates. The same caution applies to every slope read as a loss against zero heat (0014 point 9, finding 4).
+
+### Check of the yield-table argument (orchestrator, 9 Dec 2026; verified by stream B)
+
+The orchestrator read the paper's pages 2–7 independently, in the same narrow scope. Stream B checked every number below against the same file on 9 Dec 2026 and redid the arithmetic. All confirmed. Pending expert review.
+
+**Published estimates** (log yield on degree days above 35 °C; hourly ERA5-Land, 10 June to 20 November):
+
+| Table | Level | Estimate (SE) | Notes |
+|---|---|---|---|
+| 3 | person (fixed effects) | −0.025 (0.012) | main estimate; 95 % interval −0.0485 to −0.0015 |
+| 5 | household | −0.032 (0.010) | |
+| 5 | field (village effects) | −0.029 (0.010) | |
+| A.1 | person, with NDVI field-quality proxy | −0.0453 (0.0133) | lists person fixed effects only; the text mentions year effects, the table does not show them |
+| A.3 | household / field, with NDVI proxy | −0.0425 (0.0111) / −0.041 (0.008) | |
+| A.5 | station-based degree days (ANACIM daily Tmax): person / household / field | −0.0029 / −0.0021 / −0.0025 | |
+| 3 | person: degree days × standardised rainfall | −0.015 (0.006) | |
+
+**The paper's summary table (Table 1):**
+
+| Level | 2019 mean yield (kg/ha) | 2020 mean yield (kg/ha) |
+|---|---|---|
+| household | 611 | 692 |
+| person | 715 | 739 |
+| field | 734 | 747 |
+
+- Village mean degree days: 29.78 (SD 24.27) in 2019, 12.8 (SD 10.33) in 2020.
+- Difference: ΔDD = 29.78 − 12.8 = **16.98**.
+
+**Predicted 2019 against 2020, from heat alone** (exp(−k × ΔDD) − 1):
+
+| k | Predicted |
+|---|---|
+| 0.025 | exp(−0.4245) − 1 = **−34.6 %** |
+| 0.032 | −41.9 % |
+| 0.029 | −38.9 % |
+| 0.01 | −15.6 % |
+
+**Observed** (Y2019 / Y2020 − 1), and the implied rate k = ln(Y2020 / Y2019) / 16.98:
+
+| Level | Observed | Implied k |
+|---|---|---|
+| household | 611 / 692 − 1 = −11.7 % | ln(692 / 611) / 16.98 = 0.1245 / 16.98 = **0.0073** |
+| person | 715 / 739 − 1 = −3.2 % | 0.0330 / 16.98 = **0.0019** |
+| field | 734 / 747 − 1 = −1.7 % | 0.0176 / 16.98 = **0.0010** |
+
+- The earlier "about 0.007" used household yields against the person-level estimate. Matched level for level, the raw table implies **0.001 to 0.007**.
+
+**What the check can and cannot show:**
+- It is a difference of raw yearly means. It controls for nothing:
+  - not rainfall;
+  - not inputs (fertiliser and spending rose in 2020);
+  - not the changing sample (persons 1,970 → 2,369; households 806 → 740).
+- The model carries rainfall, rainfall squared and degree days × rainfall (−0.015 at person level). So its heat effect depends on rain: about −0.010 one SD below mean rainfall, −0.025 at the mean, −0.040 one SD above.
+  - If 2019 was drier than 2020, the model and the raw means can both hold. The paper gives no rainfall by year.
+- So the check **neither confirms nor refutes 0.025**. It only shows that the unadjusted year gap is much smaller than heat alone would predict.
+
+**What 1 % is, if adopted:**
+- A judgement, not a value derived from the yield table.
+- It is below the published point estimate and inside its 95 % interval, 1.25 SE from it ((0.025 − 0.01) / 0.012).
+- It equals the model's own heat effect in a season 1 SD drier than average.
+- It gives absolute losses that look more plausible against observed yields:
+  - k 0.01: 12.0 % at 12.8 degree days, 25.8 % at 29.8.
+  - k 0.025: 27.4 % and 52.5 %. That would class an ordinary 2019 season as extreme under the 10 / 25 / 50 bands.
+
+**Also logged:**
+- The interaction's sign is opposite to Lobell's: here heat hurts more in wetter seasons. That matters for the hot-dry rule (0002 point 7 raises k under drought).
+- Two survey years only. Identification comes from within-person change across those two years.
+- ERA5-Land at 0.1° has no bias correction; our cube uses offset-corrected CHIRTS-ERA5.
+- The coefficient is a marginal effect. Reading it as a loss against a zero-heat yield is our extrapolation.
+
+**Candidate row (proposed; Pending expert review; awaiting Pete's reconfirmation with these corrected facts):**
+
+| Field | Value |
+|---|---|
+| form | `exp_dd` |
+| metric_base_c | 35 °C |
+| metric | season sine degree days (onset to maturity; matches the paper's fixed window) |
+| k central | 0.01 |
+| k low | 0.0015 |
+| k high | to be decided: 0.025 (the published estimate) or 0.0485 (its upper 95 % bound) |
+| basis | own |
+| evidence | E-0691 (and E-0689 to E-0692 as context) |
+| confidence | low |
+| `loss_functions` | not changed |
 
 **Level caution:** a 35 °C threshold is very sensitive to the temperature level. ERA5-Land and offset-corrected CHIRTS-ERA5 may differ by a degree or more in the Groundnut Basin, and no comparison has been made. Before route B is used, compare the cube's degree days above 35 °C with Sembene's village means for 2019 and 2020, once the Sahel cube covers Senegal.
 
