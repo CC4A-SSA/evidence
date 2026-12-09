@@ -58,7 +58,7 @@ evidence_register,value,number,no,,"The number reported, where there is one."
 evidence_register,value_low,number,no,,Lower bound reported.
 evidence_register,value_high,number,no,,Upper bound reported.
 evidence_register,unit,text,no,,"What the value is, e.g. percent yield change, response ratio, percent yield loss."
-evidence_register,evidence_type,text,yes,meta_analysis | synthesis | primary_study | own_analysis | expert_judgement,"meta_analysis, synthesis, primary_study, own_analysis or expert_judgement."
+evidence_register,evidence_type,text,yes,meta_analysis | synthesis | primary_study | own_analysis | simulation | expert_judgement,"meta_analysis, synthesis, primary_study, own_analysis or expert_judgement."
 evidence_register,region,text,yes,sub_saharan_africa | africa | global,Where the evidence is from.
 evidence_register,season_basis,text,yes,all_seasons | normal_seasons | stress_seasons | split_by_condition | not_stated,"Whether the source reports all seasons together, normal seasons or stress seasons."
 evidence_register,n_studies,number,no,,"Number of studies behind the finding, where reported."
