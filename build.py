@@ -84,7 +84,8 @@ def hazard_loss(functions, bands, heat_moderate=None):
       exp_dd, linear_dd:     low at the 25th percentile, central at the median, high at the 75th
     A function with its own metric_base_c (decision 0005, option B) counts exposure from that base,
     so it needs its own bands in that base; it falls back to the general bands (counted from each
-    crop's heat_moderate_c) only when metric_base_c is empty or equals the crop's heat_moderate_c.
+    crop's heat_moderate_c) only when metric_base_c is empty or equals the crop's heat_moderate_c
+    (for a proxy row: the proxy crop's heat_moderate_c, since the row counts from the proxy's base).
     Deferred functions (perennials; non-cereal heat rows with no function, decision 0013) produce no rows. Formulas: docs/hazard_loss_rule.md."""
     by = {}
     for b in bands:
@@ -96,6 +97,9 @@ def hazard_loss(functions, bands, heat_moderate=None):
         tiers = by.get((f["commodity"], f["hazard"]))
         base = f.get("metric_base_c", "")
         same_base = base == "" or (heat_moderate or {}).get(f["commodity"]) == float(base)
+        if not same_base and f.get("basis") == "proxy" and f.get("proxy_commodity"):
+            # a proxy row counts exposure from the proxy crop's base (decision 0013, pigeon pea by sorghum)
+            same_base = (heat_moderate or {}).get(f["proxy_commodity"]) == float(base)
         if not tiers and same_base:
             tiers = by.get(("general", f["hazard"]))
         if not tiers:
