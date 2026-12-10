@@ -4,7 +4,7 @@
 
 | Variable | Source |
 |---|---|
-| Rainfall | CHIRPS v3.0 daily |
+| Rainfall | CHIRPS v3.0 daily, the "rnl" version (five-day totals split into days with ERA5) |
 | Maximum and minimum temperature | CHIRTS-ERA5 daily, with the station correction below |
 | Solar radiation, humidity, wind | NASA POWER, or another stated source. Only because the two products above do not hold them. |
 
@@ -22,13 +22,13 @@ No other source is used for rainfall or temperature.
 - It is not right everywhere: about +2.9 °C in Kenya, +0.9 °C across East Africa, about +1 °C in Chad, Sudan, Uganda and Mozambique, and −2.1 °C in Namibia.
 - The difference is in the long-term level, not in the day-to-day weather or the trend.
 - The correction shifts each 5 km cell by one estimated offset. Maximum and minimum temperature are shifted by the same amount, so the daily range is kept.
-- **Use the corrected series, not the raw files.**
+- **Use corrected values, not the raw files.** Corrected = source − offset, for both maximum and minimum.
 
 ## Where the data are
 
 - Sources: the CGIAR Climate Data Hub copies of the Climate Hazards Center's files (Zarr on the Hugging Face Hub), pinned to one commit per run.
-- Corrected daily series exist so far for two areas: Kenya, and the Sahel belt from Senegal to Chad.
-- For sites elsewhere, ask Pete before running. The correction has to be built for the area first.
+- A daily copy of the source and one offset per cell exist so far for two areas: Kenya, and the Sahel belt from Senegal to Chad. There is no corrected daily file: the pipeline subtracts the offset when it builds its own tables, and a model run has to do the same.
+- For sites elsewhere, ask Pete before running. The daily values have to be extracted and the offset built for those cells first.
 
 ## Known limits
 
@@ -42,5 +42,6 @@ All pending expert review.
 ## References
 
 - Climate Hazards Center (2025). CHIRTS-ERA5. University of California, Santa Barbara. <https://doi.org/10.15780/G2F08J>
-- Funk C, et al. (2015). The climate hazards infrared precipitation with stations. Scientific Data 2: 150066. <https://doi.org/10.1038/sdata.2015.66>
+- Climate Hazards Center (2025). CHIRPS: rainfall estimates from rain gauge and satellite observations (version 3). University of California, Santa Barbara. <https://doi.org/10.15780/G2JQ0P>
+- Funk C, et al. (2015). The climate hazards infrared precipitation with stations. Scientific Data 2: 150066. <https://doi.org/10.1038/sdata.2015.66> (method paper of the earlier version 2)
 - Verdin A, et al. (2020). Development and validation of the CHIRTS-daily quasi-global high-resolution daily temperature data set. Scientific Data 7: 303. <https://doi.org/10.1038/s41597-020-00643-7>
