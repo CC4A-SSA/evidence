@@ -97,6 +97,25 @@ Proposal (Pending expert review): the Schlenker and Lobell low-fertiliser slopes
 - **Build rule (proposal for the orchestrator):** `build.py` derives tier losses for a function whose base differs from the crop's `heat_moderate_c` only from the crop's own bands, which pigeon pea does not have. Proposed: a `proxy` row may count from its proxy crop's base, using the bands that crop uses.
 - **Remaining deferred non-cereal heat rows: 22** (of the 23 in point 2).
 
+## Amendment, 10 Dec 2026: groundnut, sugarcane, rest of crops, and sorghum's rate (Pete)
+
+Pete's answers to stream B's questions B1 to B5, relayed by the orchestrator on 10 Dec 2026, which checked his words in the session where he typed them.
+
+- **Groundnut heat (B1):** "Wait for model run". No groundnut heat row: it stays `deferred_evidence` ("heat: no estimate") until the crop-model session's groundnut run can be set beside the Senegal number (Sembene et al. 2025, E-0691). The candidate row at base 35 °C (`analysis/heat_loss_functions/groundnut.md`) stays proposed, not adopted. No data change.
+- **Sugarcane heat:** "Wait for sweep". No sugarcane heat row, not even `none`, until the crop-model session's wide temperature sweep has run at more hot sites on pipeline weather. The earlier runs on NASA POWER weather are void (Pete: one climate dataset for all models, `docs/common_climate_data.md`). No data change.
+- **Rest of crops, composition (B3):** the Yu et al. 2020 supplement (CC BY 4.0, saved by the orchestrator on Pete's yes) defines SPAM2010 crop 42 as all other individual crops: spices, tree nuts, other sugar crops, mate and rubber, in 26 FAO item codes. The SPAM 2020 V1r2 file on disk has the same 42 class codes and no rubber class.
+  - **Rubber sits inside `rest_a`.** The `rubber` commodity has no MapSPAM class of its own. Any area-weighted output must count that area once, under `rest_of_crops` or under `rubber`, never both. Both rows' notes now say so. Today both heat rows are deferred, so no number is counted twice yet.
+  - **Mainly perennial trees and spices**, so decision 0006's perennial route fits better than an annual degree-day function. This supports option 2 of the two-routes proposal.
+  - **The FAO item names are not yet confirmed.** FAO's commodity definition pages return 404; the FAOSTAT item list is a file download, which needs Pete's yes. The names in the orchestrator's `SOURCE.md` are unconfirmed, and so is the share of each item.
+  - The standing ruling is unchanged: `rest_of_crops` heat stays uncovered until a solution is agreed.
+- **Sorghum window, count and rate (B4, B5); pigeon pea follows:** "Yes, 0.5 to 0.9" and "Curve, scaled rate".
+  - Heat is counted as sine degree days (hourly curve between daily Tmin and Tmax, as for maize) above 32.5 °C, from 0.5 to 0.9 of the crop cycle in whole dekads.
+  - k 0.025 (low 0.025, high 0.0425 under drought).
+  - **0.025 is a rescaling by stream B and the orchestrator, not a published rate:** the maize trial rate (0.01, whole season) divided by the window's 0.4 share of the cycle.
+  - Interim, low confidence, Pending expert review. No sorghum heat function has yet ordered observed yields (decision 0014, point 9). Placement caveat: a one-dekad shift changes 20–40 % of Sahel tiers.
+  - `pigeon_pea` heat (proxy sorghum) takes the same window, construction and rate.
+  - Both rows were changed in `data/loss_functions.csv` on 10 Dec 2026.
+
 ## Open
 
 - Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.
@@ -106,10 +125,11 @@ Proposal (Pending expert review): the Schlenker and Lobell low-fertiliser slopes
 ## References
 
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
+- Yu Q, You L, Wood-Sichra U, Ru Y, Joglekar AKB, Fritz S, Xiong W, Lu M, Wu W, Yang P (2020). A cultivated planet in 2010, Part 2: the global gridded agricultural-production maps. *Earth System Science Data* 12(4): 3545-3572. <https://doi.org/10.5194/essd-12-3545-2020> (supplement read via the orchestrator's record)
 - Schlenker W, Lobell DB (2010). Robust negative impacts of climate change on African agriculture. *Environmental Research Letters* 5(1): 014010. <https://doi.org/10.1088/1748-9326/5/1/014010>
 - Schlenker W, Roberts MJ (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *Proceedings of the National Academy of Sciences* 106(37): 15594-15598. <https://doi.org/10.1073/pnas.0906865106>
 - Shew AM, Tack JB, Nalley LL, Chaminuka P (2020). Yield reduction under climate warming varies among wheat cultivars in South Africa. *Nature Communications* 11: 4408. <https://doi.org/10.1038/s41467-020-18317-8>
 - Vara Prasad PV, Boote KJ, Allen LH, Thomas JMG (2003). Super-optimal temperatures are detrimental to peanut (*Arachis hypogaea* L.) reproductive processes and yield at both ambient and elevated carbon dioxide. *Global Change Biology* 9(12): 1775-1787. <https://doi.org/10.1046/j.1365-2486.2003.00708.x>
 - Zhao C, Liu B, Piao S, Wang X, Lobell DB, Huang Y, et al. (2017). Temperature increase reduces global yields of major crops in four independent estimates. *Proceedings of the National Academy of Sciences* 114(35): 9326-9331. <https://doi.org/10.1073/pnas.1701762114>
 
-All DOIs checked against Crossref on 9 Dec 2026. The crop scan F-numbers refer to `crop_response_evidence.csv` in OneDrive `Technical Development/Adaptation & Production Benefits/Crop loss response evidence/`.
+All DOIs checked against Crossref on 9 Dec 2026 (Yu et al. 2020 on 10 Dec 2026). The crop scan F-numbers refer to `crop_response_evidence.csv` in OneDrive `Technical Development/Adaptation & Production Benefits/Crop loss response evidence/`.

@@ -1,6 +1,6 @@
 # 0014 Severity tiers defined by predicted loss, not by the hazard
 
-**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below). Bands decided by Pete, 9 Dec 2026: 10 / 25 / 50 % (point 1). Maize degree-day basis decided by Pete, 9 Dec 2026: Lobell's basis (point 9). Sorghum heat keeps a wide, approximate flowering window, not whole season (Pete, 9 Dec 2026; interim; window definition proposed, not decided; point 9). Still open before this record leaves Draft: see "Before 0014 leaves Draft". Nothing in the tiers, the tables, loss_functions or cc4a-hazards has changed yet; the rebuild order is in point 10. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
+**Status:** Draft, 9 Dec 2026. Pending expert review. Direction confirmed by Pete, 9 Dec 2026 (see below). Bands decided by Pete, 9 Dec 2026: 10 / 25 / 50 % (point 1). Maize degree-day basis decided by Pete, 9 Dec 2026: Lobell's basis (point 9). Sorghum heat keeps a wide, approximate flowering window, not whole season (Pete, 9 Dec 2026). Window 0.5–0.9 of the crop cycle, sine degree days above 32.5 °C, rescaled rate k 0.025 (Pete, 10 Dec 2026; interim, low confidence; point 9). Pearl millet heat counted over the crop's own cycle (Pete, 10 Dec 2026; point 9). Still open before this record leaves Draft: see "Before 0014 leaves Draft". Nothing in the tiers or cc4a-hazards has changed yet. In loss_functions only the sorghum, pigeon pea and pearl millet heat rows changed (10 Dec 2026), with sorghum and pigeon pea tier bands of their own in hazard_loss_rule; the rebuild order is in point 10. Drafted by stream B at the orchestrator's request. It would amend decisions 0001 (tiers), 0002 point 3 (tier losses derived from the function) and 0009 sections 1–2 (heat day rule, compound class). The orchestrator checked Pete's words in the session where he typed them.
 
 **Direction confirmed (Pete, 9 Dec 2026, in the orchestrator session):** severity tiers come from predicted loss, not from per-crop hazard cut-offs. The hybrid of point 8 is not adopted. His words:
 
@@ -423,6 +423,7 @@ Today's metric (Tmax degree days over the heat window, k 0.01):
   - The Sahel yields therefore give no support to the heat-loss functions, on either basis.
 - **Recommendations (Pending expert review; Pete decides, base and rate together):**
   - **Pearl millet:** base 36 °C, season sine degree days, k 0.01 (as now, a lower bound). The window, onset +150 days or the calendar cycle, is still to be ruled.
+    - *Ruled 10 Dec 2026 (Pete):* "Crop cycle". Degree days above 36 °C over the crop's own cycle, not a fixed 150 days. The cycle will come from the cc4a-hazards season-fit maturity classes; until then the stopgap is a fixed 110 days (11 dekads, the pearl millet drought cycle), close to the calendar's Sahel median of 114 days (mean loss 9.3 % at k 0.01 on the calendar cycle, table above).
   - **Sorghum:** do not move to season-long degree days at k 0.01 and 32.5 °C. Either keep the heat-window sum, or lower the rate (k 0.01 is the maize trial rate, Lobell's GDD30+ spanning about 0–120 degree days), or raise the base.
     - *Ruled 9 Dec 2026 (Pete):* keep a flowering window, wide and approximate; not whole season. Window proposal and numbers in the sorghum sub-point below (after the flowering-weight sub-point).
   - **Pigeon pea:** inherits whatever sorghum gets (0013 amendment). Its own thresholds are 26 / 33 / 40 °C.
@@ -631,7 +632,7 @@ The whole-season basis stays decided until he says otherwise.
 - If expert review wants a flowering weight, W2 is the safer form: it changes the fewest tiers (5–10 %) and keeps heat outside flowering in play, as the drought trials need.
 - Before any weighting choice, deal with the larger issue: Kenyan county yields do not confirm the heat loss under any variant.
 
-**Sorghum: a wide, approximate flowering window (Pete, 9 Dec 2026; window definition proposed, not decided; Pending expert review).**
+**Sorghum: a wide, approximate flowering window (Pete, 9 Dec 2026; window, count and rate ruled 10 Dec 2026; interim, low confidence; Pending expert review).**
 
 *Ruling.* Pete, orchestrator session, 9 Dec 2026, asked to choose for sorghum heat (pigeon pea follows) between keeping a flowering window (recommended: today's method, marked interim) and lowering the rate, after whole-season degree days at the maize rate gave 37–43 % mean Sahel loss:
 
@@ -642,7 +643,24 @@ His sketch for maize, earlier the same day, shows what he means by wide and appr
 What is decided:
 - Sorghum is **not** moved to whole-season degree days.
 - Sorghum keeps a flowering window, defined widely and approximately. **Interim; Pending expert review.**
-- Still open: the window definition (proposed below), the rate, the base, and the degree-day construction (daily Tmax as today, or Lobell's sine day). The sorghum and pigeon pea rows in `loss_functions` stay as they are (today's metric) until Pete picks the definition.
+- ~~Still open: the window definition (proposed below), the rate, the base, and the degree-day construction.~~ **Ruled 10 Dec 2026** (Pete, relayed by the orchestrator, his words checked there): "Yes, 0.5 to 0.9" (window) and "Curve, scaled rate" (count and rate).
+  - Window: 0.5–0.9 of the crop cycle, whole dekads (floor of 0.5 C to ceiling of 0.9 C, C the calendar cycle in dekads).
+  - Count: sine degree days (hourly curve between daily Tmin and Tmax, as for maize) above 32.5 °C.
+  - Rate: k 0.025 (low 0.025, high 0.0425 under drought). **A rescaling by stream B and the orchestrator, not a published rate:** the maize trial rate k 0.01 (whole season) divided by the window's 0.4 share of the cycle, so a window holding all of a season's hot hours would give the maize loss.
+  - Interim, low confidence, Pending expert review. No sorghum heat function has yet ordered observed yields (Sahel ρ +0.009 for this window, below). Placement caveat kept: a one-dekad shift changes 20–40 % of Sahel tiers.
+  - Base 32.5 °C stays (decision 0009 section 5).
+  - Pigeon pea follows (proxy). Both rows changed in `data/loss_functions.csv` on 10 Dec 2026.
+  - **Tier bands of their own (`data/hazard_loss_rule.csv`, interim).** The general heat bands (Kenya maize, heat window) do not fit the new count: at k 0.025 they gave 19 / 65 / 92 % tier losses. The new bands are the p25, median and p75 of sine degree days in 0.5–0.9 of the cycle among Sahel season-years in each of today's tiers (T2 thresholds, heat window), sorghum-area weighted. Pigeon pea takes the same bands by proxy (its own exposure is not computed).
+
+    | Tier | Share of Sahel crop-area-years | Sine DD p25 / median / p75 | Tier loss, central (low–high) | Before (general bands, k 0.01) |
+    |---|---|---|---|---|
+    | moderate | 41.0 % | 1.3 / 4.1 / 9.2 | 10 % (3–32 %) | 8 % (5–20 %) |
+    | severe | 30.9 % | 5.5 / 9.5 / 15.5 | 21 % (13–48 %) | 34 % (19–65 %) |
+    | extreme | 6.9 % | 16.3 / 22.1 / 29.5 | 42 % (33–71 %) | 64 % (50–95 %) |
+
+    - The shares equal today's Sahel T2 tiers (point 9, Sahel results), a check on the tier code. Kenya is rarely hot (moderate in 6.3 % of season-years, median 0.9 DD; severe 0.5 %, median 10.4) and adds little area, so the bands are Sahel bands.
+    - Tiers still come from today's heat window while the loss counts 0.5–0.9 of the cycle, so the spread within a tier is wide (moderate 3–32 %). Replace the bands when the pipeline counts tiers in the new window or the loss-defined tiers of this record are adopted.
+    - Run: `sorghum_wide_window.py … bands-only` (10 Dec 2026, same stores as above).
 
 *Today's sorghum heat window, as a fraction of the cycle.*
 - The loss uses the cc4a-hazards crop-table window: from 4 dekads after the usual onset, 6 dekads long (days 40–100). It comes from the Concern (2017) stages "floral initiation, anthesis" to "blooming, soft dough" (decision 0007 there), rounded to dekads. It is the same number of days in every cell.
@@ -718,8 +736,8 @@ Kenya (0.55 Mha; 110-day cycle everywhere): sorghum rarely reaches 32.5 °C. Cur
 |---|---|---|---|---|
 | maize (own) | Lobell et al. 2011 (E-0006) | Hourly sine from Tmin and Tmax; sowing to 150 days; 30 °C | Daily Tmax minus 30; heat window | Construction and window. **Decided: Lobell's basis** |
 | general cereal rule (barley, wheat, small millet, other cereals) | Lobell et al. 2011, lent by decision 0002 | As maize | Daily Tmax above each crop's `heat_moderate_c`; heat window | Construction, window and base: k fitted at 30 °C is applied at other bases (decision 0005) |
-| sorghum (general k, base 32.5 °C) | Lobell et al. 2011; Schlenker and Lobell 2010 (F-0007) as cross-check: daily sine from Tmin and Tmax, whole growing season, country yields | As maize | Daily Tmax minus 32.5; heat window | Construction, window, base. **Sahel cube (9 Dec 2026):** season sine DD at 32.5 °C give 37–43 % mean loss at k 0.01, which is implausible. **Ruled (Pete, 9 Dec 2026): not moved to whole-season degree days; a flowering window is kept, wide and approximate. Interim, Pending expert review.** Proposed window: 0.5–0.9 of the calendar cycle in whole dekads (sorghum sub-point). Rate, base and construction still open |
-| pearl millet (general k, base 36 °C) | Lobell et al. 2011 | As maize | Daily Tmax minus 36; heat window | Construction, window, base. ~~Flag: on a sine day DD and loss would fall sharply.~~ **Checked on the Sahel cube (9 Dec 2026): they do not.** Season sine DD at 36 °C are 10–17, giving 9–15 % mean loss against 8.5 % today. Recommended: base 36 °C, season sine DD, k 0.01 |
+| sorghum (general k, base 32.5 °C) | Lobell et al. 2011; Schlenker and Lobell 2010 (F-0007) as cross-check: daily sine from Tmin and Tmax, whole growing season, country yields | As maize | Daily Tmax minus 32.5; heat window | Construction, window, base. **Sahel cube (9 Dec 2026):** season sine DD at 32.5 °C give 37–43 % mean loss at k 0.01, which is implausible. **Ruled (Pete, 9 Dec 2026): not moved to whole-season degree days; a flowering window is kept, wide and approximate. Interim, Pending expert review.** Proposed window: 0.5–0.9 of the calendar cycle in whole dekads (sorghum sub-point). **Ruled 10 Dec 2026 (Pete): 0.5–0.9 of the cycle, sine degree days, k 0.025 (rescaled, not published). Interim, low confidence; in `loss_functions`** |
+| pearl millet (general k, base 36 °C) | Lobell et al. 2011 | As maize | Daily Tmax minus 36; heat window | Construction, window, base. ~~Flag: on a sine day DD and loss would fall sharply.~~ **Checked on the Sahel cube (9 Dec 2026): they do not.** Season sine DD at 36 °C are 10–17, giving 9–15 % mean loss against 8.5 % today. Recommended: base 36 °C, season sine DD, k 0.01. **Ruled 10 Dec 2026 (Pete, "Crop cycle"): sine DD over the crop's own cycle; stopgap 110 days (11 dekads) until the season-fit maturity classes exist; in `loss_functions`** |
 | rice (own) | Dong et al. 2023 (E-0540) | Hourly degree days above 30 °C; fixed season 1 May to 30 Sep (about the whole season); 30 °C | Daily Tmax minus 30 in practice (the row's metric says hourly); heat window | Construction (in practice) and window |
 | groundnut (proposal) | Schlenker and Lobell 2010 (E-0689) | Daily sine from Tmin and Tmax; whole growing season (crop calendar); 30 °C; country yields | Proposal: degree days above 30 °C over the heat window, Tmax | Construction and window |
 | groundnut, high value (proposal) | Sembene et al. 2025 (E-0691) | Degree days above 35 °C over the growing season, ERA5; the temperature statistic is not seen | Converted to a 30 °C base by assumption | Construction unknown |
