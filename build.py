@@ -154,6 +154,68 @@ def build(out):
             " | ".join(levels(definitions, d["allowed"])) or d["allowed"], d["description"]] for d in dictionary])
 
 
+# ------------------------------------------------------------------ practices that make a loss worse (decision 0016)
+M_FLOOR = -0.75            # lowest m allowed unless at least two independent sites support more
+HARM_BINS = [("harm_high", -float("inf"), -0.625), ("harm_medium", -0.625, -0.375),
+             ("harm_low", -0.375, -0.125), ("none", -0.125, 0.0)]   # m in (lo, hi]; harm_high also takes the floor
+WITH_WITHOUT_BASIS = {"stress_seasons", "split_by_condition"}       # a with/without contrast under the hazard
+NOT_A_COMPARISON = {"expert_judgement"}
+
+
+def practice_loss(loss_pct, m):
+    """Loss with the practice (decision 0016): loss x (1 - m), between 0 and 100 %. A negative m (harm)
+    raises the loss but never above 100 %. In a hot_dry season each hazard's own m is applied first, then
+    the hazards combine as 1 - (1 - drought) x (1 - heat) (decision 0002 point 7; docs/hazard_loss_rule.md)."""
+    return min(100.0, max(0.0, loss_pct * (1 - m)))
+
+
+def harm_bin(m):
+    """The level a negative m bins to (decision 0016)."""
+    for level, lo, hi in HARM_BINS:
+        if lo < m <= hi:
+            return level
+    return None
+
+
+def harm_checks(t, definitions):
+    errs = []
+    harm_levels = {d["level"] for d in definitions if d["variable"] == "mitigation_potential" and d["level"].startswith("harm_")}
+    pct = {d["level"]: float(d["converts_to"].replace("%", "").strip()) for d in definitions
+           if d["variable"] == "mitigation_potential" and d["converts_to"]}
+    if any(pct[lv] / 100 < M_FLOOR for lv in harm_levels):
+        errs.append("definitions: a harm level converts below the floor of -75 % (decision 0016)")
+    ev = {r["evidence_id"]: r for r in t["evidence_register"]}
+    for i, r in enumerate(t["hazard_mitigation"], 2):
+        where = f"hazard_mitigation row {i} ({r['practice_id']} {r['commodity']} {r['hazard']} {r['stress_level']})"
+        level, harm = r["mitigation_potential"], r["mitigation_potential"] in harm_levels
+        m = float(r["m_value"]) if r.get("m_value", "") != "" else None
+        dt = float(r["delta_t_c"]) if r.get("delta_t_c", "") != "" else None
+        comparisons = [ev[e] for e in r["evidence_ids"].split("|") if e in ev
+                       and ev[e]["supports"] == "hazard_mitigation" and ev[e]["hazard"] == r["hazard"]
+                       and ev[e]["practice_id"] in ("", r["practice_id"])
+                       and ev[e]["season_basis"] in WITH_WITHOUT_BASIS and ev[e]["evidence_type"] not in NOT_A_COMPARISON]
+        if harm:
+            # check 1: with/without evidence under the hazard
+            if not comparisons:
+                errs.append(f"{where}: a harm level needs evidence with a with/without comparison under the hazard "
+                            f"(supports hazard_mitigation, same hazard and practice, season_basis stress_seasons or split_by_condition)")
+            # check 2: the condition is named
+            if "condition:" not in r["note"].lower():
+                errs.append(f"{where}: a harm level needs a note naming the condition, written 'Condition: ...'")
+            if dt is not None and dt <= 0:
+                errs.append(f"{where}: delta_t_c on a harm row must be above 0 (warmer)")
+        # check 3: a filled m below 0 bins to the stated level; a harm level needs m below 0 when m is filled
+        if m is not None:
+            if harm and m >= 0:
+                errs.append(f"{where}: m_value {m:g} must be below 0 on a harm row")
+            if m < 0 and harm_bin(max(m, M_FLOOR)) != level:
+                errs.append(f"{where}: m_value {m:g} bins to {harm_bin(max(m, M_FLOOR))}, not {level}")
+            sites = {e.get("trial_id") or e["source_id"] for e in comparisons}
+            if m < M_FLOOR and len(sites) < 2:
+                errs.append(f"{where}: m_value {m:g} is below the floor of {M_FLOOR} with fewer than two independent sites")
+    return errs
+
+
 # ------------------------------------------------------------------ checks
 def check(folder):
     errs = []
@@ -243,6 +305,8 @@ def check(folder):
         for f in t["loss_functions"]:
             if f["hazard"] == "drought" and f["form"] == "ky_shortfall" and abs(num(f["param_high"]) - 1 / (1 - zero)) > 1e-9:
                 errs.append(f"loss_functions: {f['commodity']} drought param_high should be 1 / (1 - drought_zero_yield_at) (decision 0002, 25 Nov amendment)")
+
+    errs += harm_checks(t, definitions)
 
     # decision 0010: an applicable cell with no hazard_mitigation row must have a search_log row
     group_of = {r["commodity"]: (r["commodity_group"] or r["commodity"]) for r in t["commodities"]}

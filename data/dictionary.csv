@@ -11,10 +11,12 @@ hazard_mitigation,practice_id,text,yes,practice register ID,Practice.
 hazard_mitigation,commodity,text,yes,commodity list,"A crop, a commodity group, or general."
 hazard_mitigation,hazard,text,yes,hazard,drought or heat.
 hazard_mitigation,stress_level,text,yes,stress_level,"moderate, severe or extreme. See definitions."
-hazard_mitigation,mitigation_potential,text,yes,mitigation_potential,"How much of the hazard's yield loss the practice prevents: none, low, medium, high or total. Converted to a percentage through the definitions table."
+hazard_mitigation,mitigation_potential,text,yes,mitigation_potential,"How much of the hazard's yield loss the practice prevents: none, low, medium, high or total; or how much it adds, for a practice that makes the loss worse: harm_low, harm_medium or harm_high (decision 0016). Converted to a percentage through the definitions table."
+hazard_mitigation,m_value,number,no,,"The share of the hazard's loss the practice prevents, as a number (0.25 = a quarter prevented; below 0 = the practice adds to the loss), where the evidence gives one. A field with/without estimate takes precedence; only where none exists may it be derived from delta_t_c through the crop's loss function (decision 0015 rule, either sign), and the note says which. Below 0 it must bin to the stated level; not below -0.75 unless at least two independent sites support more (decision 0016)."
+hazard_mitigation,delta_t_c,number,no,,"Change in the temperature the crop feels under the practice, in C (positive = warmer), for a practice that acts on exposure rather than sensitivity. On a harm row it must be above 0 (decision 0016)."
 hazard_mitigation,evidence_ids,list,yes,evidence register,Rows of the evidence register behind the rating.
 hazard_mitigation,confidence,text,yes,confidence,"low, medium or high."
-hazard_mitigation,note,text,no,,"Anything a user should know, including a case where the practice makes the loss worse."
+hazard_mitigation,note,text,no,,"Anything a user should know. On a harm row (decision 0016) it must state the condition under which the practice adds to the loss, starting 'Condition:' (for AWD: a dry phase overlapping booting to flowering)."
 hazard_loss,commodity,text,yes,commodity list,"Crop the loss applies to, or general for the maize-derived rule applied to all crops."
 hazard_loss,hazard,text,yes,hazard,drought or heat.
 hazard_loss,stress_level,text,yes,stress_level,"moderate, severe or extreme."

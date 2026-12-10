@@ -57,6 +57,21 @@ Degree days count only the part of each day spent above the threshold, from the 
 
 Weak points: the rule is from maize and applied to all crops; Lobell's trials were well fertilised and the authors note that nitrogen stress mutes the response to heat, so low-input farms may lose less; the degree days are from Kenya only, with no crop mask, fixed sowing dates, an assumed daily range and day rules that are not agreed. Taro, banana and sesame have no heat thresholds until the pipeline's table covers them; cassava, sweet potato and sunflower have only a moderate threshold.
 
+## Practices: loss with a practice, and practices that make a loss worse
+
+Decision 0016 (Pete, 10 Dec 2026). The tier losses above are without a practice. A practice changes them through `hazard_mitigation`:
+
+- **Loss with the practice** = loss × (1 − m), kept between 0 and 100 %. m is the share of the loss the practice prevents: the level's percentage in `tables/definitions.csv` (low 25 %, medium 50 %, high 75 %, total 100 %), or `m_value` where one is given.
+- **Harm levels** give m below 0: harm_low −25 %, harm_medium −50 %, harm_high −75 %. The loss with the practice is then larger than without, but never above 100 %. m is not taken below −0.75 unless at least two independent sites support more.
+- **Which m:** a field with/without estimate takes precedence. Only where none exists may m come from a temperature change (`delta_t_c`, °C, positive = warmer) through the crop's own loss function, m = 1 − L(T + ΔT) / L(T) tier by tier (the decision 0015 rule, used with either sign).
+- **Hot and dry seasons** (decision 0002 point 7; decision 0009 section 2):
+  - heat uses the drought-season slope when the season is also in a drought tier;
+  - each hazard's own m acts first: heat loss′ = heat loss × (1 − m_heat), drought loss′ = drought loss × (1 − m_drought), each capped at 100 %;
+  - then the hazards combine: combined loss = 1 − (1 − drought loss′) × (1 − heat loss′);
+  - an m estimated for hot_dry seasons replaces the heat-only m; it is not added to it;
+  - a temperature change enters before the loss function, so the drought-season heat slope applies to it with no extra term.
+- `build.py` has the arithmetic as `practice_loss()`. The tier losses in `hazard_loss` are unchanged by practices.
+
 ## Sources
 
 - Doorenbos J, Kassam AH (1979) Yield response to water. FAO Irrigation and Drainage Paper 33 (`S-FAO33`); seasonal ky as tabulated in FAO Water Reports 22 (`S-FAO-WR22`).
