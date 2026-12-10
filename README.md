@@ -24,6 +24,8 @@ docs/      how derived values are worked out
 build.py   copies, derives and checks the tables (Python 3, standard library only)
 ```
 
+Climate data: every model run and analysis uses the same rainfall and temperature, see `docs/common_climate_data.md`.
+
 To change a value: edit the file in `data/`, run `python3 build.py`, commit both `data/` and `tables/`. CI runs `python3 build.py --check`, which fails if a table breaks the dictionary or `tables/` is out of date.
 
 ## The tables
