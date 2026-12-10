@@ -166,7 +166,9 @@ def main(argv):
     w_all = crop_areas(argv[3], glat[land], glon[land], ["sorg"])["sorg"]
     names = cal["crop"].attrs["flag_meanings"].split(); ci = names.index("sorghum")
     cyc_all = np.asarray(cal["cycle_days"][ci, 0])[land].astype(float)
-    on_all = np.asarray(cal["onset"][0])[land].astype(np.int64)
+    # windows start at sowing where the calendar has it (cc4a-hazards 0020: onset + 15 d in one-season West Africa)
+    start_var = "sowing" if "sowing" in cal else "onset"
+    on_all = np.asarray(cal[start_var][0])[land].astype(np.int64)
     keep = (w_all > 0) & (cyc_all > 0) & (on_all >= 0)
     cells = np.flatnonzero(land.ravel())[keep]
     w = w_all[keep]; cyc = cyc_all[keep]
@@ -178,6 +180,7 @@ def main(argv):
     clat, clon = glat[land][keep], glon[land][keep]
     n = cells.size
     C = np.rint(cyc / 10).astype(int)
+    say(f"windows start at calendar variable: {start_var}")
     say(f"{region}: {first_year}-{first_year + years - 1}; sorghum cells {n}, sorghum area {w.sum():,.0f} ha "
         f"(of {w_all.sum():,.0f} ha on land); calendar cycle rules: "
         + "; ".join(f"{smean[s]} {100 * w[src == s].sum() / w.sum():.0f} % (cycle median {np.median(cyc[src == s]):.0f} d)" for s in np.unique(src)))
