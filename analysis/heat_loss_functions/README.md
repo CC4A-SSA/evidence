@@ -6,7 +6,7 @@ Decision 0013 (9 Dec 2026): the maize-based heat rule may not be used for crops 
 
 | Crop | File | Status | Form | What is missing |
 |---|---|---|---|---|
-| Groundnut | `groundnut.md` | **Ready for Pete** | `exp_dd`, base 30 °C | Senegal working paper (open PDF; needs permission) to firm up the central k |
+| Groundnut | `groundnut.md` | **Accepted 11 Dec 2026, in `loss_functions`** (base 30 °C, season, k 0.0013) | `exp_dd`, base 30 °C, season from sowing | None; Senegal paper (E-0691) read, context only |
 | Soybean | `soybean.md` | **Ready for Pete** | `exp_dd`, base 30 °C | Soybean bands from 30 °C (pipeline); the k conversion |
 | Rapeseed | — | Not ready | `exp_dd`, base 29.5 °C at flowering (Morrison and Stewart 2002) | All slope sources are closed: Morrison and Stewart 2002, Kutcher 2010, Robertson 2013, Si and Walton 2004. The 2023 meta-analysis is an open PDF only |
 | Chickpea | — | Not ready | threshold plus slope | NVT panel and chamber series are blocked or PDF only; Kumar 2013 is closed. Abstract: −22 % at 38/28 °C against 30/20 °C (Bhandari 2020, not yet registered) |

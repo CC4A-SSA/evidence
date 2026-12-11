@@ -117,6 +117,18 @@ Pete's answers to stream B's questions B1 to B5, relayed by the orchestrator on 
   - `pigeon_pea` heat (proxy sorghum) takes the same window, construction and rate.
   - Both rows were changed in `data/loss_functions.csv` on 10 Dec 2026.
 
+## Amendment, 11 Dec 2026: groundnut heat row entered (Pete)
+
+Pete's answer to stream B's groundnut proposal (`Crop loss response evidence/2026-12-10 - PROPOSAL - groundnut heat row after the model sweep.md`, second pass of 11 Dec 2026), typed in the orchestrator session and relayed by it on 11 Dec 2026: "Accept as proposed". This answers the 10 Dec ruling "Wait for model run".
+
+- **Row:** `exp_dd`, sine degree days above 30 °C (groundnut's `heat_moderate_c`) summed over the season, from the calendar's sowing date over the calendar cycle (128 days in both cubes). k 0.0013, low 0.0004, high 0.0022: the field rate and ±2 SE (Schlenker and Lobell 2010, low-fertiliser SSA countries; E-0689). Basis `own`.
+- **The crop model is support, not a parameter.** CROPGRO-Peanut at eight West African sites on pipeline weather gives 0.0012–0.0013 (90-day cultivar) and 0.0018–0.0020 (120-day cultivar), all inside the field interval. It is entered as evidence row E-2011 (`simulation`; source S-CC4A-C12, the crop-model scoping note, section C12) and is never pooled with the field rate (Pete's model-row rule, 10 Dec 2026). The 120-day cultivar fits the window better and sits about 1.5 SE above the field central, so the central may understate for long-cycle groundnut; the high covers that case.
+- **Confidence medium within the range of validity, low beyond it.** Range of validity: losses up to about 20 % (about 170 season degree days at the central k), the long-cycle limit, until the pipeline has maturity classes. Beyond it the fixed form understates the model's loss. Seasons beyond it are to be flagged as outside the range, not extrapolated; the pipeline has no such flag yet.
+- **Own tier bands** in `data/hazard_loss_rule.csv`, built as for sorghum (decision 0014 point 9): Sahel season-years grouped by today's T2 tier (groundnut thresholds 30 / 36.5 / 43 °C, calendar heat window days 40–120 after sowing). Moderate 42.9 / 73.1 / 110.1, severe 185.1 / 216.9 / 252.4, extreme 406.4 / 410.4 / 417.4 degree days (p25 / median / p75); tier losses at the central k 9 / 25 / 41 %. 85 % of severe and all extreme season-years lie beyond the range of validity, so those bands carry low confidence; the extreme band rests on under 0.05 % of crop-area-years. Script: `analysis/loss_defined_tiers/groundnut_season_bands.py`.
+- **Level:** Sahel (8.6 Mha) mean loss 14.3 % at the central k (22.4 % at the high), 29.5 % of crop-area-years above 170 season degree days; Kenya 1.2 %, none above 170.
+- Sembene et al. 2025 (E-0691, base 35 °C) stays context and sets no parameter. Groundnut drought is unchanged (ky 0.70).
+- **Remaining deferred non-cereal heat rows: 21** (of the 23 in point 2).
+
 ## Open
 
 - Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.
@@ -127,6 +139,8 @@ Pete's answers to stream B's questions B1 to B5, relayed by the orchestrator on 
 
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
 - Yu Q, You L, Wood-Sichra U, Ru Y, Joglekar AKB, Fritz S, Xiong W, Lu M, Wu W, Yang P (2020). A cultivated planet in 2010, Part 2: the global gridded agricultural-production maps. *Earth System Science Data* 12(4): 3545-3572. <https://doi.org/10.5194/essd-12-3545-2020> (supplement read via the orchestrator's record)
+- Boote KJ, Prasad V, Allen LH, Singh P, Jones JW (2018). Modeling sensitivity of grain yield to elevated temperature in the DSSAT crop models for peanut, soybean, dry bean, chickpea, sorghum, and millet. *European Journal of Agronomy* 100: 99-109. <https://doi.org/10.1016/j.eja.2017.09.002>
+- Naab JB, Singh P, Boote KJ, Jones JW, Marfo KO (2004). Using the CROPGRO-Peanut model to quantify yield gaps of peanut in the Guinean Savanna Zone of Ghana. *Agronomy Journal* 96(5): 1231-1242. <https://doi.org/10.2134/agronj2004.1231>
 - Schlenker W, Lobell DB (2010). Robust negative impacts of climate change on African agriculture. *Environmental Research Letters* 5(1): 014010. <https://doi.org/10.1088/1748-9326/5/1/014010>
 - Schlenker W, Roberts MJ (2009). Nonlinear temperature effects indicate severe damages to U.S. crop yields under climate change. *Proceedings of the National Academy of Sciences* 106(37): 15594-15598. <https://doi.org/10.1073/pnas.0906865106>
 - Shew AM, Tack JB, Nalley LL, Chaminuka P (2020). Yield reduction under climate warming varies among wheat cultivars in South Africa. *Nature Communications* 11: 4408. <https://doi.org/10.1038/s41467-020-18317-8>

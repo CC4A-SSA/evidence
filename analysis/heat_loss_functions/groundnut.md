@@ -1,5 +1,7 @@
 # Groundnut heat loss function: proposal
 
+**Superseded 11 Dec 2026:** Pete accepted the second-pass proposal ("Accept as proposed"): base 30 °C over the season from sowing, k 0.0013 (0.0004–0.0022), now in `data/loss_functions.csv` with its own tier bands (decision 0013 amendment of 11 Dec 2026). The base-35 °C candidate below was not adopted.
+
 *Stream B, 9 Dec 2026; revised the same evening after reading Sembene et al. 2025 in full (methods and tables) on Pete's instruction. A proposal for Pete, not in `data/loss_functions.csv`. Pending expert review. Decision 0013: groundnut may not use the maize rule.*
 
 ## Proposed row
