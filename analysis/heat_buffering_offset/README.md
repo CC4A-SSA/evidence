@@ -59,10 +59,15 @@ Both runs were made on 9 Dec 2026. The output is not committed; text copies are 
 - **Heat loss:** each crop's own `exp_dd` function, at the function base (maize 30 °C, sorghum 32.5 °C, pearl millet 36 °C).
   - 0012 used 28 and 29 °C for sorghum and pearl millet, so their degree days are recomputed from the 0012 climate files.
 - **Degree days:**
-  - main (interim, `peteT`): for maize, Pete's basis (0014 point 9, 9 Dec 2026), the sine-shaped day above 30 °C from sowing to 150 days. For sorghum and pearl millet, whose basis is not ruled, the sine-shaped day over the 0012 heat window.
+  - main from 13 Dec 2026 (`rule`): each crop's `loss_functions` row of 10 Dec 2026; see the run of 13 Dec below.
+  - before (interim, `peteT`, now a sensitivity): for maize, Pete's basis (0014 point 9, 9 Dec 2026), the sine-shaped day above 30 °C from sowing to 150 days. For sorghum and pearl millet, whose basis was not then ruled, the sine-shaped day over the 0012 heat window.
   - Tmin correction: the main variants (`peteT`) subtract the cell's Tmax offset from Tmin as well as Tmax (Pete, 9 Dec 2026: "same offset"; the cc4a-hazards convention). The `pete` variants correct Tmax only and are a sensitivity.
   - sensitivities: the season-long sum for all crops; the sum to 0012's harvest date; the heat-window sine (0012's construction); and the daily maximum over the heat window.
 - **Run of 9 Dec 2026:** the output is in OneDrive, `Heat buffering evidence/era-rebin-0014-2026-12-09.txt`, with the note `A2-heat-part1-era-rebin-2026-12-09.md`.
+- **Run of 13 Dec 2026 (main basis `rule`):** sorghum and pearl millet on the bases Pete ruled on 10 Dec 2026, as in `data/loss_functions.csv`; maize unchanged (`peteT`). Tmin and Tmax both corrected; each crop's own rate (central / high).
+  - Sorghum: sine-shaped day above 32.5 °C over 0.5–0.9 of the cycle in whole dekads from sowing (the F3 window of `../loss_defined_tiers/sorghum_wide_window.py`), k 0.025 / 0.0425. The cycle is the 0012 season (sowing to its season end), since trial points are not calendar cells; in this run every sorghum season gives days 60–109.
+  - Pearl millet: sine-shaped day above 36 °C from sowing over the row's stopgap cycle of 110 days, k 0.01 / 0.017. `ruleM` sums to the 0012 season end instead (sensitivity).
+  - Output in OneDrive, `Heat buffering evidence/era-rebin-0014-2026-12-13.txt`, with the note `A2-heat-sorghum-millet-rebin-2026-12-13.md`.
 
 ## Run 3 (not yet run)
 
