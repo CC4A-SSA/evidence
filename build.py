@@ -304,6 +304,16 @@ def check(folder):
         if f["form"] == "deferred_evidence" and (f["basis"] != "deferred" or f["proxy_commodity"]
                                                  or f["param_low"] or f["param_central"] or f["param_high"]):
             errs.append(f"loss_functions: {f['commodity']} {f['hazard']} is deferred_evidence, so basis must be deferred and parameters and proxy empty (decision 0013)")
+    # range of validity (Pete, 13 Dec 2026): a stated limit needs a cycle class and a basis; min not above max
+    for f in t["loss_functions"]:
+        vmin, vmax = num(f["valid_metric_min"]), num(f["valid_metric_max"])
+        stated = f["valid_metric_min"] != "" or f["valid_metric_max"] != ""
+        if stated and not (f["valid_cycle_class"] and f["valid_basis"]):
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} states a valid range but no valid_cycle_class or valid_basis")
+        if not stated and (f["valid_cycle_class"] or f["valid_basis"]):
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} has valid_cycle_class or valid_basis but no valid range")
+        if vmin is not None and vmax is not None and vmin > vmax:
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} valid_metric_min is above valid_metric_max")
     for f in t["loss_functions"]:
         if f["form"] in ("deferred_perennial", "deferred_evidence", "none"):
             continue

@@ -43,6 +43,10 @@ loss_functions,proxy_commodity,text,no,,The crop a parameter is borrowed from (b
 loss_functions,evidence_ids,list,no,evidence register,Rows of the evidence register behind the parameters.
 loss_functions,confidence,text,yes,confidence,"low, medium or high."
 loss_functions,status,text,yes,review_status,"Pending expert review, or accepted."
+loss_functions,valid_metric_min,number,no,,"Lowest metric value the row is valid for, in the row's metric units. Empty when no lower limit is stated. Both limits empty means the range is not stated (the pipeline flags such seasons as not stated, not as within). Ranges are set on loss_functions rows only, never on hazard_loss tiers (Pete, 13 Dec 2026)."
+loss_functions,valid_metric_max,number,no,,"Highest metric value the row is valid for, in the row's metric units. Empty when no upper limit is stated. Seasons beyond it are still calculated, at low confidence, and flagged by the pipeline (Pete, 13 Dec 2026)."
+loss_functions,valid_cycle_class,text,no,,"Cycle class the range applies to: all, or a maturity class name. Set when a limit is given."
+loss_functions,valid_basis,text,no,,One line on how the range was set. Set when a limit is given.
 loss_functions,note,text,no,,Anything a user should know.
 applicability,practice_id,text,yes,practice register ID,Practice.
 applicability,commodity_group,text,yes,commodity group,Commodity group. Every in-scope practice has a row for every group.
