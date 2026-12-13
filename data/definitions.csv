@@ -22,7 +22,7 @@ evidence_type,meta_analysis,,,A published quantitative meta-analysis. First choi
 evidence_type,synthesis,,,"A systematic or narrative review, or a synthesis database such as ERA or Rural Scan."
 evidence_type,primary_study,,,A single trial or survey. Used where no meta-analysis or synthesis covers the case.
 evidence_type,own_analysis,,,"Our own compilation or analysis, done where published evidence is lacking."
-evidence_type,simulation,,,"A published crop-model or other process-model simulation, not a field measurement. It shows what the model does, within what the model represents; say in the note which processes the model lacks. Never pooled with field evidence."
+evidence_type,simulation,,,"A crop-model or other process-model simulation, not a field measurement: published, or run by the project (then the source is the project note and the evidence note says it is not peer reviewed; Pete, 13 Dec 2026). It shows what the model does, within what the model represents; say in the note which processes the model lacks. Never pooled with field evidence."
 evidence_type,expert_judgement,,,"A judgement by a named expert, with the reasoning written in the finding."
 supports,yield_benefit,,,The finding supports a row of the yield benefit table.
 supports,hazard_mitigation,,,The finding supports a row of the hazard mitigation table.
