@@ -27,7 +27,7 @@ hazard_loss,yield_loss_pct,number,yes,,"Yield lost when the hazard occurs at thi
 hazard_loss,yield_loss_low_pct,number,yes,,Lower end of the plausible range: param_low at metric_low.
 hazard_loss,yield_loss_high_pct,number,yes,,Upper end of the plausible range: param_high at metric_high.
 hazard_loss,evidence_ids,list,yes,evidence register,Rows of the evidence register behind the function and the tier band.
-hazard_loss,confidence,text,yes,low | medium | high,"low, medium or high."
+hazard_loss,confidence,text,yes,low | medium | high,"low, medium or high. The lower of the loss function's confidence (loss_functions) and the confidence of the tier band it is taken at (hazard_loss_rule: the crop's own band, or the general band); a band with no confidence keeps the function's (Pete, 13 Dec 2026)."
 hazard_loss,note,text,no,,Anything a user should know.
 loss_functions,commodity,text,yes,commodity list,"Crop, or general for the rule applied to crops without an accepted row of their own (heat: cereals only, decision 0013)."
 loss_functions,hazard,text,yes,drought | heat,drought or heat.

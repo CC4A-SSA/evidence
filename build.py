@@ -77,6 +77,18 @@ def loss_at(form, param, x):
     raise SystemExit(f"loss_functions: no rule for form {form!r}")
 
 
+CONFIDENCE_ORDER = ("low", "medium", "high")
+
+
+def tier_confidence(row_conf, band_conf):
+    """Confidence of one derived tier (Pete, 13 Dec 2026, "Fix all crops"): the lower of the loss
+    function's confidence and the confidence of the band the tier is taken from (the crop's own band,
+    or the general band it falls back to). A band with no confidence keeps the function's."""
+    if band_conf not in CONFIDENCE_ORDER:
+        return row_conf
+    return min(row_conf, band_conf, key=CONFIDENCE_ORDER.index)
+
+
 def hazard_loss(functions, bands, heat_moderate=None):
     """Tier losses derived from each crop's loss function (decision 0002), evaluated at the hazard
     values of seasons in each tier. A crop without its own bands uses the general bands. Per form:
@@ -113,7 +125,7 @@ def hazard_loss(functions, bands, heat_moderate=None):
             g = lambda x: f"{x:g}"
             rows.append([f["commodity"], f["hazard"], b["stress_level"], g(x_low), g(at), g(x_high),
                          round(loss_at(f["form"], pc, at)), round(loss_at(f["form"], pl, x_low)), round(loss_at(f["form"], ph, x_high)),
-                         ev, f["confidence"], note])
+                         ev, tier_confidence(f["confidence"], b.get("confidence", "")), note])
     return rows
 
 
