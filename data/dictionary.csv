@@ -34,6 +34,8 @@ loss_functions,hazard,text,yes,hazard,drought or heat.
 loss_functions,form,text,yes,loss_form,How a season's hazard value becomes a yield loss.
 loss_functions,metric,text,no,,"The hazard value the parameters apply to, and over which window."
 loss_functions,metric_base_c,number,no,,"Base temperature (C) the heat form counts from: the paper's threshold (exp_dd, linear_dd), the lower edge of the first bin (exposure_days) or the break point (piecewise). Empty for an exp_dd row on the general rule, which counts from the crop's heat_moderate_c, and for drought, none and deferred_perennial rows (decision 0005)."
+loss_functions,window_start_frac,number,no,,"Start of the window the metric is summed over, as a fraction of the calendar cycle from sowing (0 = sowing). Empty (with window_end_frac) means the default window: the calendar's heat window for heat rows, the whole cycle for drought rows (Pete, 13-14 Dec 2026)."
+loss_functions,window_end_frac,number,no,,"End of that window, as a fraction of the calendar cycle (1 = the cycle's end). Filled together with window_start_frac, and above it; both between 0 and 1."
 loss_functions,param_central,number,no,,"Central parameter (ky or k). Empty for none, deferred_perennial and deferred_evidence."
 loss_functions,param_low,number,no,,Parameter for the low end of the range.
 loss_functions,param_high,number,no,,Parameter for the high end of the range (heat: the value under drought).

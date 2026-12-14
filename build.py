@@ -304,6 +304,13 @@ def check(folder):
         if f["form"] == "deferred_evidence" and (f["basis"] != "deferred" or f["proxy_commodity"]
                                                  or f["param_low"] or f["param_central"] or f["param_high"]):
             errs.append(f"loss_functions: {f['commodity']} {f['hazard']} is deferred_evidence, so basis must be deferred and parameters and proxy empty (decision 0013)")
+    # metric window as fractions of the calendar cycle (Pete, 13-14 Dec 2026): both or neither, 0 <= start < end <= 1
+    for f in t["loss_functions"]:
+        ws, we = num(f["window_start_frac"]), num(f["window_end_frac"])
+        if (ws is None) != (we is None):
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} fills only one of window_start_frac and window_end_frac")
+        elif ws is not None and not 0 <= ws < we <= 1:
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} window fractions are not 0 <= start < end <= 1")
     # range of validity (Pete, 13 Dec 2026): a stated limit needs a cycle class and a basis; min not above max
     for f in t["loss_functions"]:
         vmin, vmax = num(f["valid_metric_min"]), num(f["valid_metric_max"])
