@@ -7,8 +7,10 @@ and imports nothing from cc4a-hazards; it reads that package's stores only (zarr
         <hvstat data CSV> <hvstat boundary GPKG> <sahel|kenya> <out.txt> [bands-only]
 
 With bands-only (added 10 Dec 2026) it stops after printing the T2 BANDS block: p25 / median / p75 of
-sine DD in 0.5-0.9 of the cycle among season-years in each of today's T2 tiers (heat window days 40-100),
-used for the sorghum and pigeon pea rows of data/hazard_loss_rule.csv.
+sine DD in 0.5-0.9 of the cycle among season-years in each of today's T2 tiers, used for the sorghum and
+pigeon pea rows of data/hazard_loss_rule.csv. The T2 tiers are counted in the loss window, 0.5-0.9 of the
+cycle (Pete, 13 Dec 2026: "A: loss window"). An optional last argument "tiers-T" counts them in the
+crop-table window instead (days 40-100), as the bands of 10 Dec 2026 did.
 
 Stores used on 9 Dec 2026: Sahel dekads 8265609813f91507 with calendar e383843ec43d2cd7; Kenya dekads
 f3949d0570514eac with calendar 713f2211b833bf80 (sine degree days between offset-corrected Tmin and Tmax;
@@ -219,7 +221,11 @@ def main(argv):
     sine = {(k_, d): np.full((years, n), np.nan, np.float32) for k_ in W for d in shifts}
     tmx = {(k_, d): np.full((years, n), np.nan, np.float32) for k_ in W for d in shifts}
     rain = np.full((years, n), np.nan, np.float32)
-    # today's T2 tiers (decision 0009) in today's heat window (dekads 4-9 after the usual onset)
+    # today's T2 tiers (decision 0009), counted in the loss window 0.5-0.9 of the cycle (Pete, 13 Dec 2026,
+    # "A: loss window"); "tiers-T" as the last argument counts them in the crop-table window (days 40-100)
+    tier_win = "T" if argv[-1] == "tiers-T" else "F3 0.5-0.9"
+    tw_o, tw_L = W[tier_win]
+    say(f"  T2 tiers counted in window: {tier_win}")
     THR = (32.5, 34.75, 37.0)
     def rung(t):
         return int(np.flatnonzero(ladder <= np.floor(t * 10 + 1e-9) / 10 + 1e-9)[-1])
@@ -251,9 +257,9 @@ def main(argv):
                 sine[(k_, d)][y] = wsum("dd", o + d, L)
                 tmx[(k_, d)][y] = wsum("td", o + d, L)
         rain[y] = wsum("rr", np.zeros(n, int), np.full(n, DK))
-        t2days[y] = wsum("vd", np.full(n, 4), np.full(n, 6))
+        t2days[y] = wsum("vd", tw_o, tw_L)
         for t in THR:
-            t2cnt[t][y] = wsum(f"h{t}", np.full(n, 4), np.full(n, 6))
+            t2cnt[t][y] = wsum(f"h{t}", tw_o, tw_L)
     ld = np.clip(KY * (1 - rain / REQ), 0, 1)
 
     base_ok = np.isfinite(sine[("S season", 0)]) & np.isfinite(tmx[("T", 0)])
@@ -275,7 +281,7 @@ def main(argv):
         o = np.argsort(v); v, wt = v[o], wt[o]; c = (np.cumsum(wt) - 0.5 * wt) / wt.sum()
         return [float(np.interp(q, c, v)) for q in qs]
     x = sine[("F3 0.5-0.9", 0)]
-    say("  T2 BANDS (today's tiers, heat window days 40-100; sine DD above 32.5 C in 0.5-0.9 of the cycle):")
+    say(f"  T2 BANDS (today's tiers counted in {tier_win}; sine DD above 32.5 C in 0.5-0.9 of the cycle):")
     for lev, nm in ((1, "moderate"), (2, "severe"), (3, "extreme")):
         m_ = ok2 & (t2 == lev)
         wt = np.broadcast_to(w[None, :], m_.shape)[m_]
@@ -284,7 +290,7 @@ def main(argv):
         p25, p50, p75 = wq(x[m_], wt, (0.25, 0.5, 0.75))
         say(f"    {nm}: share {100 * wt.sum() / (ww.sum()):.1f} % of crop-area-years; p25 {p25:.2f}, median {p50:.2f}, p75 {p75:.2f}; "
             f"loss at k 0.025: {100 * (1 - math.exp(-0.025 * p50)):.0f} % ({100 * (1 - math.exp(-0.025 * p25)):.0f}-{100 * (1 - math.exp(-0.0425 * p75)):.0f} %)")
-    if len(argv) > 8 and argv[8] == "bands-only":
+    if "bands-only" in argv[8:]:
         out.close(); return
 
     l_cur = 1 - np.exp(-0.01 * tmx[("T", 0)]); t_cur = tier_of(l_cur)

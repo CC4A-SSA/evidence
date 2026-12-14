@@ -652,18 +652,22 @@ What is decided:
   - Pigeon pea follows (proxy). Both rows changed in `data/loss_functions.csv` on 10 Dec 2026.
   - **Tier bands of their own (`data/hazard_loss_rule.csv`, interim).** The general heat bands (Kenya maize, heat window) do not fit the new count: at k 0.025 they gave 19 / 65 / 92 % tier losses. The new bands are the p25, median and p75 of sine degree days in 0.5–0.9 of the cycle among Sahel season-years in each of today's tiers (T2 thresholds, heat window), sorghum-area weighted. Pigeon pea takes the same bands by proxy (its own exposure is not computed).
 
-    | Tier | Share of Sahel crop-area-years | Sine DD p25 / median / p75 | Tier loss, central (low–high) | First version, old calendar (same day) | Before (general bands, k 0.01) |
-    |---|---|---|---|---|---|
-    | moderate | 33.6 % | 2.7 / 6.0 / 10.3 | 14 % (7–35 %) | 1.3 / 4.1 / 9.2: 10 % | 8 % (5–20 %) |
-    | severe | 20.1 % | 7.4 / 12.0 / 18.4 | 26 % (17–54 %) | 5.5 / 9.5 / 15.5: 21 % | 34 % (19–65 %) |
-    | extreme | 14.0 % | 18.1 / 25.2 / 34.3 | 47 % (36–77 %) | 16.3 / 22.1 / 29.5: 42 % | 64 % (50–95 %) |
+    **Tier window, 13 Dec 2026 (Pete: "A: loss window").** Season-years are now grouped by today's T2 tiers counted in the loss window itself, 0.5–0.9 of the cycle, not in the crop-table window (days 40–100 after sowing). The bands below replace those of 10 Dec 2026 (kept in the last columns). Sahel cube `8265609813f91507`, calendar `2c885c3a5454d506`.
+
+    | Tier | Share of Sahel crop-area-years | Sine DD p25 / median / p75 | Tier loss, central (low–high) | 10 Dec 2026 (tiers in days 40–100): share, DD, loss | First version, old calendar | Before (general bands, k 0.01) |
+    |---|---|---|---|---|---|---|
+    | moderate | 30.8 % | 1.7 / 3.2 / 4.8 | 8 % (4–18 %) | 33.6 %; 2.7 / 6.0 / 10.3; 14 % (7–35 %) | 1.3 / 4.1 / 9.2: 10 % | 8 % (5–20 %) |
+    | severe | 36.5 % | 9.1 / 12.3 / 16.8 | 26 % (20–51 %) | 20.1 %; 7.4 / 12.0 / 18.4; 26 % (17–54 %) | 5.5 / 9.5 / 15.5: 21 % | 34 % (19–65 %) |
+    | extreme | 10.4 % | 26.0 / 31.2 / 39.2 | 54 % (48–81 %) | 14.0 %; 18.1 / 25.2 / 34.3; 47 % (36–77 %) | 16.3 / 22.1 / 29.5: 42 % | 64 % (50–95 %) |
+
+    - Counting tiers in the loss window makes the bands consistent with the loss: they no longer overlap (moderate p75 4.8 below severe p25 9.1; on 10 Dec 7.4 to 10.3 overlapped), and the moderate spread narrows from 7–35 % to 4–18 %. Re-running the old grouping on calendar `2c885c3a5454d506` gives the 10 Dec bands back within 0.15 DD, a check on the change.
 
     - **Updated 10 Dec 2026 to the new Sahel calendar `85343ac08a80ad33`** (cc4a-hazards 0020, Pete's ruling): windows start at `sowing`, which is onset + 15 days in one-season West Africa, and the photoperiod cycle is 137 days (was 152). Both the tier window and the loss window start 15 days later, so more seasons reach the extreme tier (14.0 % against 6.9 %) and tier losses rise by 4–5 points. Kenya is unchanged (`sowing` equals `onset` there).
     - On the superseded calendar (`e383843ec43d2cd7`, from onset) the shares equalled today's Sahel T2 tiers (point 9, Sahel results), a check on the tier code.
     - Known step at 1,100 mm of yearly rain (cc4a-hazards): above it sorghum falls back to one cycle length (110 days), below it the photoperiod rule gives 131–139 days. The 0.5–0.9 window shows that step.
-    - **Open:** the tiers here use the crop-table heat window (days 40–100 after sowing). If the pipeline's tiers use the calendar's own heat window (`heat_start`, `heat_days`), the bands need re-grouping. Kenya is rarely hot (moderate in 6.3 % of season-years, median 0.9 DD; severe 0.5 %, median 10.4) and adds little area, so the bands are Sahel bands.
-    - Tiers still come from today's heat window while the loss counts 0.5–0.9 of the cycle, so the spread within a tier is wide (moderate 3–32 %). Replace the bands when the pipeline counts tiers in the new window or the loss-defined tiers of this record are adopted.
-    - Run: `sorghum_wide_window.py … bands-only` (10 Dec 2026; Sahel cube `8265609813f91507` with calendar `85343ac08a80ad33`; the script starts windows at `sowing` when the calendar has it).
+    - ~~**Open:** which window the tiers are counted in.~~ Settled 13 Dec 2026 (Pete, "A: loss window"): 0.5–0.9 of the cycle. Still open: cc4a-hazards to confirm the pipeline counts sorghum and pigeon pea tiers in the same window. Kenya is rarely hot (moderate in 6.3 % of season-years, median 1.0 DD; severe 0.4 %, median 11.9) and adds little area, so the bands are Sahel bands.
+    - Replace the bands when the loss-defined tiers of this record are adopted.
+    - Run: `sorghum_wide_window.py … bands-only` (13 Dec 2026; Sahel cube `8265609813f91507` with calendar `2c885c3a5454d506`; the script starts windows at `sowing` when the calendar has it, and counts tiers in 0.5–0.9 of the cycle; a last argument `tiers-T` gives the 10 Dec grouping).
 
 *Today's sorghum heat window, as a fraction of the cycle.*
 - The loss uses the cc4a-hazards crop-table window: from 4 dekads after the usual onset, 6 dekads long (days 40–100). It comes from the Concern (2017) stages "floral initiation, anthesis" to "blooming, soft dough" (decision 0007 there), rounded to dekads. It is the same number of days in every cell.
