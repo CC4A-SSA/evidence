@@ -159,6 +159,13 @@ Pete, typed in the orchestrator session and relayed by it on 15 Dec 2026: "Own b
 - Tier losses: moderate 8 → 0 %, severe 26 → 6 % (ranges 4–18 → 0–0, 20–51 → 3–18 %), extreme unchanged (54 %, placeholder). Kenya mean loss 0.7 %.
 - Script: `analysis/loss_defined_tiers/season_dd_bands.py` with `window=0.5,0.9`; it reproduces sorghum's committed bands exactly with the same window and sorghum's inputs.
 
+## Rerun, 15 Dec 2026: calendar v6
+
+Not a new ruling: the rows above rerun on cc4a-hazards calendar v6 (decision 0028 there, Pete's "Köppen–Geiger" for the fixed-days crops' cycle lengths) and the dekad cubes it was built on (Sahel calendar `0519e1f96838ea71`, cube `5fda335376743538`; Kenya calendar `e7e782b95639aee4`, cube `ba7fe56c8b29d0b8`). The new cubes' degree days are about 5 % lower than v5's; hot-day counts, and so tier shares, are unchanged except where the cycle moved.
+- **Groundnut:** cycle 128 → 106 days (median). Sahel bands 26.6 / 45.0 / 65.4, 103.1 / 134.8 / 171.0, 320.1 / 325.6 / 332.9; shares 52.8 / 46.4 %. Tier losses 7 / 21 / 53 → 6 / 16 / 39 % (with the refit below). Mean loss 14.5 → 10.9 %; 0.9 % of crop-area-years above the 300 break (was 2.9 %).
+- **Groundnut two-slope refitted on the v6 cycle** (Pete, 16 Dec 2026: "Recheck, then push"). The crop-model session's C18 reran groundnut on the new Tmin offset and calendar v6 and put the break at 170–200 *window* degree days (k2 about 0.006 irrigated, 0.007 rainfed). The row counts *season* degree days, so stream B refitted C18's runs on season degree days from the model's sowing over the v6 cycle in whole dekads (110 days at all eight sites; `analysis/heat_loss_functions/groundnut_two_slope_v6.py`, which reproduces C18's window fits). Best break 150–375 (median about 310): **break 300 kept.** At 300, k2 0.0032–0.0063 over twelve fits, median 0.0039; the top value rests on few levels above the break, so **k2 0.0039 (0.0032–0.0051)** (was 0.0034, 0.0030–0.0044). k1 −0.0006 to 0.0024; the field rate 0.0013 is kept. **Valid maximum stays 600**: the local rate reaches the high k2 at 600–800 (0.0042–0.0054). Evidence E-2013 (source S-CC4A-C18). Only the extreme tier moves (38 → 39 %, range 16–55 → 17–56 %); Sahel mean loss 10.9 % (17.5 % at the high).
+- **Sorghum** 8 / 26 / 54 → 7 / 25 / 52 %; **pearl millet** 5 / 15 / 53 → 4 / 14 / 51 %; **pigeon pea** severe 6 % (unchanged), extreme placeholder 54 → 52 % (follows sorghum). Cycles unchanged; only the cube moved them.
+
 ## Open
 
 - Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.
