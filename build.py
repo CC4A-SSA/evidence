@@ -61,12 +61,16 @@ def levels(definitions, variable):
 
 
 # ------------------------------------------------------------------ derived tables
-def loss_at(form, param, x):
+def loss_at(form, param, x, param2=None, brk=None):
     """Percent yield loss for one season's hazard value x under a loss function (decision 0002)."""
     if form == "ky_shortfall":      # x = season supply as a fraction of the requirement
         return min(100.0, max(0.0, param * (1 - x) * 100))
     if form == "exp_dd":            # x = degree days above the base; log-yield fit (Lobell 2011, Dong 2023)
         return (1 - math.exp(-param * x)) * 100
+    if form == "exp_dd_two_slope":  # exp_dd with a steeper rate param2 above the break brk (Pete, 15 Dec 2026)
+        if param2 is None or brk is None:
+            raise SystemExit("loss_functions: an exp_dd_two_slope row needs metric_break and param2_central, param2_low, param2_high")
+        return (1 - math.exp(-(param * min(x, brk) + param2 * max(x - brk, 0.0)))) * 100
     if form == "linear_dd":         # x = degree days above the base; param = fraction lost per degree day
         return min(100.0, max(0.0, param * x * 100))
     if form == "none":
@@ -117,6 +121,8 @@ def hazard_loss(functions, bands, heat_moderate=None):
         if not tiers:
             raise SystemExit(f"hazard_loss_rule: no bands for {f['commodity']} {f['hazard']}")
         pc, pl, ph = (float(f[k]) if f[k] != "" else 0.0 for k in ("param_central", "param_low", "param_high"))
+        qc, ql, qh = (float(f[k]) if f.get(k, "") != "" else None for k in ("param2_central", "param2_low", "param2_high"))
+        brk = float(f["metric_break"]) if f.get("metric_break", "") != "" else None
         for b in tiers:
             lo, hi, at = float(b["band_low"]), float(b["band_high"]), float(b["central_at"])
             x_low, x_high = (hi, (lo + hi) / 2) if f["form"] == "ky_shortfall" else (lo, hi)
@@ -124,7 +130,8 @@ def hazard_loss(functions, bands, heat_moderate=None):
             note = b["note"] if f["commodity"] == "general" else f["note"]
             g = lambda x: f"{x:g}"
             rows.append([f["commodity"], f["hazard"], b["stress_level"], g(x_low), g(at), g(x_high),
-                         round(loss_at(f["form"], pc, at)), round(loss_at(f["form"], pl, x_low)), round(loss_at(f["form"], ph, x_high)),
+                         round(loss_at(f["form"], pc, at, qc, brk)), round(loss_at(f["form"], pl, x_low, ql, brk)),
+                         round(loss_at(f["form"], ph, x_high, qh, brk)),
                          ev, tier_confidence(f["confidence"], b.get("confidence", "")), note])
     return rows
 
@@ -304,6 +311,26 @@ def check(folder):
         if f["form"] == "deferred_evidence" and (f["basis"] != "deferred" or f["proxy_commodity"]
                                                  or f["param_low"] or f["param_central"] or f["param_high"]):
             errs.append(f"loss_functions: {f['commodity']} {f['hazard']} is deferred_evidence, so basis must be deferred and parameters and proxy empty (decision 0013)")
+    # two-slope form (Pete, 15 Dec 2026): break and second rates only on exp_dd_two_slope, all filled there;
+    # second rates low <= central <= high, each at least the first rate; break inside the valid range
+    two = ("metric_break", "param2_central", "param2_low", "param2_high")
+    for f in t["loss_functions"]:
+        filled = [f[k] != "" for k in two]
+        if f["form"] == "exp_dd_two_slope":
+            if not all(filled):
+                errs.append(f"loss_functions: {f['commodity']} {f['hazard']} is exp_dd_two_slope but metric_break or param2 is empty")
+                continue
+            k1 = [num(f[k]) for k in ("param_low", "param_central", "param_high")]
+            k2 = [num(f[k]) for k in ("param2_low", "param2_central", "param2_high")]
+            if not k2[0] <= k2[1] <= k2[2]:
+                errs.append(f"loss_functions: param2 is not low <= central <= high for {f['commodity']} {f['hazard']}")
+            if any(b < a for a, b in zip(k1, k2)):
+                errs.append(f"loss_functions: {f['commodity']} {f['hazard']} param2 is below param (the second slope must be steeper)")
+            vmax = num(f["valid_metric_max"])
+            if num(f["metric_break"]) <= 0 or (vmax is not None and num(f["metric_break"]) >= vmax):
+                errs.append(f"loss_functions: {f['commodity']} {f['hazard']} metric_break must be above 0 and below valid_metric_max")
+        elif any(filled):
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} has metric_break or param2 but form {f['form']} has no second slope")
     # metric window as fractions of the calendar cycle (Pete, 13-14 Dec 2026): both or neither, 0 <= start < end <= 1
     for f in t["loss_functions"]:
         ws, we = num(f["window_start_frac"]), num(f["window_end_frac"])

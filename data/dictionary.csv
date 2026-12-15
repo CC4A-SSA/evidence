@@ -39,6 +39,10 @@ loss_functions,window_end_frac,number,no,,"End of that window, as a fraction of 
 loss_functions,param_central,number,no,,"Central parameter (ky or k). Empty for none, deferred_perennial and deferred_evidence."
 loss_functions,param_low,number,no,,Parameter for the low end of the range.
 loss_functions,param_high,number,no,,Parameter for the high end of the range (heat: the value under drought).
+loss_functions,metric_break,number,no,,"Break point of a two-slope form (exp_dd_two_slope), in the metric's units: param applies below it, param2 above it. Empty for every other form (Pete, 15 Dec 2026)."
+loss_functions,param2_central,number,no,,"Central rate above metric_break (exp_dd_two_slope only; per degree day, log-yield coefficient). Empty for every other form."
+loss_functions,param2_low,number,no,,Rate above metric_break for the low end of the range (exp_dd_two_slope only).
+loss_functions,param2_high,number,no,,Rate above metric_break for the high end of the range (exp_dd_two_slope only).
 loss_functions,param_unit,text,no,,"Unit of the parameters, with the formula."
 loss_functions,basis,text,yes,loss_basis,"Whether the parameters come from the crop's own evidence, another crop, the general rule, or are deferred."
 loss_functions,proxy_commodity,text,no,,The crop a parameter is borrowed from (basis proxy or general).

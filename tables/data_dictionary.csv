@@ -31,7 +31,7 @@ hazard_loss,confidence,text,yes,low | medium | high,"low, medium or high. The lo
 hazard_loss,note,text,no,,Anything a user should know.
 loss_functions,commodity,text,yes,commodity list,"Crop, or general for the rule applied to crops without an accepted row of their own (heat: cereals only, decision 0013)."
 loss_functions,hazard,text,yes,drought | heat,drought or heat.
-loss_functions,form,text,yes,ky_shortfall | exp_dd | linear_dd | exposure_days | piecewise | none | deferred_perennial | deferred_evidence,How a season's hazard value becomes a yield loss.
+loss_functions,form,text,yes,ky_shortfall | exp_dd | exp_dd_two_slope | linear_dd | exposure_days | piecewise | none | deferred_perennial | deferred_evidence,How a season's hazard value becomes a yield loss.
 loss_functions,metric,text,no,,"The hazard value the parameters apply to, and over which window."
 loss_functions,metric_base_c,number,no,,"Base temperature (C) the heat form counts from: the paper's threshold (exp_dd, linear_dd), the lower edge of the first bin (exposure_days) or the break point (piecewise). Empty for an exp_dd row on the general rule, which counts from the crop's heat_moderate_c, and for drought, none and deferred_perennial rows (decision 0005)."
 loss_functions,window_start_frac,number,no,,"Start of the window the metric is summed over, as a fraction of the calendar cycle from sowing (0 = sowing). Empty (with window_end_frac) means the default window: the calendar's heat window for heat rows, the whole cycle for drought rows (Pete, 13-14 Dec 2026)."
@@ -39,6 +39,10 @@ loss_functions,window_end_frac,number,no,,"End of that window, as a fraction of 
 loss_functions,param_central,number,no,,"Central parameter (ky or k). Empty for none, deferred_perennial and deferred_evidence."
 loss_functions,param_low,number,no,,Parameter for the low end of the range.
 loss_functions,param_high,number,no,,Parameter for the high end of the range (heat: the value under drought).
+loss_functions,metric_break,number,no,,"Break point of a two-slope form (exp_dd_two_slope), in the metric's units: param applies below it, param2 above it. Empty for every other form (Pete, 15 Dec 2026)."
+loss_functions,param2_central,number,no,,"Central rate above metric_break (exp_dd_two_slope only; per degree day, log-yield coefficient). Empty for every other form."
+loss_functions,param2_low,number,no,,Rate above metric_break for the low end of the range (exp_dd_two_slope only).
+loss_functions,param2_high,number,no,,Rate above metric_break for the high end of the range (exp_dd_two_slope only).
 loss_functions,param_unit,text,no,,"Unit of the parameters, with the formula."
 loss_functions,basis,text,yes,own | proxy | general | deferred,"Whether the parameters come from the crop's own evidence, another crop, the general rule, or are deferred."
 loss_functions,proxy_commodity,text,no,,The crop a parameter is borrowed from (basis proxy or general).

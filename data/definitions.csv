@@ -44,6 +44,7 @@ read_depth,secondary,,,"The finding comes from another source's summary (for exa
 
 loss_form,ky_shortfall,,,"Drought: loss = ky x (1 - season supply / requirement), between 0 and 100 % (Doorenbos and Kassam 1979)."
 loss_form,exp_dd,,,"Heat: loss = 1 - exp(-k x degree days above metric_base_c, or the crop's heat_moderate_c when metric_base_c is empty, summed over its heat window); the log-yield form of Lobell et al. 2011 and Dong et al. 2023 (decision 0005)."
+loss_form,exp_dd_two_slope,,,"Heat: loss = 1 - exp(-(k1 x min(DD, H) + k2 x max(DD - H, 0))), DD = degree days above metric_base_c over the row's window; k1 = param, k2 = param2 (steeper), H = metric_break. The exp_dd form with a second slope above the break, fitted to crop-model runs (groundnut, Pete 15 Dec 2026: ""Both now"")."
 loss_form,linear_dd,,,"Heat: loss = b x degree days above metric_base_c over the heat window, capped at 100 %; the linear form of Lyman et al. 2013 (decision 0005)."
 loss_form,exposure_days,,,"Heat: loss = sum over temperature bins of b_i x days in bin i, capped at 100 %; metric_base_c is the lower edge of the first bin (Jian et al. 2026; decision 0005)."
 loss_form,piecewise,,,"Heat: loss = 0 below a break point, b x (window mean temperature - break) above it, capped at 100 %; metric_base_c is the break point (Tack et al. 2017; decision 0005)."
