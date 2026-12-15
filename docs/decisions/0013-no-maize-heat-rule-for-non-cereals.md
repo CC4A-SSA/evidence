@@ -150,6 +150,15 @@ Pete's rulings, typed in the orchestrator session and relayed by it on 15 Dec 20
 - **Groundnut recounted** over its own window, sowing to the calendar cycle (it was the calendar's heat window, days 40–120 after sowing). Sahel bands (p25 / median / p75 season degree days): moderate 31.2 / 52.2 / 76.8, severe 137.5 / 183.0 / 229.1, extreme 406.3 / 410.3 / 417.5; shares 47.8 / 51.4 / under 0.05 % (were 65.3 / 31.6 %). Kenya: moderate median 7.7, severe 0.1 %. Band confidence unchanged (moderate medium, severe and extreme low). Script: `analysis/loss_defined_tiers/season_dd_bands.py`, tier window `cycle`.
 - **Checked, 15 Dec 2026:** sorghum (0.5–0.9) and pearl millet (whole cycle) already count tiers in their own windows. Maize, wheat, barley, small millets, other cereals and rice count both the loss and the tiers in the crop's heat window (the general bands, and rice's own, are heat-window bands). **Pigeon pea is the exception:** it takes sorghum's bands by proxy (amendment of 9 Dec), so its tiers are counted in sorghum's 0.5–0.9 window, at sorghum's thresholds (32.5 / 34.75 / 37 °C) and on sorghum area, not in pigeon pea's own cycle at its own thresholds (26 / 33 / 40 °C). Not changed; for Pete.
 
+## Amendment, 15 Dec 2026 (later): pigeon pea own heat bands (Pete)
+
+Pete, typed in the orchestrator session and relayed by it on 15 Dec 2026: "Own bands". Pending expert review.
+- Pigeon pea's heat tiers are counted over its own window, 0.5–0.9 of its calendar cycle (calendar v5: 120 days in every cell, dekads 6–10), at its own thresholds 26 / 33 / 40 °C (Concern 2017), on pigeon pea area. Only Kenya has pigeon pea area in the two cubes (0.16 Mha); the Sahel has none in MapSPAM.
+- The loss rate stays sorghum's by proxy (k 0.025, base 32.5 °C; amendment of 9 Dec), so tiers count from 26 °C and the loss from 32.5 °C.
+- Kenya bands (sine degree days above 32.5 °C, p25 / median / p75): moderate 0 / 0 / 0 (72.9 % of crop-area-years; moderate seasons almost never reach 32.5 °C), severe 1.3 / 2.4 / 4.8 (7.1 %). No season reached the extreme tier, so the extreme band stays sorghum's (26.0 / 31.2 / 39.2) as a labelled placeholder.
+- Tier losses: moderate 8 → 0 %, severe 26 → 6 % (ranges 4–18 → 0–0, 20–51 → 3–18 %), extreme unchanged (54 %, placeholder). Kenya mean loss 0.7 %.
+- Script: `analysis/loss_defined_tiers/season_dd_bands.py` with `window=0.5,0.9`; it reproduces sorghum's committed bands exactly with the same window and sorghum's inputs.
+
 ## Open
 
 - Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.

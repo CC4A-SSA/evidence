@@ -236,8 +236,26 @@ def harm_checks(t, definitions):
 
 
 # ------------------------------------------------------------------ checks
-def check(folder):
+def shape_errors(folder, label):
+    """Every record of every CSV in folder has exactly the header's field count, and DictReader files no
+    overflow under a None key (Pete, 15 Dec 2026: an unescaped quote in a note split a loss_functions row,
+    which DictReader read without complaint)."""
     errs = []
+    for fn in sorted(f for f in os.listdir(folder) if f.endswith(".csv")):
+        with open(os.path.join(folder, fn), encoding="utf-8", newline="") as f:
+            rows = list(csv.reader(f))
+        if not rows:
+            continue
+        n = len(rows[0])
+        errs += [f"{label}/{fn} line {i}: {len(r)} fields, header has {n}" for i, r in enumerate(rows[1:], 2) if len(r) != n]
+        with open(os.path.join(folder, fn), encoding="utf-8", newline="") as f:
+            errs += [f"{label}/{fn} record {i}: overflow fields read under a None key"
+                     for i, r in enumerate(csv.DictReader(f), 2) if None in r or None in r.values()]
+    return errs
+
+
+def check(folder):
+    errs = shape_errors(DATA, "data") + (shape_errors(folder, "tables") if os.path.abspath(folder) != os.path.abspath(DATA) else [])
     dictionary = read(DATA, "dictionary")
     definitions = read(DATA, "definitions")
     t = {name: read(folder, name) for name in CHECKED + ["commodities", "practices_in_scope"]}
@@ -404,6 +422,7 @@ def main():
         tmp = tempfile.mkdtemp()
         build(tmp)
         errs, summary = check(tmp)
+        errs += shape_errors(TABLES, "tables (committed)")
         stale = [f for f in sorted(os.listdir(tmp))
                  if not os.path.exists(os.path.join(TABLES, f)) or not filecmp.cmp(os.path.join(tmp, f), os.path.join(TABLES, f), shallow=False)]
         extra = sorted(set(f for f in os.listdir(TABLES) if f.endswith(".csv")) - set(os.listdir(tmp)))

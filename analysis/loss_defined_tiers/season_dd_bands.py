@@ -13,6 +13,11 @@ reads its stores only (zarr), read only:
 With a break and second rates (exp_dd_two_slope, groundnut, Pete 15 Dec 2026) it also prints the mean loss and the
 share of crop-area-years above the break under the two-slope form.
 
+An argument window=a,b (anywhere) sums the metric over fractions a to b of the calendar cycle instead of the whole
+cycle, in whole dekads rounded outwards (start floor(a C), end ceil(b C), as sorghum_wide_window.py does); tier window
+"cycle" then means that same window, the row's own (Pete, 15 Dec 2026: "Own window, all"). Added for pigeon pea
+(window=0.5,0.9; "Own bands", 15 Dec 2026).
+
 Tier window "cycle": today's tiers counted over the same window as the metric, sowing to the calendar cycle
 (as Pete ruled for sorghum and pigeon pea on 13 Dec 2026, "A: loss window"). "heat": counted in the calendar's
 heat window (heat_start, heat_days), as groundnut_season_bands.py does. Moderate when Tmax is at or above the
@@ -39,6 +44,9 @@ def wq(v, wt, qs):
 
 
 def main(argv):
+    win = next((a for a in argv if a.startswith("window=")), "window=0,1")
+    argv = [a for a in argv if not a.startswith("window=")]
+    wa, wb = (float(x) for x in win.split("=")[1].split(","))
     g = zarr.open_group(argv[1], mode="r")
     cal = zarr.open_group(argv[2], mode="r")
     region, crop, code = argv[4], argv[6], argv[7]
@@ -73,20 +81,24 @@ def main(argv):
     w = w_all[keep]
     n = cells.size
     C = np.rint(cyc_all[keep] / 10).astype(int)
+    mo = np.floor(wa * C + 1e-9).astype(int)
+    mL = np.maximum(np.ceil(wb * C - 1e-9).astype(int) - mo, 1)
     if tier_win == "heat":
         to = np.rint(np.asarray(cal["heat_start"][ci, 0])[land][keep] / 10).astype(int)
         tl = np.maximum(np.rint(np.asarray(cal["heat_days"][ci, 0])[land][keep] / 10).astype(int), 1)
     else:
-        to, tl = np.zeros(n, int), C
+        to, tl = mo, mL
     start = doy_to_dekad(sow_all[keep])
     say(f"{region}: {first_year}-{first_year + years - 1}; {crop} cells {n}, area {w.sum():,.0f} ha; cycle "
         f"{np.median(cyc_all[keep]):.0f} d median (10-90 % {np.percentile(cyc_all[keep], 10):.0f}-"
-        f"{np.percentile(cyc_all[keep], 90):.0f}); base {base} C; thresholds {thr}; tiers counted in: {tier_win} "
+        f"{np.percentile(cyc_all[keep], 90):.0f}); metric window {wa:g}-{wb:g} of the cycle (dekads {np.median(mo):.0f}-"
+        f"{np.median(mo + mL) - 1:.0f}); base {base} C; thresholds {thr}; tiers counted in: {tier_win} "
         f"(dekads {np.median(to):.0f}-{np.median(to + tl) - 1:.0f} after sowing, median)")
 
     ib = [float(x) for x in np.asarray(g["base"][:])].index(base)
     ladder = np.asarray(g["threshold"][:], dtype=np.float64)
-    rungs = [int(np.flatnonzero(np.isclose(ladder, t))[0]) for t in thr]
+    # rung at or below the threshold, read to 0.1 C (as sorghum_wide_window.py: 34.75 uses the 34.7 rung's ladder step)
+    rungs = [int(np.flatnonzero(ladder <= np.floor(t * 10 + 1e-9) / 10 + 1e-9)[-1]) for t in thr]
     season = np.full((years, n), np.nan)
     days = np.full((years, n), np.nan)
     cnt = {t: np.full((years, n), np.nan) for t in thr}
@@ -111,7 +123,7 @@ def main(argv):
             ok = (i0 >= 0) & (i1 <= top)
             return np.where(ok, cs[k][np.clip(i1, 0, top), cc] - cs[k][np.clip(i0, 0, top), cc], np.nan)
 
-        season[y] = wsum("dd", np.zeros(n, int), C)
+        season[y] = wsum("dd", mo, mL)
         days[y] = wsum("vd", to, tl)
         for t in thr:
             cnt[t][y] = wsum(t, to, tl)
@@ -132,7 +144,7 @@ def main(argv):
         say(f"  two-slope, break {brk:g}: share above the break {100 * W[ok][v_all > brk].sum() / tot:.1f} %; mean loss "
             + " / ".join(f"k1 {a} k2 {b}: {100 * float((W[ok] * (1 - np.exp(-(a * np.minimum(v_all, brk) + b * np.maximum(v_all - brk, 0))))).sum() / tot):.1f} %"
                          for a, b in zip(ks, k2s)))
-    say(f"  BANDS (today's T2 tiers counted in: {tier_win}; sine DD above {base:g} C, sowing to the calendar cycle):")
+    say(f"  BANDS (today's T2 tiers counted in: {tier_win}; sine DD above {base:g} C in {wa:g}-{wb:g} of the calendar cycle):")
     for lev, nm in ((0, "none"), (1, "moderate"), (2, "severe"), (3, "extreme")):
         m = ok & (tier == lev)
         wt = W[m]
