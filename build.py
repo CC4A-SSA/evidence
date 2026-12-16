@@ -93,6 +93,14 @@ def tier_confidence(row_conf, band_conf):
     return min(row_conf, band_conf, key=CONFIDENCE_ORDER.index)
 
 
+def untiered(f, heat_moderate):
+    """A heat function whose crop has no tier thresholds in crop_thresholds_inputs and no bands of its own
+    (sugarcane, 16 Dec 2026: the pipeline has no cane calendar or cane thresholds). The function is in the
+    table and the pipeline can apply it to season degree days; it gets no hazard_loss tier rows until the crop
+    has thresholds or its own bands. Listed in the check summary as a gap."""
+    return f["hazard"] == "heat" and f["commodity"] not in (heat_moderate or {})
+
+
 def hazard_loss(functions, bands, heat_moderate=None):
     """Tier losses derived from each crop's loss function (decision 0002), evaluated at the hazard
     values of seasons in each tier. A crop without its own bands uses the general bands. Per form:
@@ -118,6 +126,8 @@ def hazard_loss(functions, bands, heat_moderate=None):
             same_base = (heat_moderate or {}).get(f["proxy_commodity"]) == float(base)
         if not tiers and same_base:
             tiers = by.get(("general", f["hazard"]))
+        if not tiers and untiered(f, heat_moderate):
+            continue      # a heat function for a crop with no tier thresholds: no tier rows yet (16 Dec 2026)
         if not tiers:
             raise SystemExit(f"hazard_loss_rule: no bands for {f['commodity']} {f['hazard']}")
         pc, pl, ph = (float(f[k]) if f[k] != "" else 0.0 for k in ("param_central", "param_low", "param_high"))
@@ -256,6 +266,7 @@ def shape_errors(folder, label):
 
 def check(folder):
     errs = shape_errors(DATA, "data") + (shape_errors(folder, "tables") if os.path.abspath(folder) != os.path.abspath(DATA) else [])
+    heat_moderate = {r["commodity"]: float(r["heat_moderate_c"]) for r in read(DATA, "crop_thresholds_inputs") if r["heat_moderate_c"]}
     dictionary = read(DATA, "dictionary")
     definitions = read(DATA, "definitions")
     t = {name: read(folder, name) for name in CHECKED + ["commodities", "practices_in_scope"]}
@@ -372,7 +383,8 @@ def check(folder):
         lo, c, hi = num(f["param_low"]), num(f["param_central"]), num(f["param_high"])
         if None in (lo, c, hi) or not lo <= c <= hi:
             errs.append(f"loss_functions: parameters are not low <= central <= high for {f['commodity']} {f['hazard']}")
-        if (f["commodity"], f["hazard"]) not in series:
+        if (f["commodity"], f["hazard"]) not in series and not (untiered(f, heat_moderate) and not any(
+                b["commodity"] == f["commodity"] and b["hazard"] == f["hazard"] for b in read(DATA, "hazard_loss_rule"))):
             errs.append(f"hazard_loss: no rows derived for {f['commodity']} {f['hazard']}")
     zero = next((num(r["value"]) for r in read(DATA, "rule_parameters") if r["parameter"] == "drought_zero_yield_at"), None)
     if zero is not None:
@@ -413,6 +425,10 @@ def check(folder):
     used = {e for name in ("yield_benefit", "hazard_mitigation", "hazard_loss", "loss_functions") for r in t[name] for e in r["evidence_ids"].split("|")}
     summary = {"rows": {name: len(t[name]) for name in CHECKED},
                "cells_drought_heat (decision 0010)": cells,
+               "loss_functions_without_tier_rows (no tier thresholds)": sorted(
+                   f"{f['commodity']} {f['hazard']}" for f in t["loss_functions"]
+                   if f["form"] not in ("deferred_perennial", "deferred_evidence", "none") and untiered(f, heat_moderate)
+                   and (f["commodity"], f["hazard"]) not in series),
                "evidence_not_yet_used_in_a_table": sorted(set(eids) - used)}
     return errs, summary
 
