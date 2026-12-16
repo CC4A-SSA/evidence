@@ -1,0 +1,156 @@
+# 0017 Heat and drought tiers for perennial and multi-year crops
+
+**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
+
+## Rulings (Pete, 16 Dec 2026)
+
+| Option | Pete's words | Meaning |
+|---|---|---|
+| 1. Lagged losses | "A: one per harvest" | One tier per harvest, from the window that sets it. A lagged second tier only where a carry-over share λ comes from evidence; λ = 0 until then |
+| 2. Tier edges | "A: loss-defined" | Each crop's edges are the hazard values at which its own loss function gives 10, 25 and 50 % (decision 0014) |
+| 3. Crops with no loss function | "A then C - for compute we might need to start make usre of our servers" | Arabica, robusta, cocoa and tea get percentile hazard tiers now, with the loss "not estimated". Crop-model runs by the crop-model session follow, after its yield check; it scopes running them on the project servers. No proxy slopes (option 3B) for now |
+| 4. Tree damage | "Flag beside tier" | A `perennial_damage` flag beside the extreme tier (cocoa, young tea), not inside the yield tier |
+| 5. Sugarcane tier edges | "Loss-defined" | Cane edges from its own functions, no separate thresholds |
+
+What this changed in the tables on 16 Dec 2026 (stream B):
+
+- **Sugarcane heat:** the loss-defined edges are written into the row's note: 1,054, 2,877 and 6,931 crop-year degree days at the central k (351, 959 and 2,310 at the high k; none at the low k of 0). The row still has no `hazard_loss` tier rows, because a tier's central loss needs the distribution of cane seasons in each tier. That waits for cc4a-hazards to build the cane windows. `build.py --check` keeps listing it under `loss_functions_without_tier_rows`.
+- **Sugarcane drought:** its tiers already come from ky 1.2 through the general drought bands. The loss-defined edges (shortfall 8.3, 20.8 and 41.7 %) are recorded here and replace those bands when decision 0014's loss-defined build is in place.
+- **Arabica, robusta, cocoa, tea:** the loss rows stay `deferred_perennial`. Their notes now say the tiers are percentile hazard tiers with the loss not estimated, pending crop-model runs.
+- **Nothing else in the tables changes.** The lag rule and the damage flag are pipeline work.
+
+## Context
+
+The tables give each crop a loss function (`data/loss_functions.csv`) and derive tier losses for moderate, severe and extreme seasons (`tables/hazard_loss.csv`). The tiers are meant to mark losses of about 10, 25 and 50 % (decision 0014, loss-defined tiers). That works for annual crops: one season, one harvest, one window.
+
+Perennial and multi-year crops break three of those assumptions:
+
+- **No sowing date.** The window has to be set from the rains, not from a crop calendar. cc4a-hazards has done this: its decision 0014 (perennial windows, second pass, accepted as working defaults on 9 Dec 2026) sets a drought window for every perennial and a heat index only where a source tested one.
+- **Few loss functions.** Arabica, robusta, cocoa and tea have none (`deferred_perennial`, heat and drought). Banana and plantain have a drought ky but no heat function. Sugarcane got heat and drought functions on 16 Dec 2026 (decision 0013 amendment), but the pipeline has no cane tier thresholds, so its heat row has no tier rows.
+- **Lagged and multi-year losses.** A drought can cut the harvest that follows it, the one after that, or kill trees. A tier that counts only "this season" can miss most of the loss.
+
+This record proposes one strategy for all of them, crop by crop, and the options Pete needs to choose between.
+
+## What the evidence shows
+
+Two literature passes on 16 Dec 2026 (stream B with two research agents; every DOI below checked on Crossref the same day), on top of cc4a-hazards' research note *Hazard windows for perennial and multi-year crops* and the evidence already in `data/evidence_register.csv`.
+
+### Windows
+
+The windows in cc4a-hazards decision 0014 are the best available and are not reopened here. Each is set to cover the stage that sets the next harvest:
+
+| Crop | Drought window (cc4a-hazards 0014) | Heat (cc4a-hazards 0014) |
+|---|---|---|
+| Arabica coffee | Main-season onset + 200 d (flowering to end of bean filling); second window where both flowerings count | Onset + 240 d (270 d above 1600 m): season mean Tmax above 29.5 °C; crop-year mean Tmin as a continuous index |
+| Robusta coffee | Each cycle, onset + 240 d | Same windows: mean T above 28 °C |
+| Cocoa | Main dry season of the current crop year (cessation S2 to next onset S1) | Not scored |
+| Tea | Kenya: cessation S2 to onset S1 + 30 d; Malawi and southern Tanzania: late dry season and early rains | Not scored (Malawi: heatwave flag only) |
+| Banana, plantain | Trailing 12 months | Not scored |
+| Sugarcane | Rain-fed: wet season before the crush, or crop year; irrigated share ≥ 0.8: not applied | Irrigated: hot season, days Tmax ≥ 40 °C; rain-fed: not scored |
+| Cassava | Annual crop since cc4a-hazards 0024: onset + 30 d to + 240 d | Not scored |
+
+### Loss per unit of hazard
+
+| Crop | Drought | Heat | Confidence |
+|---|---|---|---|
+| Arabica | No field ky. Ethiopia, 2015/16 El Niño: the 2016 harvest was 17–27 % of 2014's (Morel et al. 2019, E-0558). Uganda and Tanzania model: +2.5 °C with drought cuts 18–32 % (Rahn et al. 2018) | Tanzania: crop-year mean Tmin, about −137 kg/ha per °C, steepest near 16.2 °C (Craparo et al. 2015). Global: season mean VPD above 0.82 kPa and Tmax above 29.2 °C, yield falls fast (Kath et al. 2022) | Low (drought), low–medium (heat) |
+| Robusta | No ky. Brazil, 2015/16 (rain 40 % below mean): −37 to −44 % (Venancio et al. 2020, E-0567). Vietnam, mostly irrigated: −6.5 % in drought years (Byrareddy et al. 2021) | South-east Asia, 798 farms: about −14 % per °C of season temperature above an optimum (Kath et al. 2020). Uganda's optimum is warmer, 23–28 °C (cc4a-hazards research note) | Low |
+| Cocoa | Brazil 2015/16: potential yield −89 % in the drought, still −83 % nine months later; tree mortality 15 % (Gateau-Rey et al. 2018, E-0563 to E-0566). Sulawesi throughfall exclusion: −10 % over 13 months, −53 % at the first fruiting after (Moser et al. 2010, E-0568). Ghana: under 50 mm in the two driest months gives under 60 % of potential on poor soils (Zuidema et al. 2005 model); drought killed 77–100 % of trees under some shade species (Abdulai et al. 2017). Ghana districts: current-year Nov–Feb rain matters (Albright et al. 2026) | No yield-tested threshold (cc4a-hazards 0014 dropped 32 °C) | Medium for the window, low for the slope |
+| Tea | Southern Tanzania: about 2.9 kg/ha made tea lost per mm of soil water deficit (Stephens and Carr 1991, E-0526). Mature tea: annual yield unaffected until the maximum deficit reaches about 400–500 mm, then up to 6.5 kg/ha per mm; young tea 200–250 mm and 22 kg/ha per mm (Nixon et al. 2001). Kenya: Jan–Apr soil moisture and Tmax track national yield (Rigden et al. 2020) | Kenya yields rise with warmth; no heat threshold stands (cc4a-hazards 0014) | Medium (drought, but needs a water balance) |
+| Banana, plantain | ky 1.2 in the table. Uganda: −8 to −10 % bunch weight per 100 mm less rain over the 12 months before harvest (van Asten et al. 2011, E-0528); Tanzania, rain-fed against irrigated: −32 % for a highland cultivar (Uwimana et al. 2020, E-0626) | None found for Africa | Medium (drought) |
+| Sugarcane | ky 1.2 in the table; Canegro gives 1.10 (E-2015). About 100 kg cane per mm of crop water use (Carr and Knox 2011) | k 0.0001 per degree day above 30 °C over the crop year, irrigated (E-2014) | Low |
+| Cassava | ky 1.2 (E-0537). Stage matters and the evidence conflicts: early stress small in Brazil (El-Sharkawy 2007), late-bulking stress severe in the subtropics (Baker 1989) | Deliberate zero in the table (E-0500, E-0516) | Low–medium |
+
+### Lagged and multi-year effects
+
+- **No study splits one drought's loss between harvest t and harvest t + 1** for coffee, cocoa or tea. Both agents looked; neither found one.
+- **What is known:**
+  - Cocoa: losses run on for at least nine months, and drought can kill trees (Gateau-Rey et al. 2018; Abdulai et al. 2017). Previous-year radiation predicts yield (Asante et al. 2021).
+  - Coffee: the 2015/16 drought cut the next harvest (Morel et al. 2019). Coffee also bears biennially, but the effect in a large panel was small and not significant (Xiao et al. 2025, E-0559).
+  - Tea: mature tea makes up most of a dry-season loss once the rains return (Nixon et al. 2001), so the loss stays mostly in the same year.
+  - Banana: the hand number is fixed at bunch initiation, months before harvest (Turner et al. 2007); the 12-month window already holds that lag (van Asten et al. 2011).
+  - Other tree crops: almond yield fell only after two successive dry years (Esparza et al. 2001); oil palm yield depends on rain 8 to 31 months earlier (Oettli et al. 2018).
+- **FAO's single seasonal ky is not designed for trees and vines.** FAO 66 gives them a separate chapter, and deficit-irrigation work shows the response depends on stage (Fereres and Soriano 2006). The FAO chapter was not read in full (PDF only).
+
+### Index insurance
+
+No published African index product for coffee, cocoa or tea gives its trigger and exit values, or tests them against yields. Uganda's coffee product uses relative evapotranspiration over the growing season (van Asseldonk et al. 2020, read in part). Vietnamese robusta growers asked for cover in the three months after blossom (Lan et al. 2024). Neither offers a ready tier rule.
+
+## Recommended strategy (Pending expert review)
+
+1. **Windows: use cc4a-hazards 0014 as they stand.** Each window covers the stage that sets one harvest, so most of the "lag" is already inside the window. Coffee's flowering-to-bean-filling window, for example, ends at the harvest it damages.
+2. **Tiers are loss-defined, as for the annual crops (decision 0014).** A crop's moderate, severe and extreme edges are the hazard values at which its own loss function gives 10, 25 and 50 %, in its own window. Thresholds come out of the function. They are not chosen separately, so a perennial tier means the same loss as an annual one.
+   - **Sugarcane heat (k 0.0001):** edges at 1,054, 2,877 and 6,931 crop-year degree days. Only moderate falls inside the valid range (2,200), and no estate reaches it today (Richard Toll about 850). That is the honest result: the function says cane heat losses are small.
+   - **Sugarcane, banana and plantain drought (ky 1.2):** edges at a shortfall of 8.3, 20.8 and 41.7 % of the requirement over the crop's window.
+   - **Robusta heat, if Pete accepts a proxy slope (option 3b):** about 14 % per °C above 28 °C, in the log form, gives edges at 0.7, 1.9 and 4.6 °C above 28 °C season mean temperature.
+3. **Each harvest gets its own tier; losses are not summed across years.** A drought scored in the window of harvest t sets harvest t's tier. Where the evidence shows a carry-over into harvest t + 1, the crop's row carries a carry-over share (λ), and harvest t + 1 gets a second, lagged tier at λ times the first loss. λ is 0 until a study gives a value. No study does yet, so in practice there is one tier per harvest for now.
+4. **Tree death is not a yield tier.** Where drought kills trees (cocoa; young tea), the loss is a stock loss that lasts years. It is flagged (`perennial_damage`) at the extreme tier for cocoa and young tea, and reported beside the tier, not inside it.
+5. **Crops with no loss function (arabica, robusta, cocoa, tea) get hazard tiers but no loss estimate yet.** The tier marks how unusual the season is: the 10th, 5th and 2nd percentile of the window's rainfall or water-balance index, against the cell's own 1981–2025 record. The loss is "not estimated", as for the other deferred rows (decision 0013). This lets the pipeline score them now without inventing a loss.
+6. **Cassava stays with the annual crops** (cc4a-hazards 0024), with a fixed reference harvest age of 12 months. Yield climbs steeply after 12 months (El-Sharkawy 2007), so a loss measured at a later harvest is not comparable.
+
+## Options for Pete
+
+One decision at a time; the order is the order the pipeline needs them.
+
+1. **Lagged losses.**
+   - **A (recommended):** one tier per harvest, from the window that sets it. A lagged second tier only where λ comes from evidence (none yet).
+   - **B:** sum the loss over all the harvests a hazard affects and tier the total. This captures multi-year loss, but needs λ now, and no study gives it.
+   - **C:** a rolling two-year hazard index (two successive dry seasons). It fits almond, but there is no African tree-crop evidence for it.
+2. **How tier edges are set.**
+   - **A (recommended):** loss-defined, from the crop's loss function (as decision 0014 does for annual crops).
+   - **B:** fixed hazard percentiles for every perennial (10th, 5th, 2nd). Simple, but the tiers then mean different losses for different crops.
+3. **Crops with no loss function (arabica, robusta, cocoa, tea).**
+   - **A (recommended, interim):** percentile hazard tiers with the loss "not estimated" (point 5 above). Loss functions to follow from B or C.
+   - **B:** proxy slopes from event and panel studies, low confidence:
+     - Robusta heat: −14 % per °C above 28 °C (Kath et al. 2020, an Asian slope at the Ugandan optimum).
+     - Coffee drought: ky about 1 (Brazil 2015/16: −37 to −44 % with rain 40 % below mean).
+     - Tea drought: Nixon's breakpoint (400–500 mm deficit), once a water balance exists.
+     - Cocoa drought: a dry-season rule from Zuidema et al. (2005).
+   - **C:** crop-model runs by the crop-model session, all on the project's weather: CAF2007 or DynACof for arabica, Kouadio's robusta model, CASE2 for cocoa, CUPPA-Tea for tea. These give functions on project weather, as for groundnut and cane, but take weeks.
+4. **Tree damage.** Flag it beside the tier (recommended), or leave it out until a loss rule for tree stock exists.
+5. **Sugarcane tier thresholds.** Take the loss-defined edges above (recommended: no new thresholds needed). The alternative is a days-above-40 °C count from cc4a-hazards 0014 as the heat tier; that is a hazard count with no loss link.
+
+## Consequences (the recommendation was accepted in full)
+
+- `build.py` gets tier rows for sugarcane heat from its own function once the cane season distribution exists (cc4a-hazards cane windows, then decision 0014's loss-defined build). That removes the "without tier rows" entry of 16 Dec 2026.
+- The crop-model session's runs for the four tree crops are queued after its yield check, possibly on the project servers (ruling 3).
+- The pipeline needs a percentile tier for crops with no function, a `perennial_damage` flag, and per-harvest bookkeeping for crops with two harvests a year (robusta; arabica where both flowerings count).
+- Tea's drought tier waits for a water balance (cc4a-hazards 0014 "Not decided" 3); until then, dry-season rainfall percentiles stand in.
+- The four tree crops keep `deferred_perennial` loss rows until option 3B or 3C gives a function. Each such function is a separate ruling.
+
+## Not decided
+
+1. λ for any crop. It needs a study that follows one drought through two harvests.
+2. Whether the percentile tiers (option 3A) should use rainfall alone or a water balance where one exists.
+3. How to weight two harvests a year into one annual figure (cc4a-hazards 0014 has placeholder weights for Kenya and Uganda).
+4. Whether heat enters at all for cocoa, tea, banana and rain-fed cane. Today the evidence says no.
+
+## References
+
+All DOIs checked on Crossref on 16 Dec 2026; title and first author matched. "Read" is what stream B or its research agents read. Works already in the evidence register are cited by their E-number in the tables above and are not repeated here unless used beyond that.
+
+- Abdulai I, Vaast P, Hoffmann MP, Asare R, Jassogne L, Van Asten P and others (2017, issue 2018). Cocoa agroforestry is less resilient to sub-optimal and extreme climate than cocoa in full sun. *Global Change Biology* 24: 273–286. <https://doi.org/10.1111/gcb.13885> Read: abstract.
+- Albright AL, Berkoh-Oforiwaa R, Huybers P (2026). Rainfall extremes drive cocoa yield losses across the tropics. *PNAS* 123: e2606123123. <https://doi.org/10.1073/pnas.2606123123> Read: via cc4a-hazards 0014 (full text there).
+- Ali FM (1969). Effects of rainfall on yield of cocoa in Ghana. *Experimental Agriculture* 5: 209–213. <https://doi.org/10.1017/S0014479700004452> Read: abstract.
+- Asante PA, Rozendaal DMA, Rahn E, Zuidema PA, Quaye AK, Asare R and others (2021). Unravelling drivers of high variability of on-farm cocoa yields across environmental gradients in Ghana. *Agricultural Systems* 193: 103214. <https://doi.org/10.1016/j.agsy.2021.103214> Read: abstract.
+- Baker G, Fukai S, Wilson G (1989). The response of cassava to water deficits at various stages of growth in the subtropics. *Australian Journal of Agricultural Research* 40: 517–528. <https://doi.org/10.1071/AR9890517> Read: abstract.
+- Byrareddy V, Kouadio L, Mushtaq S, Kath J, Stone R (2021). Coping with drought: lessons learned from robusta coffee growers in Vietnam. *Climate Services* 22: 100229. <https://doi.org/10.1016/j.cliser.2021.100229> Read: abstract.
+- Carr MKV, Knox JW (2011). The water relations and irrigation requirements of sugar cane (*Saccharum officinarum*): a review. *Experimental Agriculture* 47: 1–25. <https://doi.org/10.1017/S0014479710000645> Read: abstract.
+- Craparo ACW, Van Asten PJA, Läderach P, Jassogne LTP, Grab SW (2015). *Coffea arabica* yields decline in Tanzania due to climate change: global implications. *Agricultural and Forest Meteorology* 207: 1–10. <https://doi.org/10.1016/j.agrformet.2015.03.005> Read: via cc4a-hazards 0012.
+- El-Sharkawy MA (2007). Physiological characteristics of cassava tolerance to prolonged drought in the tropics: implications for breeding cultivars adapted to seasonally dry and semiarid environments. *Brazilian Journal of Plant Physiology* 19: 257–286. <https://doi.org/10.1590/S1677-04202007000400003> Read: full text (HTML, most of it).
+- Esparza G, DeJong TM, Weinbaum SA, Klein I (2001). Effects of irrigation deprivation during the harvest period on yield determinants in mature almond trees. *Tree Physiology* 21: 1073–1079. <https://doi.org/10.1093/treephys/21.14.1073> Read: abstract.
+- Fereres E, Soriano MA (2006, issue 2007). Deficit irrigation for reducing agricultural water use. *Journal of Experimental Botany* 58: 147–159. <https://doi.org/10.1093/jxb/erl165> Read: abstract.
+- Kath J, Byrareddy VM, Craparo A, Nguyen-Huy T, Mushtaq S, Cao L and others (2020). Not so robust: robusta coffee production is highly sensitive to temperature. *Global Change Biology* 26: 3677–3688. <https://doi.org/10.1111/gcb.15097> Read: abstract.
+- Kath J, Craparo A, Fong Y, Byrareddy V, Davis AP, King R and others (2022). Vapour pressure deficit determines critical thresholds for global coffee production under climate change. *Nature Food* 3: 871–880. <https://doi.org/10.1038/s43016-022-00614-8> Read: abstract; preprint via cc4a-hazards.
+- Lan L, Mushtaq S, Wang Q, Barlis A, Deniau A, Byrareddy VM and others (2024). Are Vietnamese coffee farmers willing to pay for weather index insurance? *International Journal of Disaster Risk Reduction* 100: 104185. <https://doi.org/10.1016/j.ijdrr.2023.104185> Read: abstract.
+- Morel AC, Demissie S, Gonfa T, Mehrabi Z, Rifai S, Hirons MA and others (2024). Landscape and management influences on smallholder agroforestry yields show shifts during a climate shock. *Agriculture, Ecosystems & Environment* 366: 108930. <https://doi.org/10.1016/j.agee.2024.108930> Read: abstract.
+- Nixon DJ, Burgess PJ, Sanga BNK, Carr MKV (2001). A comparison of the responses of mature and young clonal tea to drought. *Experimental Agriculture* 37: 391–402. <https://doi.org/10.1017/S001447970100309X> Read: abstract.
+- Obahoundje S, Tilahun SA, Schmitter P (2026). Climate–yield interactions in West Africa: machine learning insights for cocoa production. *PLOS Climate* 5: e0000970. <https://doi.org/10.1371/journal.pclm.0000970> Read: full text (HTML, most of it). Projects 5–10 % losses in drought years (SPI ≤ −1); conflicts with Albright et al. (2026) on drought against heavy rain.
+- Oettli P, Behera SK, Yamagata T (2018). Climate based predictability of oil palm tree yield in Malaysia. *Scientific Reports* 8: 2271. <https://doi.org/10.1038/s41598-018-20298-0> Read: full text (HTML).
+- Rahn E, Vaast P, Läderach P, van Asten P, Jassogne L, Ghazoul J (2018). Exploring adaptation strategies of coffee production to climate change using a process-based model. *Ecological Modelling* 371: 76–89. <https://doi.org/10.1016/j.ecolmodel.2018.01.009> Read: abstract.
+- Rigden AJ, Ongoma V, Huybers P (2020). Kenyan tea is made with heat and water: how will climate change influence its yield? *Environmental Research Letters* 15: 044003. <https://doi.org/10.1088/1748-9326/ab70be> Read: via cc4a-hazards 0014 (full text there).
+- Steduto P, Hsiao TC, Fereres E, Raes D (2012). *Crop yield response to water.* FAO Irrigation and Drainage Paper 66. FAO, Rome. No DOI. Read: the tree-and-vine chapter only through a search summary (PDF not opened).
+- Turner DW, Fortescue JA, Thomas DS (2007). Environmental physiology of the bananas (*Musa* spp.). *Brazilian Journal of Plant Physiology* 19: 463–484. <https://doi.org/10.1590/S1677-04202007000400013> Read: full text (HTML, in part).
+- van Asseldonk M and others (2020). Adoption and preferences for coffee drought index-based insurance in Uganda. *Studies in Agricultural Economics*. <https://doi.org/10.7896/j.2053> Read: introduction and search summary. DOI title matched on Crossref, which lists no authors; first author from the article page.
+- Zuidema PA, Leffelaar PA, Gerritsma W, Mommer L, Anten NPR (2005). A physiological production model for cocoa (*Theobroma cacao*): model presentation, validation and application. *Agricultural Systems* 84: 195–225. <https://doi.org/10.1016/j.agsy.2004.06.015> Read: via cc4a-hazards research note (full text there).
+- Evidence register rows cited above: E-0500, E-0516 (cassava heat), E-0526 (Stephens and Carr 1991, tea), E-0528 (van Asten et al. 2011), E-0537 (cassava ky), E-0558 (Morel et al. 2019), E-0559 (Xiao et al. 2025), E-0563 to E-0566 (Gateau-Rey et al. 2018), E-0567 (Venancio et al. 2020), E-0568 (Moser et al. 2010), E-0626 (Uwimana et al. 2020), E-2014, E-2015 (Canegro, crop-model session C17).

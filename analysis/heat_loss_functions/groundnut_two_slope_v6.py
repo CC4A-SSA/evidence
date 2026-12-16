@@ -16,7 +16,11 @@ least 10 % of the site's best, one intercept per site-season, ln Y = a - k1 min(
 Reads the crop-model session's files read only (runs/sweep_groundnut_p2*_t27*, weather/pipeline/calendar_points.json)
 and holds no data:
 
-    python3 -I groundnut_two_slope_v6.py <cc4a-crop-models folder>    (needs numpy and pandas)
+    python3 -I groundnut_two_slope_v6.py <cc4a-crop-models folder> [<calendar file in weather/pipeline/> <results suffix>]
+
+Defaults: calendar_points_20261215_v6.json and no suffix (the 16 Dec 2026 refit on v6). For calendar v7 (16 Dec 2026,
+cycle 98 days at the eight sites): calendar_points_20261216_v7.json _v7, which reads the crop-model session's v7
+re-collection (sweep_groundnut_p2*_t27_v7_results.csv; same runs, window degree days on the v7 window).
 """
 import csv
 import json
@@ -33,7 +37,9 @@ WA = ["bambey", "nioro", "maradi", "richardtoll", "samaru", "sotuba", "nyankpala
 SAHEL = ["bambey", "nioro", "maradi", "richardtoll"]
 HS = list(range(100, 425, 25))
 BANDS = [0, 100, 200, 300, 400, 500, 600, 800, 2000]
-CAL = json.loads((ROOT / "weather/pipeline/calendar_points.json").read_text())
+CAL_FILE = sys.argv[2] if len(sys.argv) > 2 else "calendar_points_20261215_v6.json"
+SUF = sys.argv[3] if len(sys.argv) > 3 else ""
+CAL = json.loads((ROOT / "weather/pipeline" / CAL_FILE).read_text())
 TAGS = (("_p2_t27", "Chinese 90d"), ("_p2_chico_t27", "Chico"), ("_p2_fmix_t27", "F_MIX3 120d"))
 
 
@@ -68,7 +74,7 @@ def cycle_dd(tag):
 
 
 for tag, nm in TAGS:
-    d = pd.read_csv(ROOT / "runs" / f"sweep_groundnut{tag}_results.csv")
+    d = pd.read_csv(ROOT / "runs" / f"sweep_groundnut{tag}{SUF}_results.csv")
     d = d[d.site.isin(WA)].copy()
     dd, cyc = cycle_dd(tag)
     d["ddA_cyc"] = [dd[(s, int(se), int(t), int(y))] for s, se, t, y in zip(d.site, d.season, d.t, d.year)]
