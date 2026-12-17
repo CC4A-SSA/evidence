@@ -15,7 +15,8 @@ Holds no data and imports nothing from cc4a-hazards; reads its stores only (zarr
 not depend on the practice, so the practice ranges are read off this grid in the note.
 
 Per crop (data/loss_functions.csv and data/hazard_loss_rule.csv of cc4a-evidence, read at run time for the bands),
-first calendar season, windows in whole dekads from the sowing dekad as season_dd_bands.py:
+first calendar season, windows in whole dekads from the sowing dekad as season_dd_bands.py (maize: sowing to
+min(150 days, cycle), dekads whose midpoint falls inside, as its days=0,150):
 
 - control DD: the store's sine degree days above the row's base (Tmin and Tmax each corrected by its own offset),
   summed over the row's window; loss L_C from the row's form (exp_dd, or exp_dd_two_slope for groundnut);
@@ -50,6 +51,7 @@ import zarr
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 sys.path.insert(0, str(HERE.parent / "loss_defined_tiers"))
+from season_dd_bands import dekad_midpoints  # noqa: E402
 from sorghum_wide_window import crop_areas, doy_to_dekad  # noqa: E402
 
 DT = {"run 3": [0.25, 0.5, 1.0, 2.0, 3.0]}
@@ -58,12 +60,13 @@ if os.environ.get("OFFSET_DT"):
 LOSS_BANDS = (0.10, 0.25, 0.50)
 TIERS = ("none", "moderate", "severe", "extreme")
 
-# crop: SPAM code, metric window (frac a, b), ("days", from, length) after sowing, or "heat" (calendar heat window);
-# tier window ("own" or "heat")
+# crop: SPAM code, metric window (frac a, b), ("days", from, length) after sowing cut at maturity, or "heat"
+# (calendar heat window); tier window ("own" or "heat")
 CROPS = {
-    # PREVIEW, not final: Pete's maize basis (decision 0014 point 9, 9 Dec 2026), sine DD above 30 C from sowing to
-    # 150 days. The maize loss row still names the heat window (stale); B and H's fix waits for Pete's go (16 Dec 2026).
-    "maize_150": ("maiz", ("days", 0, 150), "own"),
+    # Maize row of 16 Dec 2026 (decision 0018, Pete "Cap at cycle"): sowing to min(150 days, calendar cycle), a dekad
+    # counting when its midpoint falls inside, as season_dd_bands.py days=0,150 and the cc4a-hazards seasons stage v4.
+    # Rerun 17 Dec 2026. Sahel maize kept, flagged Pending expert review (Pete, 17 Dec 2026: "Keep, flag").
+    "maize": ("maiz", ("days", 0, 150), "own"),
     "sorghum": ("sorg", (0.5, 0.9), "own"),
     "pigeon_pea": ("pige", (0.5, 0.9), "own"),
     "pearl_millet": ("pmil", (0.0, 1.0), "own"),
@@ -81,7 +84,7 @@ def loss_row(commodity: str) -> dict:
     r = next(x for x in rows("loss_functions.csv") if x["commodity"] == commodity and x["hazard"] == "heat")
     f = lambda k: float(r[k]) if r[k] else None  # noqa: E731
     return {"form": r["form"], "base": f("metric_base_c"), "k": (f("param_central"), f("param_high")),
-            "brk": f("metric_break"), "k2": (f("param2_central"), f("param2_high"))}
+            "brk": f("metric_break"), "k2": (f("param2_central"), f("param2_high")), "vmax": f("valid_metric_max")}
 
 
 def thresholds(commodity: str) -> tuple[float, float, float]:
@@ -168,15 +171,22 @@ def main(argv: list[str]) -> int:
         C = np.rint(cyc_all[keep] / 10).astype(int)
         hs = np.rint(np.asarray(cal["heat_start"][ci, 0])[land][keep] / 10).astype(int)
         hd = np.maximum(np.rint(np.asarray(cal["heat_days"][ci, 0])[land][keep] / 10).astype(int), 1)
+        start = doy_to_dekad(sow_all[keep])
         if win == "heat":
             mo, mL = hs, hd
         elif win[0] == "days":
-            mo, mL = np.full(n, win[1] // 10), np.full(n, win[2] // 10)
+            # as season_dd_bands.py days=s,L: open at sowing + s, end at sowing + min(s + L, cycle); a dekad counts
+            # when its midpoint falls on or after the opening and before the end
+            sow = sow_all[keep].astype(float)
+            first = sow + win[1]
+            end = np.maximum(first, sow + np.minimum(win[1] + win[2], cyc_all[keep]))
+            mid = dekad_midpoints()
+            i0, i1 = np.searchsorted(mid, first, side="left"), np.searchsorted(mid, end, side="left")
+            start, mo, mL = i0, np.zeros(n, dtype=int), np.maximum(i1 - i0, 1)
         else:
             mo = np.floor(win[0] * C + 1e-9).astype(int)
             mL = np.maximum(np.ceil(win[1] * C - 1e-9).astype(int) - mo, 1)
         to, tl = (hs, hd) if tier_win == "heat" else (mo, mL)
-        start = doy_to_dekad(sow_all[keep])
         ib = bases.index(base)
         lo = int(np.flatnonzero(ladder <= base + 1e-9)[-1])
         rk = list(range(lo, ladder.size))
@@ -186,7 +196,8 @@ def main(argv: list[str]) -> int:
             + (f", break {lr['brk']}, k2 {lr['k2']}" if lr["brk"] else "")
             + f"; cells {n}, area {w.sum():,.0f} ha; metric window "
             + (f"calendar heat window (start dekad median {np.median(mo):.0f}, length {np.median(mL):.0f})" if win == "heat"
-               else f"sowing + {win[1]} to {win[1] + win[2]} days (PREVIEW: maize row not yet updated)" if win[0] == "days"
+               else f"sowing + {win[1]} to {win[1] + win[2]} days cut at the cycle (length dekads median {np.median(mL):.0f}, "
+                    f"10-90 % {np.percentile(mL, 10):.0f}-{np.percentile(mL, 90):.0f})" if win[0] == "days"
                else f"{win[0]:g}-{win[1]:g} of the cycle (dekads {np.median(mo):.0f}-{np.median(mo + mL) - 1:.0f} median)")
             + f"; tiers counted in {tier_win} window; thresholds {thr}")
 
@@ -263,6 +274,11 @@ def main(argv: list[str]) -> int:
             LTb = {d: loss(S * np.clip(ratio_b[d], 0, 1), lr, which) for d in dts}
             lband = (LC >= LOSS_BANDS[0]).astype(int) + (LC >= LOSS_BANDS[1]) + (LC >= LOSS_BANDS[2])
             say(f"  -- {kname}: mean control loss {100 * float((W[ok] * LC[ok]).sum() / W[ok].sum()):.1f} % (area-weighted, all season-years)")
+            vmax = lr["vmax"]
+            hi = ok & (S > vmax) if vmax else np.zeros_like(ok)
+            if vmax:
+                say(f"     above the row's valid_metric_max ({vmax:g} DD): {100 * W[hi].sum() / W[ok].sum():.1f} % of area-years, "
+                    f"{100 * float((W[hi] * LC[hi]).sum() / (W[ok] * LC[ok]).sum()):.1f} % of control loss")
             schemes = [("T2", lambda t: t2 == t), ("loss", lambda t: lband == t)]
             if bands:
                 schemes.insert(1, ("bands", lambda t: (S >= bands[t][0]) & (S <= bands[t][1]) if t in bands else np.zeros_like(ok)))
@@ -281,9 +297,13 @@ def main(argv: list[str]) -> int:
                         m = 1 - float((ws * LT[d][sel]).sum() / (ws * lcs).sum())
                         mb = 1 - float((ws * LTb[d][sel]).sum() / (ws * lcs).sum())
                         p10, p90 = wq(1 - LT[d][sel] / lcs, ws, (0.1, 0.9))
-                        parts.append(f"dT {d:g}: {m:.2f} [{p10:.2f}-{p90:.2f}] (both {mb:.2f})")
+                        # share of this m's avoided loss that comes from seasons above valid_metric_max
+                        av = ws * (lcs - LT[d][sel])
+                        hx = f", >{vmax:g} DD {100 * float(av[hi[sel]].sum() / av.sum()):.0f} %" if vmax and av.sum() > 0 else ""
+                        parts.append(f"dT {d:g}: {m:.2f} [{p10:.2f}-{p90:.2f}] (both {mb:.2f}{hx})")
                     rng = f" DD {bands[t][0]:g}-{bands[t][1]:g}" if sname == "bands" and t in bands else ""
-                    say(f"     {sname:5s} {TIERS[t]:8s}{rng} share {share:5.1f} % | mean L_C {100 * float((ws * lcs).sum() / ws.sum()):5.1f} % | "
+                    hs_ = f" ({100 * W[tier & hi].sum() / W[tier].sum():.0f} % >{vmax:g} DD)" if vmax and W[tier].sum() > 0 else ""
+                    say(f"     {sname:5s} {TIERS[t]:8s}{rng} share {share:5.1f} %{hs_} | mean L_C {100 * float((ws * lcs).sum() / ws.sum()):5.1f} % | "
                         + "; ".join(parts))
     out.close()
     return 0
