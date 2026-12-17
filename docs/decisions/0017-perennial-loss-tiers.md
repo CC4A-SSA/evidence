@@ -125,6 +125,10 @@ One decision at a time; the order is the order the pipeline needs them.
 3. How to weight two harvests a year into one annual figure (cc4a-hazards 0014 has placeholder weights for Kenya and Uganda).
 4. Whether heat enters at all for cocoa, tea, banana and rain-fed cane. Today the evidence says no.
 
+## Amendment, 16 Dec 2026: no coffee heat tiers yet
+
+Pete, 16 Dec 2026 (relayed by the orchestrator): "Wait for models". Arabica and robusta get no heat tiers for now, neither percentile tiers nor tiers from the proxy slope of option 3B. Their interim percentile drought tiers (ruling 3, option A) stay. The crop-model session starts arabica on DynACof, drought first, and will add a direct heat response later as a separately labelled variant, drawing on the coffee temperature evidence already cited here (Craparo et al. 2015; Kath et al. 2022). The heat loss rows stay `deferred_perennial`; a heat function from those runs will be a separate ruling.
+
 ## References
 
 All DOIs checked on Crossref on 16 Dec 2026; title and first author matched. "Read" is what stream B or its research agents read. Works already in the evidence register are cited by their E-number in the tables above and are not repeated here unless used beyond that.

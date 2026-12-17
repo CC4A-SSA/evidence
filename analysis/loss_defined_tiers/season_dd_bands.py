@@ -18,6 +18,12 @@ cycle, in whole dekads rounded outwards (start floor(a C), end ceil(b C), as sor
 "cycle" then means that same window, the row's own (Pete, 15 Dec 2026: "Own window, all"). Added for pigeon pea
 (window=0.5,0.9; "Own bands", 15 Dec 2026).
 
+An argument days=s,L (anywhere) sums the metric from s to s + L days after sowing instead, cut at maturity (Pete,
+16 Dec 2026, "Cap at cycle"; maize and the general cereal rows, days=0,150). As the cc4a-hazards seasons stage (v4,
+decision 0031) does it: the window opens at sowing + s and ends at sowing + min(s + L, cycle days), in days after
+1 January (365-day years); a dekad counts when its midpoint falls on or after the opening and before the end. Tier
+window "cycle" again means that same window.
+
 Tier window "cycle": today's tiers counted over the same window as the metric, sowing to the calendar cycle
 (as Pete ruled for sorghum and pigeon pea on 13 Dec 2026, "A: loss window"). "heat": counted in the calendar's
 heat window (heat_start, heat_days), as groundnut_season_bands.py does. Moderate when Tmax is at or above the
@@ -36,6 +42,18 @@ import zarr
 from sorghum_wide_window import crop_areas, doy_to_dekad
 
 
+def dekad_midpoints():
+    """Midpoints of the dekads of two 365-day years, in days after 1 January of the first (as cc4a-hazards seasons)."""
+    ml = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
+    mids, day = [], 0
+    for _ in range(2):
+        for n in ml:
+            for first, length in ((0, 10), (10, 10), (20, n - 20)):
+                mids.append(day + first + length / 2)
+            day += n
+    return np.array(mids)
+
+
 def wq(v, wt, qs):
     o = np.argsort(v)
     v, wt = v[o], wt[o]
@@ -45,7 +63,8 @@ def wq(v, wt, qs):
 
 def main(argv):
     win = next((a for a in argv if a.startswith("window=")), "window=0,1")
-    argv = [a for a in argv if not a.startswith("window=")]
+    dwin = next((a for a in argv if a.startswith("days=")), None)
+    argv = [a for a in argv if not a.startswith(("window=", "days="))]
     wa, wb = (float(x) for x in win.split("=")[1].split(","))
     g = zarr.open_group(argv[1], mode="r")
     cal = zarr.open_group(argv[2], mode="r")
@@ -81,17 +100,27 @@ def main(argv):
     w = w_all[keep]
     n = cells.size
     C = np.rint(cyc_all[keep] / 10).astype(int)
-    mo = np.floor(wa * C + 1e-9).astype(int)
-    mL = np.maximum(np.ceil(wb * C - 1e-9).astype(int) - mo, 1)
+    start = doy_to_dekad(sow_all[keep])
+    if dwin:
+        ds, dl = (int(x) for x in dwin.split("=")[1].split(","))
+        sow, cyc = sow_all[keep].astype(float), cyc_all[keep]
+        first = sow + ds
+        end = np.maximum(first, sow + np.minimum(ds + dl, cyc))
+        mid = dekad_midpoints()
+        i0, i1 = np.searchsorted(mid, first, side="left"), np.searchsorted(mid, end, side="left")
+        start, mo, mL = i0, np.zeros_like(i0), np.maximum(i1 - i0, 1)
+        wa, wb = ds, ds + dl          # labels only: days, not fractions
+    else:
+        mo = np.floor(wa * C + 1e-9).astype(int)
+        mL = np.maximum(np.ceil(wb * C - 1e-9).astype(int) - mo, 1)
     if tier_win == "heat":
         to = np.rint(np.asarray(cal["heat_start"][ci, 0])[land][keep] / 10).astype(int)
         tl = np.maximum(np.rint(np.asarray(cal["heat_days"][ci, 0])[land][keep] / 10).astype(int), 1)
     else:
         to, tl = mo, mL
-    start = doy_to_dekad(sow_all[keep])
     say(f"{region}: {first_year}-{first_year + years - 1}; {crop} cells {n}, area {w.sum():,.0f} ha; cycle "
         f"{np.median(cyc_all[keep]):.0f} d median (10-90 % {np.percentile(cyc_all[keep], 10):.0f}-"
-        f"{np.percentile(cyc_all[keep], 90):.0f}); metric window {wa:g}-{wb:g} of the cycle (dekads {np.median(mo):.0f}-"
+        f"{np.percentile(cyc_all[keep], 90):.0f}); metric window {wa:g}-{wb:g} {'days, cut at the cycle' if dwin else 'of the cycle'} (dekads {np.median(mo):.0f}-"
         f"{np.median(mo + mL) - 1:.0f}); base {base} C; thresholds {thr}; tiers counted in: {tier_win} "
         f"(dekads {np.median(to):.0f}-{np.median(to + tl) - 1:.0f} after sowing, median)")
 
@@ -144,7 +173,9 @@ def main(argv):
         say(f"  two-slope, break {brk:g}: share above the break {100 * W[ok][v_all > brk].sum() / tot:.1f} %; mean loss "
             + " / ".join(f"k1 {a} k2 {b}: {100 * float((W[ok] * (1 - np.exp(-(a * np.minimum(v_all, brk) + b * np.maximum(v_all - brk, 0))))).sum() / tot):.1f} %"
                          for a, b in zip(ks, k2s)))
-    say(f"  BANDS (today's T2 tiers counted in: {tier_win}; sine DD above {base:g} C in {wa:g}-{wb:g} of the calendar cycle):")
+    say(f"  BANDS (today's T2 tiers counted in: {tier_win}; sine DD above {base:g} C in {wa:g}-{wb:g} "
+        f"{'days after sowing, cut at the cycle' if dwin else 'of the calendar cycle'}):")
+    say(f"  window length, dekads (area-weighted 10/50/90 %): " + " / ".join(f"{q:.0f}" for q in wq(mL.astype(float), w, (0.1, 0.5, 0.9))))
     for lev, nm in ((0, "none"), (1, "moderate"), (2, "severe"), (3, "extreme")):
         m = ok & (tier == lev)
         wt = W[m]

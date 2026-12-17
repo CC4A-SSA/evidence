@@ -48,6 +48,8 @@ Accepted 24 Nov 2026. Lobell et al. 2011 read in full (Methods p. 45, equation 2
 
 Point 3 of the decision becomes: heat loss = 1 − exp(−0.01 × degree days above the crop's moderate threshold over the heat window), with −0.017 for the high value. Point 5 is withdrawn: the log form never reaches 100 %, so the 75 % and 52 % caps are dropped. The extreme central (64 %) now lies inside Rattalino Edreira et al.'s 52-75 % kernel loss, which serves as a cross-check. `hazard_loss` heat: 8 % (5-20), 34 % (19-65), 64 % (50-95), was 9 / 42 / 75 %.
 
+**16 Dec 2026:** for maize and the general cereal rows the window is now sowing to 150 days, cut at maturity, and the bands are recomputed on it (decision 0018).
+
 ## References
 
 Crossref-checked on 23 Nov 2026.

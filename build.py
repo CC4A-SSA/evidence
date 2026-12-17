@@ -297,6 +297,8 @@ def check(folder):
                         float(v)
                     except ValueError:
                         errs.append(f"{name} row {i}: {f}={v!r} is not a number")
+                if d["type"] == "integer" and not v.isdigit():
+                    errs.append(f"{name} row {i}: {f}={v!r} is not a whole number")
                 if d["allowed"] in allowed and v not in allowed[d["allowed"]]:
                     errs.append(f"{name} row {i}: {f}={v!r} is not an allowed value")
                 if d["allowed"] == "evidence register":
@@ -367,6 +369,16 @@ def check(folder):
             errs.append(f"loss_functions: {f['commodity']} {f['hazard']} fills only one of window_start_frac and window_end_frac")
         elif ws is not None and not 0 <= ws < we <= 1:
             errs.append(f"loss_functions: {f['commodity']} {f['hazard']} window fractions are not 0 <= start < end <= 1")
+        # window in whole days from sowing, cut at maturity (Pete, 17 Dec 2026, "Cap at cycle"; agreed with the
+        # hazards pipeline): both or neither, never with the fraction pair, start >= 0, 0 < length <= 365
+        ds, dl = f["window_start_days"], f["window_length_days"]
+        if (ds == "") != (dl == ""):
+            errs.append(f"loss_functions: {f['commodity']} {f['hazard']} fills only one of window_start_days and window_length_days")
+        elif ds != "":
+            if ws is not None or we is not None:
+                errs.append(f"loss_functions: {f['commodity']} {f['hazard']} fills both the day window and the fraction window")
+            if not (ds.isdigit() and dl.isdigit() and 0 < int(dl) <= 365):
+                errs.append(f"loss_functions: {f['commodity']} {f['hazard']} day window is not whole days with start >= 0 and 0 < length <= 365")
     # range of validity (Pete, 13 Dec 2026): a stated limit needs a cycle class and a basis; min not above max
     for f in t["loss_functions"]:
         vmin, vmax = num(f["valid_metric_min"]), num(f["valid_metric_max"])
