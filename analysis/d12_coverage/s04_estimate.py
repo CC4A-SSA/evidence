@@ -54,7 +54,7 @@ def predicted_loss(hz, s):
 
 def cell_stability(p, t):
     """Cells whose season membership changes when the Tmax offset moves by +/- 1 SE."""
-    members = {}
+    classed = {}
     for variant in ("main", "off_plus_se", "off_minus_se"):
         tv = t.copy()
         if variant != "main":
@@ -65,6 +65,14 @@ def cell_stability(p, t):
                                     (tv["drought_tier"] == "none") & ~tv["excess"] & hn)
         hc = tv.apply(hazard_class, axis=1, result_type="expand")
         tv["hazard"], tv["tier"] = hc[0], hc[1]
+        classed[{"off_plus_se": "plus", "off_minus_se": "minus"}.get(variant, variant)] = tv
+    stability_table(p, classed, C.OUT)
+
+
+def stability_table(p, classed, out):
+    """classed: {"main"|"plus"|"minus": seasons with hazard and tier}. Writes out/cell_stability.csv."""
+    members = {}
+    for variant, tv in classed.items():
         dv = p.merge(tv[["season_key", "hazard", "tier"]], on="season_key")
         dv = dv[dv["practice_id"].str.match(r"^[CG]\d")]
         for (pid, crop, hz, tier), g in dv.groupby(["practice_id", "crop", "hazard", "tier"]):
@@ -74,13 +82,13 @@ def cell_stability(p, t):
         if hz not in ("drought", "heat", "hot_dry", "normal"):
             continue
         base = v.get("main", set())
-        moved = sorted(set().union(*v.values()) - (base & v.get("off_plus_se", set()) & v.get("off_minus_se", set())))
+        moved = sorted(set().union(*v.values()) - (base & v.get("plus", set()) & v.get("minus", set())))
         rows.append({"practice_id": pid, "crop": crop, "hazard": hz, "tier": tier,
-                     "n_seasons_main": len(base), "n_seasons_plus_se": len(v.get("off_plus_se", set())),
-                     "n_seasons_minus_se": len(v.get("off_minus_se", set())),
+                     "n_seasons_main": len(base), "n_seasons_plus_se": len(v.get("plus", set())),
+                     "n_seasons_minus_se": len(v.get("minus", set())),
                      "unstable_1se": bool(moved), "seasons_moving": "|".join(k.split("|")[0] + ":" + k.split("|")[3][:4]
                                                                              for k in moved)})
-    pd.DataFrame(rows).to_csv(C.OUT / "cell_stability.csv", index=False)
+    pd.DataFrame(rows).to_csv(out / "cell_stability.csv", index=False)
 
 
 def main(heat_col="heat_tier_main", tag=""):
@@ -103,7 +111,16 @@ def main(heat_col="heat_tier_main", tag=""):
     d.to_csv(C.OUT / f"paired_seasons_classified{tag}.csv", index=False)
     if not tag:
         cell_stability(p, t)
+    estimate(d, C.OUT, tag, predicted_loss, lambda r: float(np.clip(KY * (1 - r.rain_ratio), 0, 1)), rng)
 
+
+def estimate(d, out, tag, lpred, ctl_pred, rng):
+    """m, F1 and F3 per comparison x hazard x tier, trial pooling and the control-arm check.
+
+    d: paired seasons with hazard ("normal", "drought", "heat", "hot_dry", ...), tier and climate_flag.
+    lpred(hz, stress_seasons): stream B's predicted loss for the cell. ctl_pred(row): predicted drought
+    loss of one season, for the control-arm check. Writes to out.
+    """
     rows = []
     for gid, g in d.groupby("group_id"):
         n = g[g["hazard"] == "normal"]
@@ -130,7 +147,7 @@ def main(heat_col="heat_tier_main", tag=""):
                     bs = np.array(bs, float)
                     if np.isfinite(bs).sum() >= C.N_BOOT * 0.5:
                         lo, hi = np.nanpercentile(bs, [2.5, 97.5])
-                lp = predicted_loss(hz, s)
+                lp = lpred(hz, s)
                 A, B, L, m = est["A"], est["B"], est["L_C"], est["m"]
                 rows.append({
                     "group_id": gid, "lte_id": meta["lte_id"], "trial_id": meta["trial_id"],
@@ -150,7 +167,7 @@ def main(heat_col="heat_tier_main", tag=""):
                     "F1_avoided_at_Lpred_t_ha": lp * (B - (1 - m) * A) if pd.notna(m) else np.nan,
                 })
     e = pd.DataFrame(rows)
-    e.to_csv(C.OUT / f"comparison_estimates{tag}.csv", index=False)
+    e.to_csv(out / f"comparison_estimates{tag}.csv", index=False)
 
     # Pool to one value per trial (comparisons share controls and plots).
     cc = e[e["practice_id"].str.match(r"^[CG]\d")]
@@ -162,23 +179,23 @@ def main(heat_col="heat_tier_main", tag=""):
                  F3_avoided_t_ha=("F3_avoided_t_ha", "median"), F1_avoided_t_ha=("F1_avoided_t_ha", "median"),
                  L_pred_streamB=("L_pred_streamB", "median"))
             .reset_index())
-    tr.to_csv(C.OUT / f"trial_estimates{tag}.csv", index=False)
+    tr.to_csv(out / f"trial_estimates{tag}.csv", index=False)
 
     # Control-arm check: observed season loss vs Stream B's ky drought loss.
     ctl = d.drop_duplicates(["trial_id", "control", "season_key"])
-    out = []
+    chk = []
     for (tid, c), g in ctl.groupby(["trial_id", "control"]):
         n = g[g["hazard"] == "normal"]
         if len(n) < C.MIN_NORMAL:
             continue
         bn = n["yield_c"].mean()
         for r in g[g["hazard"] == "drought"].itertuples():
-            out.append({"trial_id": tid, "control": c, "season": r.season_label, "tier": r.tier,
+            chk.append({"trial_id": tid, "control": c, "season": r.season_label, "tier": r.tier,
                         "rain_ratio": r.rain_ratio, "B_normal": bn, "B_season": r.yield_c,
                         "L_obs": 1 - r.yield_c / bn if bn > 0 else np.nan,
-                        "L_pred_ky": float(np.clip(KY * (1 - r.rain_ratio), 0, 1))})
-    ck = pd.DataFrame(out)
-    ck.to_csv(C.OUT / f"control_loss_check{tag}.csv", index=False)
+                        "L_pred_ky": ctl_pred(r)})
+    ck = pd.DataFrame(chk)
+    ck.to_csv(out / f"control_loss_check{tag}.csv", index=False)
     print(e.groupby(["practice_id", "hazard"])["estimable"].sum())
     if len(ck):
         print("control check n=", len(ck), "mean obs", round(ck["L_obs"].mean(), 3),

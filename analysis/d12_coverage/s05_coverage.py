@@ -25,8 +25,9 @@ TIERS = ["moderate", "severe", "extreme", "unclassified"]
 CROPS = ["maize", "rice", "sorghum", "pearl_millet", "millet", "wheat", "cassava", "cocoa", "coffee",
          "tea", "soybean", "groundnut", "cowpea", "bean", "pigeonpea", "cattle", "livestock", "rangeland",
          "pasture", "cereal", "general"]
-IDX = {"empty": 0, "candidate": 1, "reported": 2, "era5land_pre1981": 3, "seasons_only": 4, "measured": 5}
-RANK = {"measured": 4, "seasons_only": 3, "era5land_pre1981": 2.5, "reported": 2, "candidate": 1, "empty": 0}
+IDX = {"empty": 0, "candidate": 1, "reported": 2, "era5land_pre1981": 3, "seasons_only": 4, "measured": 5, "held": 6}
+RANK = {"measured": 4, "seasons_only": 3, "held": 3, "era5land_pre1981": 2.5, "reported": 2, "candidate": 1,
+        "empty": 0}
 
 
 def crop_of(text):
@@ -38,14 +39,18 @@ def crop_of(text):
     return s.split()[0] if s.strip() else "general"
 
 
-def main():
+def main(out=None, held=None, title_note=""):
+    """out: folder with trial_estimates.csv and cell_stability.csv (default C.OUT); writes there.
+    held: {(practice_id, crop): reason} for cells whose tiers wait on new bands (step 4 left them out)."""
+    out = out or C.OUT
+    held = held or {}
     practices = pd.read_csv(io.StringIO(subprocess.run(
         ["git", "-C", str(C.REPO), "show", "main:data/practices_in_scope.csv"],
         capture_output=True, text=True, check=True).stdout))
     reg = pd.read_csv(io.StringIO(subprocess.run(
         ["git", "-C", str(C.REPO), "show", "main:data/evidence_register.csv"],
         capture_output=True, text=True, check=True).stdout), dtype=str, keep_default_na=False)
-    tr = pd.read_csv(C.OUT / "trial_estimates.csv")
+    tr = pd.read_csv(out / "trial_estimates.csv")
     cand = pd.read_csv(C.LTE_DIR / "lte_candidates.csv", dtype=str, keep_default_na=False)
 
     cells = {}
@@ -55,13 +60,13 @@ def main():
         c = cells.setdefault(k, {"status": "empty", "trials_measured": set(), "trials_seasons": set(),
                                  "m_values": [], "evidence_ids": set(), "candidates": set(),
                                  "trials_pre1981": set(), "m_pre1981": [], "unstable": set(),
-                                 "provisional": set()})
+                                 "provisional": set(), "held": set()})
         if RANK[status] > RANK[c["status"]]:
             c["status"] = status
         if kw.get("m_pre1981") is not None and np.isfinite(kw["m_pre1981"]):
             c["m_pre1981"].append(kw["m_pre1981"])
         for f in ("trials_measured", "trials_seasons", "evidence_ids", "candidates", "trials_pre1981", "unstable",
-                  "provisional"):
+                  "provisional", "held"):
             if kw.get(f):
                 c[f].add(kw[f])
         if kw.get("m") is not None and np.isfinite(kw["m"]):
@@ -82,6 +87,11 @@ def main():
         else:
             add(r.practice_id, r.crop, r.hazard, r.tier, "seasons_only", trials_seasons=r.trial_id,
                 provisional=r.trial_id if r.trial_id in C.PROVISIONAL_TRIALS else None)
+
+    for (pid, crop), why in held.items():
+        for hz in HAZ:
+            for tier in TIERS[:3]:
+                add(pid, crop, hz, tier, "held", held=why)
 
     hm = reg[reg["supports"] == "hazard_mitigation"]
     for r in hm.itertuples():
@@ -114,9 +124,10 @@ def main():
                      "trials_era5land_pre1981_heat": "|".join(sorted(c["trials_pre1981"])),
                      "m_era5land_pre1981": "|".join(f"{v:.2f}" for v in c["m_pre1981"]),
                      "m_unstable_low_LC": "|".join(sorted(c["unstable"])),
-                     "provisional_trials": "|".join(f"{t}: {C.PROVISIONAL_TRIALS[t]}" for t in sorted(c["provisional"]))})
+                     "provisional_trials": "|".join(f"{t}: {C.PROVISIONAL_TRIALS[t]}" for t in sorted(c["provisional"])),
+                     "held": "|".join(sorted(c["held"]))})
     cov = pd.DataFrame(rows)
-    st = pd.read_csv(C.OUT / "cell_stability.csv")
+    st = pd.read_csv(out / "cell_stability.csv")
     unstable = {(r.practice_id, r.crop, r.hazard, r.tier) for r in st.itertuples() if r.unstable_1se}
     cov["unstable_1se"] = [(a, b, c, d) in unstable for a, b, c, d in
                            zip(cov["practice_id"], cov["commodity"], cov["hazard"], cov["tier"])]
@@ -126,12 +137,13 @@ def main():
             cov = pd.concat([cov, pd.DataFrame([{"practice_id": pid, "commodity": "(none)", "hazard": "",
                                                  "tier": "", "status": "empty", "n_trials_measured": 0}])])
     cov = cov.sort_values(["practice_id", "commodity", "hazard", "tier"])
-    cov.to_csv(C.OUT / "coverage_map.csv", index=False)
-    plot(cov, practices)
+    cov.to_csv(out / "coverage_map.csv", index=False)
+    plot(cov, practices, out, title_note)
     print(cov.groupby(["status"]).size())
 
 
-def plot(cov, practices):
+def plot(cov, practices, out=None, title_note=""):
+    out = out or C.OUT
     cols = [(h, t) for h in HAZ for t in TIERS]
     rowkeys = sorted({(r.practice_id, r.commodity) for r in cov.itertuples()})
     grid = np.zeros((len(rowkeys), len(cols)))
@@ -158,11 +170,13 @@ def plot(cov, practices):
                 labels[i][j] = "pre-81"
             elif r.status == "candidate":
                 labels[i][j] = str(len(str(r.candidate_sites).split("|")))
+            elif r.status == "held":
+                labels[i][j] = "held"
     names = dict(zip(practices["practice_id"], practices["practice_name"]))
     from matplotlib.colors import ListedColormap
-    cmap = ListedColormap(["#f4f3ef", "#d9d2bf", "#9fb7d6", "#c9a3d6", "#f2c46d", "#2f7d4f"])
+    cmap = ListedColormap(["#f4f3ef", "#d9d2bf", "#9fb7d6", "#c9a3d6", "#f2c46d", "#2f7d4f", "#bdbdb8"])
     fig, ax = plt.subplots(figsize=(13, 0.34 * len(rowkeys) + 2.2))
-    ax.imshow(grid, cmap=cmap, vmin=-0.5, vmax=5.5, aspect="auto")
+    ax.imshow(grid, cmap=cmap, vmin=-0.5, vmax=6.5, aspect="auto")
     for i in range(len(rowkeys)):
         for j in range(len(cols)):
             if labels[i][j]:
@@ -176,21 +190,21 @@ def plot(cov, practices):
     for x in (3.5, 7.5):
         ax.axvline(x, color="white", lw=3)
     from matplotlib.patches import Patch
-    leg = [Patch(color=cmap((k + 0.5) / 6), label=l) for k, l in
+    leg = [Patch(color=cmap((k + 0.5) / 7), label=l) for k, l in
            [(5, "measured m (n trials, median m)"), (4, "ERA stress seasons, m not estimable"),
             (3, "heat tier from uncorrected ERA5-Land, pre-1981 (not comparable)"),
             (2, "reported in register (n rows)"), (1, "LTE candidate, no data yet (n sites)"),
-            (0, "empty")]]
+            (0, "empty")] + ([(6, "held: tiers wait for new bands")] if (cov["status"] == "held").any() else [])]
     fig.legend(handles=leg, loc="lower center", bbox_to_anchor=(0.5, 0.012), ncol=3, fontsize=7, frameon=False)
     ax.set_title("CC4A adaptation evidence coverage: practice x crop x hazard x tier (D12, internal, "
-                 "Pending expert review)", fontsize=9, loc="left")
+                 "Pending expert review)" + title_note, fontsize=9, loc="left")
     fig.text(0.01, 0.002, "+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land "
              "(before 1981), kept apart and not comparable. ~1SE: seasons enter or leave the cell when the Tmax "
              "offset moves by 1 SE (cc4a-hazards 0010). +prov: includes a trial with inferred treatment codes "
              "(Sadore). 'unclassified' = tier not known.",
              fontsize=6.5, color="#6b6b68")
     fig.tight_layout(rect=(0, 0.045, 1, 1))
-    fig.savefig(C.OUT / "coverage_map.png", dpi=170)
+    fig.savefig(out / "coverage_map.png", dpi=170)
 
 
 if __name__ == "__main__":

@@ -18,6 +18,31 @@ $PY s05_coverage.py                                             # coverage map
 
 Parameters (tiers, day rule, hot_dry switch, estimator floors) are in `config.py`.
 
+## Loss-defined tiers (decision 0014), 17 Dec 2026
+
+Re-tier of the same D12 seasons on draft 0014 (Pending expert review): each season's class and tier
+come from the loss its crop's own `loss_functions` rows predict, at cc4a-evidence `2134e4e` (pinned
+in `s03_classify_0014.py`), with the B2 bands 10 / 25 / 50 %. Rulings (Pete, via the orchestrator):
+"Approve" (16 Dec), "Larger component", "Cap at cycle" (17 Dec). Outputs go to `LTE evidence/d12/0014/`;
+the 0009 outputs stay where they are and are not mixed with these.
+
+Maize (and any crop on the general cereal row) is held: its seasons are computed on the capped window
+(sowing to min(150 days, cycle)) but left out of steps 4 and 5 until stream B's bands on that window
+are merged. Then rerun from step 3 with the new pin.
+
+```
+HZ=../../../cc4a-hazards/.venv/bin/python
+PY=../../../climate-toolkit/.venv/bin/python
+$HZ s03b_tmin_offsets_0027.py      # 0027 Tmin offset and SE per site (relief values from step 3a; no download)
+$HZ s03c_calendar_v7.py            # calendar v7 sowing day and cycle at sites in the Kenya and Sahel runs
+$PY s03_classify_0014.py           # Ld, Lh, L, class and tier per season; variants (offsets +/-1 SE, Tmax-only, ERA5-Land, high/low parameters, cycle)
+$PY s04_estimate_0014.py           # m, F1/F3 on the 0014 classes (estimator of step 4), cell stability
+$PY s05_coverage_0014.py           # coverage map, 0009 -> 0014 transition of seasons and cells
+```
+
+`s04_estimate.py` and `s05_coverage.py` now take an output folder; run on the 0009 inputs they give
+byte-identical outputs to before (checked 17 Dec 2026).
+
 ## All-ERA extension (0008 point 12; season dates: decision 0011) — stream A3
 
 The same tiers and estimator, applied to every ERA 2026.1 paired comparison (CC BY 4.0; the release parquet pinned by md5) for the 12 in-scope practices at SSA sites. Season dates follow decision 0011: ERA's recorded planting and harvest ranges, issue #94 recovered dates (flagged), ERA's nearby fill and season-length rules, CHIRPS onset narrowing, and a 3 × 3 window grid so a season counts only if its class is date-stable. Comparisons already in D12 are left out. Outputs go to `Adaptation & Production Benefits/d12_era_all/` (next to LTE evidence); sensitivities in its `sens_central/`, `sens_reported_range/` and `sens_no94/` subfolders. Parameters and the practice-code crosswalk are in `config_era_all.py`.
