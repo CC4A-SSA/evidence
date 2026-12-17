@@ -2,7 +2,7 @@
 
 Decision 0014 (draft, Pending expert review): a season's tier comes from the loss its crop's own
 loss functions predict, not from hazard cut-offs. Pete ruled the D12 re-tier on 16 Dec 2026
-("Approve") and its open points on 17 Dec 2026 (via the orchestrator).
+("Approve") and its open points on 16 Dec 2026 (via the orchestrator).
 
 Per site-season, from cc4a-evidence `data/loss_functions.csv` at the pinned commit PIN:
 
@@ -17,14 +17,19 @@ Per site-season, from cc4a-evidence `data/loss_functions.csv` at the pinned comm
 - tier from L by the band set B2 (Pete, 9 Dec 2026): none < 10 %, moderate < 25 %, severe < 50 %,
   extreme from 50 %.
 - class: hot_dry when Ld and Lh are both at least 10 %; heat or drought when only one is; when L
-  reaches 10 % but neither alone does, the class of the larger component (Pete, 17 Dec 2026:
+  reaches 10 % but neither alone does, the class of the larger component (Pete, 16 Dec 2026:
   "Larger component"; flagged in class_by_larger). A heat-class season with rain above the
   crop's ccw_rain_high_mm is "excess" (kept out, as in step 3). normal = class none.
 
-Held (orchestrator, 17 Dec 2026): maize and the other cereals on the general row wait for stream
-B's new bands on the capped window ("Cap at cycle", "Extend to cereals", Pete 17 Dec 2026). Their
-rows are computed here on the capped window and flagged held = True; steps 4 and 5 (0014) leave
-them out.
+Maize (released 17 Dec 2026, orchestrator): heat over sowing to min(150 days, cycle), the window of
+the maize row at PIN (stream B's capped-window commit da8aae5; "Cap at cycle", "Extend to cereals",
+Pete 16 Dec 2026). Sahel maize heat stays in use, flagged "Pending expert review" with the caveat in
+decision 0018 (Pete, 17 Dec 2026, "Keep, flag"). Two kinds of maize season are flagged
+maize_heat_pending_review (kept in every estimate):
+  maize_heat_sahel     the site lies in the Sahel calendar run's box (cc4a-hazards Sahel run)
+  dd_above_valid_max   main degree days above the maize row's valid_metric_max (120 DD, the range of
+                       the trials behind the function, Lobell et al. 2011)
+The held mechanism stays (HELD) for any later crop that waits on new bands; it is empty now.
 
 Variants (columns suffixed _<variant>):
   main          central parameters, both offsets
@@ -49,10 +54,11 @@ import pandas as pd
 
 import config as C
 
-PIN = "2134e4e6d61d72b2cd9fd5890a2adc16344fd62b"  # cc4a-evidence main, pinned by the orchestrator 16 Dec 2026
+PIN = "8a181864dc6f664bfa5f7aed9163ef42f0d73224"  # cc4a-evidence main after B's da8aae5 (orchestrator, 17 Dec 2026)
 BANDS = {"name": "B2", "floor": 0.10, "severe": 0.25, "extreme": 0.50}
-HELD = {"maize": "held: maize bands on the capped window (min(150 d, cycle)) pending from stream B"}
-CAP_DAYS = 150  # maize: sowing to min(150 days, cycle) (Pete, 17 Dec 2026, "Cap at cycle")
+HELD = {}  # crop -> reason; maize released 17 Dec 2026
+SAHEL_RUN = "sahel"  # calendar run whose maize heat is Pending expert review (Pete, 17 Dec 2026, "Keep, flag")
+CAP_DAYS = 150  # maize: sowing to min(150 days, cycle) (Pete, 16 Dec 2026, "Cap at cycle")
 RICE_HEAT_WINDOW = (95, 55)  # rice row has no window fractions: the 0007 heat window (step 3 config)
 VARIANTS = ("main", "se_plus", "se_minus", "tmax_only", "era5l", "p_high", "p_low", "cal_cycle", "d12_window")
 OUT = C.OUT / "0014"
@@ -136,6 +142,8 @@ def classify(ld, lh):
 
 def main():
     rows_lf = loss_rows()
+    mh = rows_lf[("maize", "heat")]
+    assert (mh.window_start_days, mh.window_length_days) == (0, CAP_DAYS), "maize heat window changed at PIN"
     thr = pd.read_csv(io.StringIO(at_pin("data/crop_thresholds_inputs.csv"))).set_index("commodity")
     s = pd.read_csv(C.OUT / "site_seasons.csv", parse_dates=["window_start", "window_end"])
     ox = pd.read_csv(C.OUT / "site_tmax_offsets_0010.csv").set_index(["lat", "lon"])
@@ -197,6 +205,10 @@ def main():
                         f"dd_{v}": np.nan if pd.isna(dd) else round(dd, 2), f"L_{v}": round(L, 4),
                         f"class_{v}": cls, f"tier_{v}": tier, f"class_by_larger_{v}": larger,
                         f"normal_{v}": cls == "none" and not excess})
+        vmax = hr.valid_metric_max if r.crop == "maize" else np.nan
+        out["maize_heat_sahel"] = bool(r.crop == "maize" and c is not None and c["calendar_run"] == SAHEL_RUN)
+        out["dd_above_valid_max"] = bool(pd.notna(vmax) and pd.notna(out["dd_main"]) and out["dd_main"] > vmax)
+        out["maize_heat_pending_review"] = out["maize_heat_sahel"] or out["dd_above_valid_max"]
         recs.append(out)
     res = s.merge(pd.DataFrame(recs), on="season_key")
     res.to_csv(OUT / "season_tiers_0014.csv", index=False)
@@ -205,6 +217,8 @@ def main():
     print(live.groupby(["crop", "class_main", "tier_main"]).size().to_string())
     print("class set by the larger component (main):", int(live["class_by_larger_main"].sum()))
     print("normal (main):", int(live["normal_main"].sum()), "of", len(live))
+    print("maize heat Pending expert review: Sahel box", int(live["maize_heat_sahel"].sum()),
+          "| above valid range", int(live["dd_above_valid_max"].sum()))
     return res
 
 

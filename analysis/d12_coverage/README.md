@@ -21,14 +21,18 @@ Parameters (tiers, day rule, hot_dry switch, estimator floors) are in `config.py
 ## Loss-defined tiers (decision 0014), 17 Dec 2026
 
 Re-tier of the same D12 seasons on draft 0014 (Pending expert review): each season's class and tier
-come from the loss its crop's own `loss_functions` rows predict, at cc4a-evidence `2134e4e` (pinned
+come from the loss its crop's own `loss_functions` rows predict, at cc4a-evidence `8a18186` (pinned
 in `s03_classify_0014.py`), with the B2 bands 10 / 25 / 50 %. Rulings (Pete, via the orchestrator):
-"Approve" (16 Dec), "Larger component", "Cap at cycle" (17 Dec). Outputs go to `LTE evidence/d12/0014/`;
+"Approve", "Larger component", "Cap at cycle" (16 Dec). Outputs go to `LTE evidence/d12/0014/`;
 the 0009 outputs stay where they are and are not mixed with these.
 
-Maize (and any crop on the general cereal row) is held: its seasons are computed on the capped window
-(sowing to min(150 days, cycle)) but left out of steps 4 and 5 until stream B's bands on that window
-are merged. Then rerun from step 3 with the new pin.
+Maize was held until stream B's capped-window commit (da8aae5) was merged and the seasons v4 stores
+rebuilt; it was released on 17 Dec 2026 (pin `8a18186`). Its heat counts from sowing to min(150 days,
+cycle). Sahel maize heat stays in use, flagged "Pending expert review" (decision 0018; Pete, 17 Dec
+2026, "Keep, flag"): maize seasons in the Sahel calendar run's box (Ibadan) and any season above the
+maize row's 120 DD valid range are flagged `maize_heat_pending_review` and shown "+prov" on the map.
+The outputs of the first run (maize held) are kept in
+`LTE evidence/d12/0014_run1_maize_held/`.
 
 ```
 HZ=../../../cc4a-hazards/.venv/bin/python

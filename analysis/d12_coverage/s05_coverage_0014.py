@@ -1,7 +1,10 @@
 """Step 5 (0014): coverage map on the 0014 loss tiers, and the 0009 -> 0014 transition.
 
 Coverage map: step 5 (s05_coverage.main) on the step 4 (0014) estimates in OUT/0014/. Practice x
-crop cells of held crops (maize, pending stream B's bands on the capped window) are shown as "held".
+crop cells of held crops (s03_classify_0014.HELD; none since maize was released on 17 Dec 2026) are
+shown as "held". Trial rows flagged maize_heat_pending_review by step 4 (maize heat in the Sahel
+run's box, Pending expert review under decision 0018, Pete 17 Dec 2026 "Keep, flag"; or a maize season
+above the 120 DD valid range) are listed under provisional_trials ("+prov") with the reason.
 
 Transition (OUT/0014/transition_0009_0014.csv and transition_cells_0009_0014.csv):
 - seasons: hazard class and tier under 0009 (step 3 and the step 4 class rule, from OUT/season_tiers.csv)
@@ -19,12 +22,20 @@ from s03_classify_0014 import HELD, OUT
 from s04_estimate import hazard_class
 
 
+FOOTNOTE = ("+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land (before 1981), kept apart "
+            "and not comparable. ~1SE: seasons enter or leave the cell when both temperature offsets (Tmax 0010, "
+            "Tmin 0027) move by 1 SE.\n+prov: includes a trial with inferred treatment codes (Sadore), or maize "
+            "heat Pending expert review (Sahel run's box, decision 0018; or a season above the 120 DD valid "
+            "range). 'unclassified' = tier not known.")
+
+
 def main():
     t = pd.read_csv(OUT / "season_tiers_0014.csv")
     p = pd.read_csv(C.OUT / "paired_seasons.csv")
     hp = p[p["crop"].isin(HELD) & p["practice_id"].str.match(r"^[CG]\d")]
     held = {(a, b): HELD[b] for a, b in hp[["practice_id", "crop"]].drop_duplicates().itertuples(index=False)}
-    s05_coverage.main(out=OUT, held=held, title_note="\n0014 loss tiers (B2 10/25/50 %); maize held for new bands")
+    s05_coverage.main(out=OUT, held=held, title_note="\n0014 loss tiers (B2 10/25/50 %); maize on the capped window",
+                      flag_cols={"maize_heat_pending_review": "maize_heat_pending_review_reason"}, footnote=FOOTNOTE)
 
     old = pd.read_csv(C.OUT / "season_tiers.csv")
     hc = old.apply(hazard_class, axis=1, result_type="expand")

@@ -39,11 +39,15 @@ def crop_of(text):
     return s.split()[0] if s.strip() else "general"
 
 
-def main(out=None, held=None, title_note=""):
+def main(out=None, held=None, title_note="", flag_cols=None, footnote=None):
     """out: folder with trial_estimates.csv and cell_stability.csv (default C.OUT); writes there.
-    held: {(practice_id, crop): reason} for cells whose tiers wait on new bands (step 4 left them out)."""
+    held: {(practice_id, crop): reason} for cells whose tiers wait on new bands (step 4 left them out).
+    flag_cols: {boolean column of trial_estimates: its reason column}; a trial row with the flag set is
+    listed as provisional for its cell (as the Sadore trial is), with that row's reason.
+    footnote: replaces the map's footnote."""
     out = out or C.OUT
     held = held or {}
+    flag_cols = flag_cols or {}
     practices = pd.read_csv(io.StringIO(subprocess.run(
         ["git", "-C", str(C.REPO), "show", "main:data/practices_in_scope.csv"],
         capture_output=True, text=True, check=True).stdout))
@@ -73,6 +77,15 @@ def main(out=None, held=None, title_note=""):
             c["m_values"].append(kw["m"])
 
     tr["climate_flag"] = tr["climate_flag"].fillna("")
+
+    def prov(r):
+        if r.trial_id in C.PROVISIONAL_TRIALS:
+            return f"{r.trial_id}: {C.PROVISIONAL_TRIALS[r.trial_id]}"
+        for f, why in flag_cols.items():
+            if getattr(r, f) is True or getattr(r, f) == "True":
+                return f"{r.trial_id}: {getattr(r, why)}"
+        return None
+
     for r in tr[tr["tier"].isin(TIERS[:3])].itertuples():
         if r.climate_flag and r.hazard != "drought":
             # Heat tiers from uncorrected ERA5-Land (pre-1981): reported apart, not comparable.
@@ -83,10 +96,10 @@ def main(out=None, held=None, title_note=""):
             add(r.practice_id, r.crop, r.hazard, r.tier, "measured", trials_measured=r.trial_id,
                 trials_seasons=r.trial_id, m=r.m if stable else None,
                 unstable=None if stable else f"{r.trial_id} m={r.m:.2f} (L_C={r.L_C:.2f})",
-                provisional=r.trial_id if r.trial_id in C.PROVISIONAL_TRIALS else None)
+                provisional=prov(r))
         else:
             add(r.practice_id, r.crop, r.hazard, r.tier, "seasons_only", trials_seasons=r.trial_id,
-                provisional=r.trial_id if r.trial_id in C.PROVISIONAL_TRIALS else None)
+                provisional=prov(r))
 
     for (pid, crop), why in held.items():
         for hz in HAZ:
@@ -124,7 +137,7 @@ def main(out=None, held=None, title_note=""):
                      "trials_era5land_pre1981_heat": "|".join(sorted(c["trials_pre1981"])),
                      "m_era5land_pre1981": "|".join(f"{v:.2f}" for v in c["m_pre1981"]),
                      "m_unstable_low_LC": "|".join(sorted(c["unstable"])),
-                     "provisional_trials": "|".join(f"{t}: {C.PROVISIONAL_TRIALS[t]}" for t in sorted(c["provisional"])),
+                     "provisional_trials": "|".join(sorted(c["provisional"])),
                      "held": "|".join(sorted(c["held"]))})
     cov = pd.DataFrame(rows)
     st = pd.read_csv(out / "cell_stability.csv")
@@ -138,11 +151,11 @@ def main(out=None, held=None, title_note=""):
                                                  "tier": "", "status": "empty", "n_trials_measured": 0}])])
     cov = cov.sort_values(["practice_id", "commodity", "hazard", "tier"])
     cov.to_csv(out / "coverage_map.csv", index=False)
-    plot(cov, practices, out, title_note)
+    plot(cov, practices, out, title_note, footnote)
     print(cov.groupby(["status"]).size())
 
 
-def plot(cov, practices, out=None, title_note=""):
+def plot(cov, practices, out=None, title_note="", footnote=None):
     out = out or C.OUT
     cols = [(h, t) for h in HAZ for t in TIERS]
     rowkeys = sorted({(r.practice_id, r.commodity) for r in cov.itertuples()})
@@ -198,10 +211,11 @@ def plot(cov, practices, out=None, title_note=""):
     fig.legend(handles=leg, loc="lower center", bbox_to_anchor=(0.5, 0.012), ncol=3, fontsize=7, frameon=False)
     ax.set_title("CC4A adaptation evidence coverage: practice x crop x hazard x tier (D12, internal, "
                  "Pending expert review)" + title_note, fontsize=9, loc="left")
-    fig.text(0.01, 0.002, "+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land "
+    fig.text(0.01, 0.002, footnote or (
+             "+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land "
              "(before 1981), kept apart and not comparable. ~1SE: seasons enter or leave the cell when the Tmax "
              "offset moves by 1 SE (cc4a-hazards 0010). +prov: includes a trial with inferred treatment codes "
-             "(Sadore). 'unclassified' = tier not known.",
+             "(Sadore). 'unclassified' = tier not known."),
              fontsize=6.5, color="#6b6b68")
     fig.tight_layout(rect=(0, 0.045, 1, 1))
     fig.savefig(out / "coverage_map.png", dpi=170)
