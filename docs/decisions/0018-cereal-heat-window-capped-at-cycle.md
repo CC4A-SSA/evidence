@@ -1,13 +1,14 @@
 # 0018: Cereal heat degree days from sowing to 150 days, cut at maturity
 
-**Status:** Accepted as a working default, 16 Dec 2026 (Pete's rulings, typed 21:58 and 23:20 UTC on 16 Dec and relayed by the orchestrator; written up 17 Dec). Pending expert review. Written by stream B. The pipeline side is cc4a-hazards decision 0031.
+**Status:** Accepted as a working default, 16 Dec 2026 (Pete's rulings, typed 21:58 and 23:20 UTC on 16 Dec and relayed by the orchestrator; written up 17 Dec). Sahel maize heat kept in use and flagged, 17 Dec 2026 (Pete, "Keep, flag"; see below). Pending expert review. Written by stream B. The pipeline side is cc4a-hazards decision 0031.
 
-## Rulings (Pete, 16 Dec 2026)
+## Rulings (Pete, 16 and 17 Dec 2026)
 
 | Question | Pete's words | Effect |
 |---|---|---|
 | Maize heat window: a fixed 150 days from sowing, or cut at maturity? | "Cap at cycle" | Maize heat degree days are summed from sowing to 150 days after sowing, or to maturity where the calendar cycle is shorter: min(150 days, cycle). |
 | The general cereal rows (wheat, barley, small millets, other cereals) | "Extend to cereals" | Same window; the general heat bands are recomputed on it. |
+| How should the Sahel maize heat loss be treated? (17 Dec 2026; the other choice was to hold it out of the estimates until an expert has checked it) | "Keep, flag" | The bands stay in use, marked "Pending expert review", with the caveats under "Sahel maize: kept in use, flagged". Stream A's maize runs go ahead on them. |
 
 ## Context
 
@@ -57,12 +58,31 @@ Code: `analysis/loss_defined_tiers/season_dd_bands.py` with `days=0,150` and tie
 
 ## Consequences
 
-- Mean heat loss over all Sahel maize crop-area-years at k = 0.01 is 39 % with the cap, against A2's 55.5 % with a fixed 150 days. Kenya is 5 %.
-- Sahel maize is hot by Lobell's measure: the median season has 49 degree days above 30 °C. 10 % of crop-area-years exceed 100, and 1 % exceed 165, beyond the trials' range of about 120.
+- Mean heat loss over all Sahel maize crop-area-years at k = 0.01, weighted by maize area, is 38.8 % with the cap (54.1 % at k = 0.017), against A2's 55.5 % with a fixed 150 days. Kenya is 5.4 % (8.3 %).
+- Sahel maize is hot by Lobell's measure: the median season has 49 degree days above 30 °C. 10 % of crop-area-years exceed 100, 5.3 % exceed 120 (the trials' range), and 1 % exceed 165. In Kenya, 0.1 % exceed 120.
 - Rates and the high-end k are unchanged. The extreme tier loss falls from 64 % to 57 %, because the old extreme band reached 180 degree days.
 - Wheat, barley, small millets and other cereals have no heat thresholds or calendar of their own. They read the general bands, now maize's on the capped window.
 - Cassava, other roots and yam (form `none`, deliberate zero loss) also read the general bands. Only the metric columns of their `hazard_loss` rows move; their loss stays 0.
 - No non-cereal row uses the maize rate; decision 0013's build check still blocks that.
+
+## Sahel maize: kept in use, flagged (17 Dec 2026)
+
+Pete was asked how the Sahel maize heat loss should be treated. The choices were to keep the bands in use, marked "Pending expert review", or to hold Sahel maize heat out of the estimates until an expert has checked it. His answer, typed on 17 Dec 2026 and relayed by the orchestrator: "Keep, flag".
+
+The bands stay in use. Pending expert review, with two caveats:
+
+1. **Cycle length.** Lobell's k was fitted on crops that matured in about 150 days. Sahel maize matures in about 100 days (calendar v7: median 100, 10–90 % 95–107, weighted by maize area). The same rate is applied to a shorter window (point 1 under "Not decided").
+2. **Above the trials' range.** 5.3 % of Sahel maize crop-area-years exceed 120 degree days, the top of Lobell's trials, and 1.0 % exceed 165. Above 120 the rate is extrapolated, and the pipeline flags those seasons (`valid_metric_max`, `heat_beyond_valid_range`). In Kenya the share is 0.1 %.
+
+Figures shown with the question: area-weighted mean loss 38.8 % in the Sahel and 5.4 % in Kenya; 5.3 % of Sahel maize area above 120 degree days; k fitted on crops of about 150 days against a Sahel cycle of about 90 days (the calendar v7 median is 100 days).
+
+### Cross-check on the pipeline's seasons stores (17 Dec 2026)
+
+The cc4a-hazards seasons v4 stores were built from this repository at commit da8aae5 (Kenya 36fc562c656ebdef, Sahel 8c2647e81a69b639; years 1982–2024). They were compared with the computation behind the bands:
+
+- **Degree days:** `heat_degree_days` for maize, season 1, is identical cell by cell to `season_dd_bands.py` with `days=0,150` on every cell with MapSPAM maize area (Kenya 13,035 cells, Sahel 89,140), in every year; the largest difference is 0.0000.
+- **Bands:** recomputed from the store's degree days with today's T2 tiers, they are within 0.6 degree days of the table above (Sahel extreme 69.9 / 85.2 / 107.5; severe 28.9 / 40.2 / 53.1; moderate unchanged). Tier shares move by 0.1 percentage point at most. No rounded loss changes. Kenya agrees within 0.4 degree days.
+- **Means:** the store gives the same area-weighted mean loss, 38.8 % in the Sahel and 5.4 % in Kenya. Averages over every cell with a calendar season, maize or not and unweighted, are higher (Sahel 53.3 %, Kenya 24.8 %). The difference comes from cells without maize and from area weighting, not from the degree days.
 
 ## Not decided
 
