@@ -6,9 +6,9 @@
 - Grid for joining the two benefits: **"MapSPAM grid, GAUL 2024 (Recommended)"**.
 - What to map for a practice that has only pooled evidence: **"Pooled layer, labelled (Recommended)"**. That option read: show the pooled gain, clearly labelled as pooled, and never add avoided loss on top of it. Recorded as Decision point 7.
 
-On 18 Dec 2026 Pete also ruled on the aggregation of hazard results ("Area-weighted mean (Recommended)", Decision point 8) and on cells that straddle an admin boundary ("Split by coverage (Recommended)", Decision point 9). He also ruled that C2.1 is living cover only and that mulch stays in C2.2 ("Two living sub-practices (Recommended)"); stream A1 makes that change in the tables, and the bundle rule in point 4 reads accordingly. Pete also accepted decision 0014 ("Accept and update table (Recommended)"), which settles Open point 5; stream B updates the 0014 record and its table.
+On 18 Dec 2026 Pete also ruled that the yield-benefit table carries a `basis` column ("Add it (Recommended)", Decision point 3), on the aggregation of hazard results ("Area-weighted mean (Recommended)", Decision point 8) and on cells that straddle an admin boundary ("Split by coverage (Recommended)", Decision point 9). He also ruled that C2.1 is living cover only and that mulch stays in C2.2 ("Two living sub-practices (Recommended)"); stream A1 makes that change in the tables, and the bundle rule in point 4 reads accordingly. Pete also accepted decision 0014 ("Accept and update table (Recommended)"), which settles Open point 5; stream B updates the 0014 record and its table.
 
-Everything else below is proposed and **Pending expert review**. Nothing is built. Open points 6 and 7 are still open; 1 to 5 are settled. It builds on evidence decisions 0004 (normal-season baseline), 0008 and 0012 (season classes for trials), 0014 (loss-defined tiers), hazard-pipeline decision 0005 (working grid), and the split in `cc4adapt/code/common/adaptation_split.R`.
+Everything else below is proposed and **Pending expert review**. The `basis` column is built; nothing else is. Open points 6 and 7 are still open; 1 to 5 are settled. It builds on evidence decisions 0004 (normal-season baseline), 0008 and 0012 (season classes for trials), 0014 (loss-defined tiers), hazard-pipeline decision 0005 (working grid), and the split in `cc4adapt/code/common/adaptation_split.R`.
 
 ## Context
 
@@ -41,9 +41,9 @@ on the hazard pipeline's climate data: CHIRPS v3 rainfall (Funk et al. 2015 desc
 
 No other season labels are used to estimate `p`. In particular, Atlas day-count thresholds and waterlogging classes are not used.
 
-### 3. The yield benefit table carries its basis (proposed; method proposal D7)
+### 3. The yield benefit table carries its basis (ruled; method proposal D7)
 
-`yield_benefit` would get a `basis` column: `normal_season` or `pooled`. All seven current rows are `pooled`. A `normal_season` row feeds the production layer as the normal-season effect `p`. A `pooled` row feeds it only as a labelled pooled layer, under Decision point 7. The column is not added yet: it is proposed, not ruled.
+Pete ruled on 18 Dec 2026, on the question "Decision 0019 proposes that the yield-benefit table carries a 'basis' column, saying for each row whether the gain is pooled (all seasons) or normal-season. Add it?", "Add it (Recommended)". `yield_benefit` gets a `basis` column: `normal_season`, `pooled` (the source pools all seasons) or `not_stated` (the source does not say which seasons it covers). All seven current rows are `pooled`. A `normal_season` row feeds the production layer as the normal-season effect `p`. A `pooled` or `not_stated` row feeds it only as a labelled pooled layer, under Decision point 7. The column is added. Of the seven current rows, four cite evidence stated as all-season and are `pooled`; three cite evidence whose season basis is not stated (C1.1 rice, G1.1 cattle, C4.1 general) and are `not_stated`. None cites normal-season evidence, so none is `normal_season` today. Pete's answer on the three rows, on the question "How should those 3 be labelled?": "Add 'not stated' (Recommended)". `build.py` rejects a `normal_season` row that cites no normal-season evidence, a `pooled` row that cites no all-season evidence, and a `not_stated` row that cites evidence stated as all seasons.
 
 ### 4. No double counting (proposed; the F3 split, already in code)
 
@@ -74,7 +74,7 @@ Three rules follow:
 
 Today every row in `yield_benefit` is a pooled effect, with all seasons mixed, not a normal-season one. Until a normal-season estimate exists for a practice:
 
-- the production layer shows the **pooled gain, clearly labelled as pooled**;
+- the production layer shows the **pooled gain, clearly labelled as pooled** (a `not_stated` row is mapped the same way, labelled as not stated);
 - **no avoided loss is added on top of it** (Decision point 4, rule 2): a pooled effect already contains whatever advantage the practice has in stress seasons.
 
 Whether the `(1 − E[L])` factor of point 4 should also be applied to a pooled gain is not decided: see Open point 7. No rule is written for it here.
@@ -106,8 +106,8 @@ Question put to Pete on 18 Dec 2026: "A grid cell that straddles a boundary (GAU
 
 | Who | What changes |
 |---|---|
-| Stream C | When the `basis` column is ruled: add it to `yield_benefit` and the dictionary and mark current rows `pooled`. No `basis` column and no C2.1 row yet |
-| Geospatial team | Re-fit effects on the pipeline's season classes; carry `basis` in every layer; label any pooled layer as pooled and add no avoided loss to it; store effect and baseline separately; drop the separate hazard labelling |
+| Stream C | Add `basis` to `yield_benefit`, the dictionary, definitions and the build check; mark current rows `pooled` or `not_stated` (done with this ruling). No C2.1 row yet |
+| Geospatial team | Re-fit effects on the pipeline's season classes; carry `basis` in every layer; label any pooled or not-stated layer as such and add no avoided loss to it; store effect and baseline separately; drop the separate hazard labelling |
 | Stream A3 | Hand over the ERA site-season classes (internal) |
 | Hazard pipeline | Deliver tier probabilities and `E[L]` aggregated to 5 arc-minutes; build the admin stage on GAUL 2024 |
 | Adaptation module | Take the production layer's area mask; apply the `(1 − E[L])` factor in the join |

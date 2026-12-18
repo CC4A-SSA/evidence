@@ -4,6 +4,7 @@ yield_benefit,commodity,text,yes,commodity list,"A crop (maize), a commodity gro
 yield_benefit,yield_change_pct,number,yes,,"Change in yield with the practice, as a percentage of yield without it. 12 = 12 % more; negative = a yield penalty."
 yield_benefit,low_pct,number,no,,Lower end of the range reported by the sources.
 yield_benefit,high_pct,number,no,,Upper end of the range reported by the sources.
+yield_benefit,basis,text,yes,pooled | normal_season | not_stated,"Which seasons the yield change describes: pooled (the source pools all seasons), normal_season (seasons without climate stress) or not_stated (the source does not say). A pooled or not_stated row is shown labelled as such and never gets avoided loss added on top. Decision 0019. See definitions."
 yield_benefit,evidence_ids,list,yes,evidence register,"Rows of the evidence register the value was taken from, separated by |."
 yield_benefit,confidence,text,yes,low | medium | high,"low, medium or high. See definitions."
 yield_benefit,note,text,no,,Anything a user of the value should know.

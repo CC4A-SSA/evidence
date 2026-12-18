@@ -324,6 +324,17 @@ def check(folder):
         v, lo, hi = num(r["yield_change_pct"]), num(r["low_pct"]), num(r["high_pct"])
         if (lo is not None and lo > v) or (hi is not None and hi < v):
             errs.append(f"yield_benefit: range does not contain the value for {r['practice_id']} {r['commodity']}")
+        # decision 0019: a normal_season row must rest on evidence that reports normal seasons
+        if r["basis"] == "normal_season":
+            bases = {e["season_basis"] for e in t["evidence_register"] if e["evidence_id"] in r["evidence_ids"].split("|")}
+            if not bases & {"normal_seasons", "split_by_condition"}:
+                errs.append(f"yield_benefit: {r['practice_id']} {r['commodity']} is basis normal_season but cites no normal-season evidence")
+        # not_stated: the source gives no season basis; pooled: the source says it pools all seasons
+        cited = {e["season_basis"] for e in t["evidence_register"] if e["evidence_id"] in r["evidence_ids"].split("|")}
+        if r["basis"] == "pooled" and "all_seasons" not in cited:
+            errs.append(f"yield_benefit: {r['practice_id']} {r['commodity']} is basis pooled but cites no evidence stated as all seasons (use not_stated)")
+        if r["basis"] == "not_stated" and "all_seasons" in cited:
+            errs.append(f"yield_benefit: {r['practice_id']} {r['commodity']} is basis not_stated but cites evidence stated as all seasons (use pooled)")
     grid = {(r["practice_id"], r["commodity_group"]) for r in t["applicability"]}
     missing = sorted({(p, g) for p in practices for g in groups} - grid)
     errs += [f"applicability: no row for {p} x {g}" for p, g in missing]

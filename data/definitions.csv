@@ -33,6 +33,9 @@ season_basis,normal_seasons,,,The source reports seasons without climate stress.
 season_basis,stress_seasons,,,The source reports seasons under the hazard.
 season_basis,split_by_condition,,,"The source reports the effect separately for normal and stressed seasons or conditions, as a contrast within one finding."
 season_basis,not_stated,,,The source does not say.
+basis,pooled,,,"The yield change is an effect pooled over all trial seasons, good and bad together, as the source states. It already contains whatever advantage the practice has in stress seasons, so no avoided loss is added to it. Decision 0019 point 7."
+basis,normal_season,,,"The yield change is the practice's effect in normal seasons only: seasons that reach no drought or heat tier, are not flagged as excess rain and have a date-stable class (decision 0019 point 2). Used as p in A = B(1 + p). Decision 0019."
+basis,not_stated,,,"The source does not say which seasons the yield change covers, so it cannot be called pooled or normal-season. Mapped like a pooled effect: shown labelled as not stated, and no avoided loss is added to it. Decision 0019 point 7."
 region,sub_saharan_africa,,,Evidence from sub-Saharan Africa.
 region,africa,,,Evidence from Africa including North Africa.
 region,global,,,"Global evidence, or evidence from outside Africa."

@@ -9,7 +9,7 @@ These tables are a **work in progress**. Nothing here is a final or reviewed est
 | Table | What the values are |
 |---|---|
 | `hazard_loss` | A **referenced general rule** (heuristic, low confidence), derived for maize and applied to all crops. Heat degree days per level are interim, from the Kenya cube with an assumed daily temperature range, until the hazard pipeline counts them. See `docs/hazard_loss_rule.md` and `docs/decisions/0001-stress-tiers-and-heat-loss.md`. |
-| `yield_benefit` | A **first pass** from published meta-analyses, read from **abstracts only**. The full texts have not yet been read. |
+| `yield_benefit` | A **first pass** from published meta-analyses, read from **abstracts only**. The full texts have not yet been read. Each row has a `basis` (decision 0019): `pooled` (all seasons mixed), `normal_season`, or `not_stated` (the source does not say); a pooled or not-stated gain is shown labelled and never gets avoided loss added. |
 | `hazard_mitigation` | **Unconfirmed drafts.** The sources give the direction of the effect only; each level is a judgement awaiting review. The percentage each level converts to is also a proposal. |
 | `applicability` | A first judgement, not reviewed. |
 | `crop_thresholds` | Values transcribed from Concern Worldwide (2017) and FAO EcoCrop by an automated reader; not yet spot-checked against the source pages. |
@@ -34,7 +34,7 @@ Four core tables are what the modelling reads. The evidence register and source 
 
 | File | One row is | Columns |
 |---|---|---|
-| `yield_benefit.csv` | practice × commodity | practice_id, commodity, yield_change_pct, low_pct, high_pct, evidence_ids, confidence, note |
+| `yield_benefit.csv` | practice × commodity | practice_id, commodity, yield_change_pct, low_pct, high_pct, basis, evidence_ids, confidence, note, sub_practice |
 | `hazard_mitigation.csv` | practice × commodity × hazard × stress level | practice_id, commodity, hazard, stress_level, mitigation_potential, evidence_ids, confidence, note |
 | `hazard_loss.csv` | hazard × stress level | hazard, stress_level, yield_loss_pct, yield_loss_low_pct, yield_loss_high_pct, evidence_ids, confidence, note |
 | `applicability.csv` | practice × commodity group | practice_id, commodity_group, applies, note |
