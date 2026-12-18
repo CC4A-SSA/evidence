@@ -93,9 +93,20 @@ def tier_confidence(row_conf, band_conf):
     return min(row_conf, band_conf, key=CONFIDENCE_ORDER.index)
 
 
+# Loss-defined tier edges (decision 0014 point 1, Pete 9 Dec 2026): a tier starts where the central loss reaches this share.
+LOSS_TIER_EDGE = {"moderate": 0.10, "severe": 0.25, "extreme": 0.50}
+
+
+def not_reached(b):
+    """A hazard_loss_rule row with no numbers marks a tier that the crop's function does not reach within its
+    valid range (sugarcane heat severe and extreme; Pete, 17 Dec 2026, "Same rule (Recommended)", decision 0017
+    amendment). It yields no hazard_loss row; check() verifies the tier's loss edge lies above valid_metric_max."""
+    return b["band_low"] == b["central_at"] == b["band_high"] == ""
+
+
 def untiered(f, heat_moderate):
     """A heat function whose crop has no tier thresholds in crop_thresholds_inputs and no bands of its own
-    (sugarcane, 16 Dec 2026: the pipeline has no cane calendar or cane thresholds). The function is in the
+    (sugarcane from 16 to 17 Dec 2026, until it got loss-defined bands of its own). The function is in the
     table and the pipeline can apply it to season degree days; it gets no hazard_loss tier rows until the crop
     has thresholds or its own bands. Listed in the check summary as a gap."""
     return f["hazard"] == "heat" and f["commodity"] not in (heat_moderate or {})
@@ -134,6 +145,8 @@ def hazard_loss(functions, bands, heat_moderate=None):
         qc, ql, qh = (float(f[k]) if f.get(k, "") != "" else None for k in ("param2_central", "param2_low", "param2_high"))
         brk = float(f["metric_break"]) if f.get("metric_break", "") != "" else None
         for b in tiers:
+            if not_reached(b):
+                continue
             lo, hi, at = float(b["band_low"]), float(b["band_high"]), float(b["central_at"])
             x_low, x_high = (hi, (lo + hi) / 2) if f["form"] == "ky_shortfall" else (lo, hi)
             ev = "|".join(dict.fromkeys(e for e in f["evidence_ids"].split("|") + b["evidence_ids"].split("|") if e))
@@ -318,6 +331,25 @@ def check(folder):
     missing = sorted({(p, g) for p in practices for g in groups} - grid)
     errs += [f"applicability: no row for {p} x {g}" for p, g in missing]
     order = {lv: i for i, lv in enumerate(levels(definitions, "stress_level"))}
+    # tiers marked as not reached within the valid range (not_reached): allowed only where the function's
+    # central loss at valid_metric_max stays below the tier's loss edge (decision 0014 point 1)
+    funcs = {(f["commodity"], f["hazard"]): f for f in t["loss_functions"]}
+    unreached = {}
+    for b in read(DATA, "hazard_loss_rule"):
+        if not not_reached(b):
+            continue
+        key, lv = (b["commodity"], b["hazard"]), b["stress_level"]
+        f = funcs.get(key)
+        where = f"hazard_loss_rule: {b['commodity']} {b['hazard']} {lv} is marked as not reached"
+        if f is None or f["valid_metric_max"] == "" or lv not in LOSS_TIER_EDGE:
+            errs.append(f"{where}, but there is no loss function with a valid_metric_max for it")
+            continue
+        q = num(f.get("param2_central", ""))
+        brk = num(f.get("metric_break", ""))
+        top = loss_at(f["form"], num(f["param_central"]), num(f["valid_metric_max"]), q, brk)
+        if top >= 100 * LOSS_TIER_EDGE[lv]:
+            errs.append(f"{where}, but the central loss at valid_metric_max ({top:.1f} %) reaches its edge ({100 * LOSS_TIER_EDGE[lv]:g} %)")
+        unreached.setdefault(key, []).append(lv)
     for r in t["hazard_loss"]:
         if not num(r["yield_loss_low_pct"]) <= num(r["yield_loss_pct"]) <= num(r["yield_loss_high_pct"]):
             errs.append(f"hazard_loss: range does not contain the value for {r['commodity']} {r['hazard']} {r['stress_level']}")
@@ -328,8 +360,8 @@ def check(folder):
         v = [x for _, x in sorted(v)]
         if v != sorted(v):
             errs.append(f"hazard_loss: loss does not rise with stress level for {c} {h}")
-        if len(v) != len(order):
-            errs.append(f"hazard_loss: {c} {h} should have one row per stress level")
+        if len(v) != len(order) - len(unreached.get((c, h), ())):
+            errs.append(f"hazard_loss: {c} {h} should have one row per stress level not marked as not reached")
     for h in ("drought", "heat"):
         if ("general", h) not in series:
             errs.append(f"hazard_loss: the general {h} rows are missing")
@@ -441,6 +473,7 @@ def check(folder):
                    f"{f['commodity']} {f['hazard']}" for f in t["loss_functions"]
                    if f["form"] not in ("deferred_perennial", "deferred_evidence", "none") and untiered(f, heat_moderate)
                    and (f["commodity"], f["hazard"]) not in series),
+               "tiers_not_reached_within_valid_range": sorted(f"{c} {h} {lv}" for (c, h), lvs in unreached.items() for lv in lvs),
                "evidence_not_yet_used_in_a_table": sorted(set(eids) - used)}
     return errs, summary
 

@@ -43,6 +43,8 @@ Degree days count only the part of each day spent above the threshold, from the 
 
 **Degree days per level** come from `data/hazard_loss_rule.csv` (`band_low` = 25th percentile, `band_high` = 75th, `central_at` = median, of seasons at that level). Until the pipeline counts degree days, they come from the Kenya cube with an assumed daily range of 12 °C, maize, two sowing dates, with and without a 3 °C warm-offset correction (E-0123): smallest 25th percentile, median of the medians, largest 75th percentile.
 
+A crop's own band row may have `band_low`, `central_at` and `band_high` all empty. That marks a tier the crop's function does not reach within its valid range, and no `hazard_loss` row is derived for it. Sugarcane heat severe and extreme are marked this way (decision 0017 amendment, 17 Dec 2026). `build.py --check` allows the mark only where the central loss at `valid_metric_max` stays below the tier's loss edge (10 / 25 / 50 %, decision 0014).
+
 - **Central**: 1 − exp(−0.01 × `central_at`).
 - **Low**: 1 − exp(−0.01 × `band_low`).
 - **High**: 1 − exp(−0.017 × `band_high`) (`heat_loss_pct_per_dd_drought`).

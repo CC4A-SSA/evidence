@@ -1,6 +1,6 @@
 # 0017 Heat and drought tiers for perennial and multi-year crops
 
-**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
+**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). Amended 16 Dec (coffee heat) and 17 Dec 2026 (sugarcane heat tiers, "Same rule (Recommended)"). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
 
 ## Rulings (Pete, 16 Dec 2026)
 
@@ -128,6 +128,32 @@ One decision at a time; the order is the order the pipeline needs them.
 ## Amendment, 16 Dec 2026: no coffee heat tiers yet
 
 Pete, 16 Dec 2026 (relayed by the orchestrator): "Wait for models". Arabica and robusta get no heat tiers for now, neither percentile tiers nor tiers from the proxy slope of option 3B. Their interim percentile drought tiers (ruling 3, option A) stay. The crop-model session starts arabica on DynACof, drought first, and will add a direct heat response later as a separately labelled variant, drawing on the coffee temperature evidence already cited here (Craparo et al. 2015; Kath et al. 2022). The heat loss rows stay `deferred_perennial`; a heat function from those runs will be a separate ruling.
+
+## Amendment, 17 Dec 2026: sugarcane heat tiers from its function
+
+Pending expert review.
+
+**Ruling.** The orchestrator asked Pete whether cane should follow the same rule as every other crop: a moderate row from the function, with severe and extreme recorded as "not reached within the valid range". The alternative was no tier rows, which stream B had recommended. His answer, typed on 17 Dec 2026 and relayed by the orchestrator: "Same rule (Recommended)". On the first version of the question he had typed: "We need a system - do we not have a loss function for cane/sugar?"
+
+**Edges.** The function is k = 0.0001 per degree day above 30 °C over the crop year (high k 0.0003, low k 0; E-2014), and loss = 1 − exp(−k × DD). It reaches the decision 0014 edges at:
+
+| Loss edge | Crop-year DD at central k | At high k | Within the valid range (≤ 2,200 DD)? |
+|---|---|---|---|
+| 10 % (moderate) | 1,053.6 | 351.2 | Yes |
+| 25 % (severe) | 2,876.8 | 958.9 | No |
+| 50 % (extreme) | 6,931.5 | 2,310.5 | No |
+
+At the valid maximum (2,200 DD, the hottest Canegro run) the central loss is 19.7 %.
+
+**Rows (`data/hazard_loss_rule.csv`):**
+
+- **Moderate:** band from 1,054 DD (the 10 % edge, rounded up) to 2,200 DD (`valid_metric_max`), with the centre at the band's midpoint, 1,627 DD. `hazard_loss` then gives a central loss of 15 %. The low end is 0 %: the low k is 0, read at 1,054. The high end is 48 %: the high k 0.0003 (Numan), read at 2,200.
+  - No cane season distribution enters the band: no estate reaches it today. Richard Toll, the hottest, has about 850 DD. In the hazard pipeline's perennials store, weighted by irrigated share, 0.24 % of Sahel crop-years reach 1,054. So the band is the loss-defined interval, not the p25 to p75 of seasons used for the annual crops.
+- **Severe and extreme:** rows with empty bands. An empty band marks a tier as not reached within the valid range. `build.py` writes no `hazard_loss` row for it.
+  - `build.py --check` accepts the mark only where the function's central loss at `valid_metric_max` stays below the tier's loss edge (decision 0014 point 1). It lists those tiers under `tiers_not_reached_within_valid_range`.
+  - A cane crop-year above 2,200 DD is outside the function's range. The pipeline flags it (`heat_beyond_valid_range`); it is not tiered.
+
+This removes sugarcane heat from `loss_functions_without_tier_rows`. It supersedes the first consequence above, which waited for a cane season distribution. The hazard pipeline's perennials stage (cane crop-year DD30) uses the same edges.
 
 ## References
 
