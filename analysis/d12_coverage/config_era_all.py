@@ -41,14 +41,15 @@ SSA = set("AGO BEN BWA BFA BDI CPV CMR CAF TCD COM COD COG CIV DJI GNQ ERI SWZ E
 # CC4A practice -> era-aom leaf codes found in ERA `plist` (treatment codes absent from the
 # control). From the systematic-review vocabulary (CC4A_Systematic_review
 # catalogues/vocab_practices.csv, read-only), split for the CC4A register:
-# mulch or green manure without tillage codes -> C2.1; no-till or min-till -> C2.2.
+# green manure -> C2.1; mulch and no-till or min-till -> C2.2 (decision 0020, Pete 18 Dec 2026:
+# C2.1 is living cover only; mulch was C2.1 here before).
 PRACTICE_CODES = {
     "C1.1": {"b13"},  # AWD
     # C1.2: ERA has no DSR or SRI code (b15 does not exist in era_master_codes 2025-05-12). SRI
     # appears only as treatment text under b37 (deficit irrigation) in AG0108 (Tanzania, irrigated).
     "C1.2": set(),
-    "C2.1": {"b11.1", "b11.2", "b11.3", "b12.1", "b12.2", "b12.3", "b27", "b27.1", "b27.2", "b27.3"},
-    "C2.2": {"b38", "b39"},
+    "C2.1": {"b11.1", "b11.2", "b11.3", "b12.1", "b12.2", "b12.3"},
+    "C2.2": {"b38", "b39", "b27", "b27.1", "b27.2", "b27.3"},
     "C2.3": {"b28"},
     "C3.1": {"a8", "a8.1", "a1"},
     "C3.2": {"a3", "a4", "a4.1", "a14"},
@@ -59,6 +60,12 @@ PRACTICE_CODES = {
     "G1.2": {"d16", "d19"},
     "G2.1": {"a11", "a22"},
 }
+
+# C2.1 sub-practices (decision 0020): ERA green manure "in time" is off-season rotation cover (C2.1a);
+# relay and "in space" green manure are in-season cover (C2.1b). Recorded here; the estimates are not
+# yet split by sub-practice.
+C21_SUB_PRACTICE = {"b11.1": "C2.1a", "b12.1": "C2.1a",
+                    "b11.2": "C2.1b", "b11.3": "C2.1b", "b12.2": "C2.1b", "b12.3": "C2.1b"}
 TILLAGE = {"b38", "b39"}
 
 # ERA Product -> CC4A commodity (crops with thresholds in crop_thresholds_inputs.csv).

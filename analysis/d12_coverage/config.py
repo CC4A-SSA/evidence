@@ -75,14 +75,14 @@ PRACTICE = {
     "06c726": ("C2.2", "no-till: surface residue vs residue removed"),
     "efb806": ("C2.2", "no-till + residue vs mouldboard + surface mulch (tillage contrast)"),
     "472f9f": ("within", "NT + residue + chisel vs NT + residue"),
-    "78efe2": ("C2.1", "replaced surface mulch vs incorporated residue under mouldboard"),
+    "78efe2": ("C2.2", "replaced surface mulch vs incorporated residue under mouldboard (was C2.1; decision 0020)"),
     "00bc77": ("none", "disc + rotary vs mouldboard: not reduced tillage"),
     "be52b5": ("none", "contour ridges"),
-    "67c7e5": ("C2.1", "residue mulch (+N); supplemental irrigation"),
-    "8ea6fb": ("C2.1", "residue mulch (-N); supplemental irrigation"),
+    "67c7e5": ("C2.2", "residue mulch (+N); supplemental irrigation (was C2.1; decision 0020)"),
+    "8ea6fb": ("C2.2", "residue mulch (-N); supplemental irrigation (was C2.1; decision 0020)"),
     "8b140a": ("C3.2", "Leucaena alleys + NPK vs no trees + NPK"),
     "dcbf8a": ("C3.2", "Leucaena alley cropping vs natural regrowth"),
-    "ca9ecf": ("C2.1", "Piliostigma branch surface mulch vs no input"),
+    "ca9ecf": ("C2.2", "Piliostigma branch surface mulch vs no input; brought-in shrub mulch, flagged (was C2.1; decision 0020)"),
     "6cd71f": ("C2.2", "zero tillage vs conventional (rice, India)"),
     "146542": ("C2.2", "reduced tillage + herbicide vs conventional (India)"),
     "b7f8d1": ("C2.2", "reduced tillage vs conventional (India)"),
@@ -116,7 +116,7 @@ SADORE = {
     "trial_id": "TR-SADORE-1986",
     "lat": 13.258, "lon": 2.304,  # centre of the Dataverse bounding box
     "crop": "pearl_millet",
-    "practice_id": "C2.1",
+    "practice_id": "C2.2",  # residue mulch; was C2.1 (decision 0020)
     "residue_col": "Croprotation",  # inferred: the residue-mulch split, mislabelled
     "residue_codes": {"CR1": 2, "CR0": 1},  # inferred from means (622 vs 458 kg/ha)
     "n_codes": {2: "N1", 1: "N0"},  # inferred from means (613 vs 467 kg/ha)
@@ -129,6 +129,9 @@ SADORE = {
 }
 TRIAL["OPEN-SADORE"] = SADORE["trial_id"]
 # Trials whose estimates rest on inferred codes: marked "+prov" on the coverage map.
-PROVISIONAL_TRIALS = {SADORE["trial_id"]: "inferred treatment codes, Pending expert review"}
+PROVISIONAL_TRIALS = {SADORE["trial_id"]: "inferred treatment codes, Pending expert review",
+                      # decision 0020 (Pete, 18 Dec 2026, "Apply as proposed"): kept in C2.2 and flagged
+                      "TR-GAMPELA-2007": "brought-in shrub branch mulch (Piliostigma), not the field's own residue "
+                                         "and no tillage contrast (decision 0020), Pending expert review"}
 # Candidate-register sites whose data are now in the pipeline (not shown as "no data yet").
 CANDIDATES_IN_PIPELINE = ("ICRISAT Sadoré",)

@@ -13,6 +13,8 @@ All points are Pending expert review.
 
 2. **No double counting.** ERA comparisons already in D12 (the ERA LTE package, matched on study code and site) are left out. This affects 12 C2.1 rows. Sadoré is not an ERA study.
 
+   **Amended 18 Dec 2026 (decision 0020, Pete: "Apply as proposed (Recommended)").** C2.1 is living cover only. The crosswalk moves ERA mulch codes `b27`, `b27.1`, `b27.2`, `b27.3` from C2.1 to C2.2; C2.1 keeps `b11*` and `b12*` (C2.1a `b11.1`, `b12.1`; C2.1b `b11.2`, `b11.3`, `b12.2`, `b12.3`; `config_era_all.C21_SUB_PRACTICE`, not yet used to split estimates). The C2.1 and C2.2 numbers under Results predate this and are rerun by A3; until the rerun is recorded here they are superseded for C2.1 and C2.2.
+
 3. **Which seasons count.** Only date-stable seasons (0011, point 9) carry a hazard class in the main run. Stress classes are drought, heat and hot_dry (decision 0009), at the moderate, severe and extreme tiers. A normal season has stable "none" for drought and heat and no excess rain. The heat ±1 SE offset check from D12 is kept, and cells whose membership moves are flagged (`cell_stability.csv`).
 
 4. **Within-trial `m` (measured).**

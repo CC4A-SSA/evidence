@@ -18,6 +18,7 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
    - `within` and `none` comparisons give no `m`. The `none` control arms are used only to check Stream B's drought loss (point 11).
    - Each LTE takes an A1 `trial_id` (`LTE evidence/trial_ids.csv`). Twelve new IDs are provisional.
    - One open (non-ERA) trial is added: ICRISAT Sadoré (point 10).
+   - **Amended 18 Dec 2026 (decision 0020):** the four contrasts mapped to C2.1 were all mulch (Mbita, Sadoré, Ibadan 1980 surface mulch against incorporated residue, Gampela). They are now C2.2, and D12 has no C2.1 trial. Gampela's mulch is brought-in shrub branches with no tillage contrast, so it is kept and flagged provisional (`+prov`). No `m` changed in the rerun.
 2. **Season window.** The trial's own window from the ERA package (observed or reported dates), not the hazard pipeline's generic window. The dates are season-specific for most trials.
 3. **Rainfall.** CHIRPS v3 daily (Funk et al. 2015 describe the CHIRPS method), summed over the window, read through the climate toolkit's direct cloud route.
    - Before 1981, when CHIRPS v3 does not exist, ERA5-Land precipitation (Muñoz-Sabater et al. 2021) is used. This affects 5 seasons at Ibadan.
@@ -57,7 +58,7 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
    - Switched on, it would change five ERA sites whose tier is constant: Embu, Ibadan (LTE0124), Gampéla, Kouvé and Akola. That needs its own decision.
    - Pearl millet's `heat_moderate_c` (29 °C) is below Sadoré's season Tmax, so every window day exceeds it. Stream B's pearl millet heat search (B6) is asked to look at this threshold.
 10. **Open trial: ICRISAT Sadoré long-term millet trial (provisional).** Plot data are from Bado et al. (2019), CC BY 4.0, downloaded 2 Dec 2026 with Pete's approval. The design is from Bado et al. (2022).
-    - **Contrast:** millet residue mulch (CR1) against none (CR0). It is a split-plot from 1989 inside each cropping system and N level, so 10 system codes × 2 N levels give 20 comparisons, pooled to `TR-SADORE-1986`. Yields are means of the four replicates. The practice is C2.1 (soil cover), as the Mbita mulch contrasts are.
+    - **Contrast:** millet residue mulch (CR1) against none (CR0). It is a split-plot from 1989 inside each cropping system and N level, so 10 system codes × 2 N levels give 20 comparisons, pooled to `TR-SADORE-1986`. Yields are means of the four replicates. The practice was C2.1 (soil cover), as the Mbita mulch contrasts were; since 18 Dec 2026 it is C2.2 (decision 0020: mulch is C2.2, C2.1 is living cover only).
     - **Inferred codes, Pending expert review.** The dataset does not document its codes. `Croprotation` is taken as the residue split (code 2 = CR1; plot means 622 vs 458 kg/ha) and `NApplication` 2 as N1 (613 vs 467 kg/ha). The owners are asked to confirm (`LTE evidence/data_requests/R03`). Every Sadoré row and coverage cell is marked provisional (`+prov`).
     - **Sowing date (onset rule):** no dates are recorded. Bado et al. (2022) say millet was sown after 20 mm of rain at the start of the season. Sowing is placed on the first day from 1 May on which 3-day CHIRPS v3 rain reaches 20 mm, which is the accumulation part of Sivakumar's (1988) onset definition for the Sahel. Sivakumar's 30-day dry-spell condition is not applied, because the trial sowed on the rain event. False starts and re-sowing are not known.
     - **Season window:** sowing + 90 days. Bado et al. (2022) describe a rainy season of about 90 days. Pending expert review.
@@ -72,8 +73,8 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
     - **Practice mapping:** era-aom leaf codes, taken from the systematic-review vocabulary (`CC4A_Systematic_review/catalogues/vocab_practices.csv`, read-only):
       - C1.1: `b13`;
       - C1.2: `b15` (DSR has no leaf);
-      - C2.1: mulch `b27*` or green manure `b11*`/`b12*` without a tillage code;
-      - C2.2: `b38`/`b39`, with or without mulch;
+      - C2.1: green manure or cover crop `b11*`/`b12*` without a tillage code (until 18 Dec 2026 also mulch `b27*`; decision 0020);
+      - C2.2: `b38`/`b39`, with or without mulch; mulch `b27*` without a tillage code (decision 0020);
       - C2.3: `b28`;
       - C3.1: `a8`, `a8.1`, `a1`;
       - C3.2: `a3`, `a4`, `a4.1`, `a14`;
@@ -99,7 +100,7 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
 
 13. **Single-season `m` above 1 held out (17 Dec 2026, Pete via the orchestrator).** The D12 re-tier on decision 0014, with maize released, gives two maize `m` above 1. In each, the treated plots lost nothing, or gained, against their normal in the one stress season.
     - **The two values:**
-      - C2.1 × maize × heat moderate, Mbita (`TR-MBITA-2005`): `m` 1.43, from one stress season (2005), L_C 0.26.
+      - C2.1 × maize × heat moderate, Mbita (`TR-MBITA-2005`), C2.2 since 18 Dec 2026 (decision 0020): `m` 1.43, from one stress season (2005), L_C 0.26.
       - C2.2 × maize × drought severe, Zimuto (`TR-ZIMUTO-2004`): `m` 1.79, from one stress season (2013), L_C 0.26.
     - **Question put to Pete** (17 Dec 2026): keep them out of the tables until more seasons support them, or enter them flagged "Pending expert review"?
     - **Ruling:** Pete, 17 Dec 2026: "Keep out but log the decision".
@@ -140,6 +141,7 @@ All four are descriptive. Only `hot_dry` severe keeps the same seasons at ±1 SE
 - Pete: the temperature correction (cc4a-hazards 0010) is proposed, not accepted. Whether 0010 should apply outside the station table's area (the India sites) is its open point 2.
 - Michel Rwema: agreement before any reuse of the ERA seasons.
 - Point 13: release of the two held-out maize `m` (Mbita, Zimuto) when more seasons support their cells. Pending expert review.
+- Decision 0020 (18 Dec 2026): whether brought-in mulch without a tillage contrast (Gampela) counts as C2.2. Pending expert review.
 - The mapping in point 1, and the treatment of residue-input and reduced-harrowing contrasts as C2.2, are judgements: Pending expert review.
 
 ## References

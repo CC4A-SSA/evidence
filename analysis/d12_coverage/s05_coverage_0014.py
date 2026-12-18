@@ -26,7 +26,7 @@ from s04_estimate import hazard_class
 
 FOOTNOTE = ("+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land (before 1981), kept apart "
             "and not comparable. ~1SE: seasons enter or leave the cell when both temperature offsets (Tmax 0010, "
-            "Tmin 0027) move by 1 SE.\n+prov: includes a trial with inferred treatment codes (Sadore), or maize "
+            "Tmin 0027) move by 1 SE.\n+prov: includes a trial with inferred treatment codes (Sadore), brought-in shrub mulch (Gampela), or maize "
             "heat Pending expert review (Sahel run's box, decision 0018; or a season above the 120 DD valid "
             "range). m held out: single-season m above 1, kept out of the tables (decision 0008 point 13).\n"
             "'unclassified' = tier not known.")

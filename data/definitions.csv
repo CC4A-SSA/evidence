@@ -73,3 +73,8 @@ search_source,rural_scan,,,"NbS Rural Scan registers, read at a pinned commit. S
 search_outcome,evidence,,,At least one accepted evidence-register row from a field setting with a within-site stress contrast for this cell.
 search_outcome,partial,,,"Rows exist only as proxies (artificial setting, normal dry season, pooled or meta-analysis without a stress split, mechanism, another commodity group), or the search was cut short; the note says which."
 search_outcome,searched_no_evidence,,,The search finished and found nothing usable for the cell.
+sub_practice,C2.1a,,,"Off-season cover crop or green manure in rotation: a living cover, not harvested, grown in a season or fallow the main crop does not use (ERA green manure in time, b11.1 and b12.1). Decision 0020."
+sub_practice,C2.1b,,,"In-season living cover, relay-sown or undersown: a cover sown into or alongside the standing main crop in the same season and not harvested (ERA relay or in-space green manure, b11.2, b11.3, b12.2 and b12.3). Decision 0020."
+sub_practice,both,,,A pooled source that covers both C2.1 sub-practices and does not report them apart. Decision 0020.
+sub_practice,unclear,,,The source does not say whether the cover was grown off-season or in-season. Decision 0020.
+sub_practice,excluded,,,Kept in the register as a search record but outside C2.1 (living cover): for example a harvested intercrop or rotation. Not used in any C2.1 table row. Decision 0020.

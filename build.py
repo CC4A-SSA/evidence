@@ -32,8 +32,8 @@ COPIED = ["yield_benefit", "hazard_mitigation", "applicability", "evidence_regis
           "search_log", "source_licences"]
 CHECKED = ["yield_benefit", "hazard_mitigation", "hazard_loss", "applicability", "evidence_register",
            "sources", "crop_thresholds", "deep_dive_log", "loss_functions", "search_log", "source_licences"]
-KEYS = {"yield_benefit": ["practice_id", "commodity"],
-        "hazard_mitigation": ["practice_id", "commodity", "hazard", "stress_level"],
+KEYS = {"yield_benefit": ["practice_id", "sub_practice", "commodity"],
+        "hazard_mitigation": ["practice_id", "sub_practice", "commodity", "hazard", "stress_level"],
         "hazard_loss": ["commodity", "hazard", "stress_level"],
         "loss_functions": ["commodity", "hazard"],
         "applicability": ["practice_id", "commodity_group"],
@@ -308,6 +308,16 @@ def check(folder):
         if name in KEYS:
             keys = [tuple(r[k] for k in KEYS[name]) for r in rows]
             errs += [f"{name}: {k} appears more than once" for k in sorted({k for k in keys if keys.count(k) > 1})]
+
+    # C2.1 sub-practices (decision 0020): only C2.1 rows carry one; table rows name an off-season or in-season
+    # cover (or both), never a finding kept only as a search record.
+    for name in ("yield_benefit", "hazard_mitigation", "evidence_register"):
+        for i, r in enumerate(t[name], 2):
+            sp = r.get("sub_practice", "")
+            if sp and r["practice_id"] != "C2.1":
+                errs.append(f"{name} row {i}: sub_practice {sp!r} is set on a {r['practice_id'] or 'blank'} row (C2.1 only)")
+            if name != "evidence_register" and sp in ("excluded", "unclear"):
+                errs.append(f"{name} row {i}: sub_practice {sp!r} is for evidence rows only")
 
     num = lambda v: float(v) if v != "" else None
     for r in t["yield_benefit"]:

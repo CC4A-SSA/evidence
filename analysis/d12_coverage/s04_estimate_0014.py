@@ -40,7 +40,7 @@ TAGS = {"main": "", "era5l": "_sens_era5l", "tmax_only": "_sens_tmax_only", "p_h
 REASON_SAHEL = "Pending expert review: maize heat in the Sahel run's box (decision 0018)"
 REASON_RANGE = "Pending expert review: stress season above the maize valid range (120 DD)"
 HELD_OUT_M = {  # (practice_id, crop, hazard, trial_id) -> reason; Pete, 17 Dec 2026, "Keep out but log the decision"
-    ("C2.1", "maize", "heat", "TR-MBITA-2005"):
+    ("C2.2", "maize", "heat", "TR-MBITA-2005"):  # was C2.1 until decision 0020 (residue mulch)
         "Held out of the evidence tables (Pete, 17 Dec 2026): m above 1 from one stress season at one trial; "
         "the heat class also rests on the +6.6 degC lake-shore Tmin offset (0027). Release when more seasons "
         "support the cell; Pending expert review",

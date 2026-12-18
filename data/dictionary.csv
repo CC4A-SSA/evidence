@@ -7,6 +7,7 @@ yield_benefit,high_pct,number,no,,Upper end of the range reported by the sources
 yield_benefit,evidence_ids,list,yes,evidence register,"Rows of the evidence register the value was taken from, separated by |."
 yield_benefit,confidence,text,yes,confidence,"low, medium or high. See definitions."
 yield_benefit,note,text,no,,Anything a user of the value should know.
+yield_benefit,sub_practice,text,no,sub_practice,"For C2.1 (cover crops) only: the sub-practice the row rates, C2.1a off-season or C2.1b in-season, or both (decision 0020). Empty for every other practice."
 hazard_mitigation,practice_id,text,yes,practice register ID,Practice.
 hazard_mitigation,commodity,text,yes,commodity list,"A crop, a commodity group, or general."
 hazard_mitigation,hazard,text,yes,hazard,drought or heat.
@@ -17,6 +18,7 @@ hazard_mitigation,delta_t_c,number,no,,"Change in the temperature the crop feels
 hazard_mitigation,evidence_ids,list,yes,evidence register,Rows of the evidence register behind the rating.
 hazard_mitigation,confidence,text,yes,confidence,"low, medium or high."
 hazard_mitigation,note,text,no,,"Anything a user should know. On a harm row (decision 0016) it must state the condition under which the practice adds to the loss, starting 'Condition:' (for AWD: a dry phase overlapping booting to flowering)."
+hazard_mitigation,sub_practice,text,no,sub_practice,"For C2.1 (cover crops) only: the sub-practice the row rates, C2.1a off-season or C2.1b in-season, or both (decision 0020). Empty for every other practice."
 hazard_loss,commodity,text,yes,commodity list,"Crop the loss applies to, or general for the maize-derived rule applied to all crops."
 hazard_loss,hazard,text,yes,hazard,drought or heat.
 hazard_loss,stress_level,text,yes,stress_level,"moderate, severe or extreme."
@@ -81,6 +83,7 @@ evidence_register,note,text,no,,Limitations or anything needed to interpret the 
 evidence_register,trial_id,text,no,,"Identifier of the physical trial, shared by every finding and stream that uses it, so a trial is counted once (review protocol 02 §2). Form TR-<site>-<first year>, for example TR-MONZE-2005."
 evidence_register,moderator,text,no,,"For applicability findings: the condition the effect depends on, named as in the review's moderators (aridity, soil, farming system, dose, years since establishment)."
 evidence_register,read_depth,text,no,read_depth,How deeply the source was read for this finding.
+evidence_register,sub_practice,text,no,sub_practice,"For C2.1 (cover crops) only: which sub-practice the finding is about, C2.1a off-season or C2.1b in-season (decision 0020); both, unclear, or excluded for a finding kept as a search record but outside C2.1. Empty for every other practice."
 sources,source_id,text,yes,,Identifier of the source.
 sources,citation,text,yes,,Full citation.
 sources,doi_or_url,text,no,,DOI or URL.

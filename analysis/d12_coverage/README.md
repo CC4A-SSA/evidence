@@ -34,7 +34,7 @@ maize row's 120 DD valid range are flagged `maize_heat_pending_review` and shown
 The outputs of the first run (maize held) are kept in
 `LTE evidence/d12/0014_run1_maize_held/`.
 
-Two single-season maize m above 1 (C2.1 heat moderate at Mbita, 1.43; C2.2 drought severe at Zimuto,
+Two single-season maize m above 1 (C2.2 heat moderate at Mbita, 1.43, C2.1 until decision 0020; C2.2 drought severe at Zimuto,
 1.79) are kept out of the tables (Pete, 17 Dec 2026, "Keep out but log the decision"; decision 0008
 point 13). They stay in the step 4 outputs, flagged `m_held_out` with the reason, and the map shows
 "m held out". Release when more seasons support the cell; Pending expert review.
@@ -48,6 +48,20 @@ $PY s03_classify_0014.py           # Ld, Lh, L, class and tier per season; varia
 $PY s04_estimate_0014.py           # m, F1/F3 on the 0014 classes (estimator of step 4), cell stability
 $PY s05_coverage_0014.py           # coverage map, 0009 -> 0014 transition of seasons and cells
 ```
+
+## C2.1 is living cover (decision 0020), 18 Dec 2026
+
+The four D12 contrasts mapped to C2.1 were all mulch: Mbita, Sadore, Ibadan 1980 and Gampela. They are
+now C2.2 (`config.py`, `PRACTICE` and `SADORE`), and D12 has no C2.1 trial. Gampela (brought-in shrub
+branch mulch, no tillage contrast) is in `PROVISIONAL_TRIALS` ("+prov"). The Mbita `HELD_OUT_M` key moved
+to C2.2. In the all-ERA crosswalk, mulch `b27*` moved from C2.1 to C2.2 (`config_era_all.py`).
+
+Rerun on 18 Dec 2026: `s01` (paired seasons), then the 0009 chain (`s04_estimate.py`, `s04_estimate.py
+sens`, `s05_coverage.py`) and the 0014 chain (`s04_estimate_0014.py`, `s05_coverage_0014.py`). `s03` does
+not depend on the practice and was not rerun. `s01b` was not rerun because its CHIRPS cache is gone and a
+rerun would fetch: its 440 Sadore rows were carried over from the previous `paired_seasons.csv` with the
+practice changed to C2.2. Only `practice_id` and `practice_note` differ from the previous run, and no `m`
+changed.
 
 `s04_estimate.py` and `s05_coverage.py` now take an output folder; run on the 0009 inputs they give
 byte-identical outputs to before (checked 17 Dec 2026).

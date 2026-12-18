@@ -1,0 +1,79 @@
+# 0020 C2.1 is living cover: two sub-practices; mulch moves to C2.2 and harvested intercrops are out
+
+**Status:** Draft, 18 Dec 2026. Pending expert review. Stream A1 wrote this for the orchestrator. Two rulings by Pete, given on question cards in the orchestrator session:
+
+- 18 Dec 2026, on what C2.1 covers: **"Two living sub-practices (Recommended)"**. The option read: an off-season rotation cover and an in-season relay or undersown cover; mulch stays in C2.2.
+- 18 Dec 2026, on A1's proposal for the existing rows: **"Apply as proposed (Recommended)"**. The option read: "two mulch rows and the 4 mulch trials move to C2.2; the harvested-intercrop row is dropped; the Gampela trial is kept and flagged; new decision record with checked references; the trial and ERA runs are rerun; one local A1 commit, no push."
+
+Every classification below is Pending expert review. The practice register in `cc4adapt` is not changed by this record (see Open).
+
+## Context
+
+The practice register v0.2 (`cc4adapt`, `docs/practice_definitions/practice_definitions.csv`, row 8, commit `605eb55`, 2 Nov 2026) names C2.1 "Cover crops / soil cover". It defines it as "Living cover between or within main crop seasons (incl. green manures)" and excludes "Perennial crops; paddy rice; residue retention alone (sits in C2.2)". The CC4A systematic-review vocabulary (`CC4A_Systematic_review/catalogues/vocab_practices.csv`, line 6, commit `f7d37d9`) defines cover crops as non-harvested plants grown in rotation or relay with the main crop, and puts harvested legumes in rotation or intercrop out of scope as crop diversification.
+
+The word "soil cover" in the register's name, and an Alliance data sheet that lists "mulching / soil cover" as C2.1 evidence, had let mulch evidence collect under C2.1. On 18 Dec 2026 all three C2.1 rows of the adaptation table rested on mulch or on a harvested intercrop, and all four D12 trial contrasts mapped to C2.1 were mulch. Sub-session [J]'s source review of 18 Dec (shared notes, `J-2026-12-18-C2.1-definition-research.md`) and A1's proposal of the same day (`2026-12-18 C2.1 cover-crop definition - proposal from stream A1.md`) set out the sources and the row-by-row proposal.
+
+## Decision
+
+1. **Definition.** C2.1 is living cover grown for the soil, not harvested. It has two sub-practices:
+   - **C2.1a, off-season cover crop or green manure (rotation):** a living cover or green manure grown in a season or fallow that the main crop does not use. ERA codes `b11.1`, `b12.1` ("in time").
+   - **C2.1b, in-season living cover (relay or undersown):** a living cover sown into the standing main crop, or alongside it, in the same season. ERA codes `b11.2`, `b11.3`, `b12.2`, `b12.3`.
+2. **Out of C2.1.**
+   - Mulch and retained residue, whether the field's own or brought in: these are C2.2. Where a mulch contrast has no tillage contrast, or the mulch is brought in, the row is flagged in its note.
+   - Plastic mulch: not soil cover in any source; out of every practice.
+   - Harvested legume intercrops and rotations: crop diversification, not one of the 12 practices. Their register rows stay as search records.
+   - Improved fallow (C3.5, not taken forward) and perennial crops (register exclusion).
+3. **Where the sub-practice is recorded.** A new column `sub_practice` in `data/evidence_register.csv`, `data/hazard_mitigation.csv` and `data/yield_benefit.csv`, set only on C2.1 rows. Levels (`data/definitions.csv`):
+   - `C2.1a`, `C2.1b`;
+   - `both`: a pooled source that covers the two and does not separate them;
+   - `unclear`: the source does not say which;
+   - `excluded`: a row kept as a search record, outside C2.1 (evidence register only).
+
+   `practice_id` stays `C2.1`, so the 1:1 crosswalk with TNC and the 12-practice key used by `build.py`, the D12 map and the other streams do not change. `build.py` checks that `sub_practice` is set only on C2.1 rows and that `excluded` and `unclear` appear only in the evidence register.
+4. **Rows changed on 18 Dec 2026.**
+   - **Adaptation table** (`hazard_mitigation.csv`): C2.1 × cereal × drought moderate (E-0106, Bayala et al. 2012, mulching) moves to C2.2. C2.1 × vegetable × heat moderate (E-1146, organic mulch on sweet pepper) moves to C2.2, flagged as brought-in mulch without a tillage contrast. C2.1 × maize × heat moderate (E-1039, harvested legume intercrop) is dropped. C2.1 has no adaptation-table row after this.
+   - **Evidence register** (36 C2.1 rows before): 9 re-keyed to C2.2 (E-1124, E-1126, E-1146, E-1147, E-1155, E-1176, E-1178, E-1179, E-1180). E-1147's plastic-mulch arm is out; only its straw arm is kept. E-1146 is flagged as brought-in mulch. Of the 27 rows left in C2.1: 12 `C2.1a`, 10 `both`, 1 `unclear` (E-1072), 4 `excluded` (E-1039, E-1040, E-1066 harvested intercrops; E-0330 a CA bundle with harvested rotations and intercrops). E-0748 stays `both`; its mulching half is E-0106 in C2.2. The C2.1 rows of `search_log.csv` are not changed, since they record what was searched.
+   - **D12 trials** (`analysis/d12_coverage/config.py`): Mbita, Sadoré, Ibadan 1980 (surface mulch against incorporated residue) and Gampela move from C2.1 to C2.2. Gampela (Piliostigma branch mulch, brought in, no tillage contrast) is kept and listed under `PROVISIONAL_TRIALS` ("+prov" on the map). The Mbita hold-out of 0008 point 13 moves with it, to C2.2 × maize × heat moderate. D12 has no C2.1 trial after this.
+   - **All-ERA crosswalk** (`config_era_all.py`, 0008 point 12 and 0012): `b27`, `b27.1`, `b27.2`, `b27.3` (mulch) move from C2.1 to C2.2. C2.1 keeps `b11*` and `b12*`, with the sub-practice mapping above recorded in `C21_SUB_PRACTICE`. The ERA estimates are not yet split by sub-practice.
+
+## Why
+
+- The register's own definition is living cover "between or within" seasons, and it already excludes residue retention. The two sub-practices make "between" and "within" explicit; nothing new is added to the practice.
+- Rotational and relay green manures do not respond alike. In Sileshi et al. (2008), green manure legumes grown as rotational fallows gave a higher maize response than relay intercrops (register E-0754). Pooling the two would average effects that the evidence separates, and the geospatial team credits only the rotation case.
+- Cover-crop syntheses treat cover crops as living crops with their own effects on nitrogen, soil water and the next crop (Abdalla et al. 2019; Garba et al. 2022, for drylands). Mulching is assessed among conservation agriculture practices (Bayala et al. 2012), which is the tillage-and-residue practice C2.2.
+- Keeping `practice_id` at C2.1 avoids breaking the 12-practice key across streams; the sub-practice is a column, not a new ID.
+- Moving mulch, rather than dropping it, keeps evidence that C2.2 can use. The flag on brought-in mulch without a tillage contrast lets the C2.2 reviewer decide whether it counts.
+
+## Consequences
+
+**D12 rerun (18 Dec 2026, internal, OneDrive `LTE evidence/d12/`).** Only `practice_id` and `practice_note` changed in `paired_seasons.csv` (Sadoré 440 rows, Mbita 8, Gampela 5, Ibadan 1980 4); site seasons are identical. The 0009 and 0014 chains (`s04_estimate`, its sensitivities, `s05_coverage`; `s04_estimate_0014`, `s05_coverage_0014`) were rerun.
+- No `m` value changed. The trial-estimate tables lose 4 rows each (0009: 52 → 48; 0014: 44 → 40) because Ibadan 1980's C2.1 and C2.2 rows now pool into one C2.2 row per cell (1 + 2 = 3 comparisons).
+- The Sadoré cell (0014 tiers, `m` 0.039, provisional) is now C2.2 × pearl millet × heat moderate.
+- Mbita's held-out `m` 1.43 now sits in C2.2 × maize × heat moderate, which keeps Monze's measured `m` 0.081 (0014) and −0.092 (0009).
+- The Sadoré rows were carried over from the pre-0020 `paired_seasons.csv` with the new practice, not refetched: step `s01b` needs a CHIRPS fetch that its cache no longer holds.
+
+**All-ERA rerun:** by stream A3 (0012 amendment).
+
+## Open
+
+- **Practice register:** rename row 8 to "Cover crops and green manures (living cover)", add C2.1a and C2.1b as L4 rows and write the exclusions in full. This is `cc4adapt`, not this repository; it needs Pete's go and, per the register's status line, TNC's agreement. Until then `practices_in_scope.csv` keeps the name "Cover crops / soil cover".
+- **C2.1 evidence:** living-cover evidence for new C2.1 table rows already sits in the register (`C2.1a` and `both` rows). Building those rows is a follow-up.
+- **ERA estimates by sub-practice:** not split yet.
+- **E-0330:** its maize/vetch intercrop may be C2.1b; to be re-read.
+- **Applicability:** `data/applicability.csv` has C2.1 `fruit` = yes and `perennial_tree_crop` = conditional, against the register's exclusion of perennial crops.
+- **Hazards:** the register lists excess rain and waterlogging for C2.1; the project's hazard set is drought and heat. Separate from this record.
+- **TNC:** whether the cover-crop layer assumes residue retention (crosswalk point G8). Pete to raise.
+
+## References
+
+Checked against Crossref on 18 Dec 2026.
+
+- Abdalla M, Hastings A, Cheng K, Yue Q, Chadwick D, Espenberg M, Truu J, Rees RM, Smith P (2019). A critical review of the impacts of cover crops on nitrogen leaching, net greenhouse gas balance and crop productivity. *Global Change Biology* 25(8): 2530–2543. https://doi.org/10.1111/gcb.14644
+- Bayala J, Sileshi G, Coe R, Kalinganire A, Tchoundjeu Z, Sinclair F, Garrity D (2012). Cereal yield response to conservation agriculture practices in drylands of West Africa: A quantitative synthesis. *Journal of Arid Environments* 78: 13–25. https://doi.org/10.1016/j.jaridenv.2011.10.011
+- Garba II, Bell LW, Williams A (2022). Cover crop legacy impacts on soil water and nitrogen dynamics, and on subsequent crop yields in drylands: a meta-analysis. *Agronomy for Sustainable Development* 42(3): 34. https://doi.org/10.1007/s13593-022-00760-0
+- Sileshi G, Akinnifesi FK, Ajayi OC, Place F (2008). Meta-analysis of maize yield response to woody and herbaceous legumes in sub-Saharan Africa. *Plant and Soil* 307(1–2): 1–19. https://doi.org/10.1007/s11104-008-9547-y
+
+Internal sources (cited by path and commit):
+
+- CC4A practice register v0.2: `cc4adapt`, `docs/practice_definitions/practice_definitions.csv`, row 8, commit `605eb55`.
+- CC4A systematic-review vocabulary: `CC4A_Systematic_review/catalogues/vocab_practices.csv`, lines 5–6, commit `f7d37d9`.

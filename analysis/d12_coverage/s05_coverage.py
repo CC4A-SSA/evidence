@@ -230,7 +230,7 @@ def plot(cov, practices, out=None, title_note="", footnote=None):
              "+pre-81: the cell also holds heat-tier seasons from uncorrected ERA5-Land "
              "(before 1981), kept apart and not comparable. ~1SE: seasons enter or leave the cell when the Tmax "
              "offset moves by 1 SE (cc4a-hazards 0010). +prov: includes a trial with inferred treatment codes "
-             "(Sadore). 'unclassified' = tier not known."),
+             "(Sadore) or brought-in shrub mulch (Gampela). 'unclassified' = tier not known."),
              fontsize=6.5, color="#6b6b68")
     fig.tight_layout(rect=(0, 0.045, 1, 1))
     fig.savefig(out / "coverage_map.png", dpi=170)
