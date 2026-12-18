@@ -61,15 +61,16 @@ Full definitions are in `tables/definitions.csv`.
 
 **Mitigation potential**: how much of the hazard's yield loss the practice prevents. none 0 %, low 25 %, medium 50 %, high 75 %, total 100 %. The percentages are a proposal, not yet confirmed. The scale has no level for a practice that makes the loss worse; record `none` and say so in the note.
 
-**Stress level**, shared with the hazard pipeline `cc4a-hazards` (decision `docs/decisions/0001-stress-tiers-and-heat-loss.md`; thresholds per crop in `crop_thresholds.csv`):
+**Stress level**, shared with the hazard pipeline `cc4a-hazards`: the yield loss the season's hazard predicts through the crop's own loss function (`loss_functions.csv`), against a season without that hazard and without a practice (decision `docs/decisions/0014-loss-defined-severity-tiers.md`, accepted 18 Dec 2026; Pending expert review):
 
-| Level | Drought (season rainfall against the Concern Worldwide requirement) | Heat (daily maximum in the crop's heat window above; maize) |
-|---|---|---|
-| moderate | below the crop's requirement (maize < 500 mm) | the lowest optimum upper end among the window's stages (30 °C) |
-| severe | below 80 % of the requirement (maize < 400 mm) | the midpoint of moderate and extreme (33 °C) |
-| extreme | below 60 % of the requirement (maize < 300 mm) | the lowest ceiling among the window's stages (36 °C) |
+| Level | Predicted loss | Maize drought (season rainfall) | Maize heat (degree days above 30 °C, sowing to 150 days, cut at maturity) |
+|---|---|---|---|
+| none | under 10 % | above 92 % of the requirement (> 460 mm) | under about 10.5 |
+| moderate | 10 % to under 25 % | 92 % to 80 % (460 to 400 mm) | about 10.5 to 28.8 |
+| severe | 25 % to under 50 % | 80 % to 60 % (400 to 300 mm) | about 28.8 to 69.3 |
+| extreme | 50 % or more | below 60 % (< 300 mm) | about 69.3 or more |
 
-Heat thresholds and windows are the pipeline's decisions 0006 and 0007; how many days above a threshold make a season count is still open there. The 80 % and 60 % fractions come from maize and are applied to other crops as a rule. Five crops have only per-year rainfall figures and no drought thresholds yet (Bambara groundnut, cassava, yam, taro, banana).
+"None" means a predicted loss under 10 %, not no loss. A crop with no loss function for a hazard has no tier for it ("no estimate"). Seasons beyond a function's valid range keep their extrapolated loss and tier, flagged and at low confidence (cc4a-hazards decision 0022). Until the pipeline tiers seasons by loss, the tier losses in `hazard_loss.csv` are still taken at the hazard-threshold bands of decision 0001 for most crops (thresholds per crop in `crop_thresholds.csv`); sugarcane heat is on loss-defined bands. Five crops have only per-year rainfall figures and no drought thresholds yet (Bambara groundnut, cassava, yam, taro, banana).
 
 **Confidence**: low (single studies, evidence from outside Africa only, expert judgement, or reasoning from the mechanism); medium (a meta-analysis or synthesis with few African studies, or sources that agree on direction but not size); high (at least one meta-analysis or synthesis with substantial African data, and sources agree on direction and rough size).
 
