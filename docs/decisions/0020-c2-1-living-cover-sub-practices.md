@@ -40,6 +40,11 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
    - **Ruling:** Pete, 18 Dec 2026: **"C2.2 only, flagged (Recommended)"**. The option read: current behaviour; the benefit is counted once, as the register's bundle rule says; the living-cover part cannot be separated from the mulch effect in these trials.
    - **What it does:** no change in which rows count where, so no rerun. The green-manure code stays in the `bundle` column of every such row. Multi-season rows that enter the estimates also carry it in `practice_note` (`config_era_all.C22_GREEN_MANURE_NOTE`, from the next run of step e03). Pending expert review.
 
+6. **Applicability of C2.1 to perennial crops (ruled 18 Dec 2026).** `data/applicability.csv` had C2.1 `fruit` = yes and `perennial_tree_crop` = conditional, against the register's exclusion of perennial crops.
+   - **Question put to Pete** (via the orchestrator, 18 Dec 2026): "C2.1 (living cover crops): the applicability table says fruit = yes and perennial tree crops = conditional, but the practice register excludes perennial crops. Which should hold?"
+   - **Ruling:** Pete, 18 Dec 2026: **"Follow the register (Recommended)"**. The option read: set fruit and perennial tree crops to "no" for C2.1; it matches the definition (an off-season rotation cover and an in-season relay cover both need an annual crop); cover under trees can come back later as its own practice.
+   - **What it does:** C2.1 × `fruit` and C2.1 × `perennial_tree_crop` are `no` in `data/applicability.csv`, so nothing is computed for those pairs. Pending expert review.
+
 ## Why
 
 - The register's own definition is living cover "between or within" seasons, and it already excludes residue retention. The two sub-practices make "between" and "within" explicit; nothing new is added to the practice.
@@ -65,7 +70,6 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
 - **ERA estimates by sub-practice:** not split yet.
 - **Flag on single-season ERA rows:** the green-manure bundle is visible only in `bundle`; a dedicated column was not added (point 5).
 - **E-0330:** its maize/vetch intercrop may be C2.1b; to be re-read.
-- **Applicability:** `data/applicability.csv` has C2.1 `fruit` = yes and `perennial_tree_crop` = conditional, against the register's exclusion of perennial crops.
 - **Hazards:** the register lists excess rain and waterlogging for C2.1; the project's hazard set is drought and heat. Separate from this record.
 - **TNC:** whether the cover-crop layer assumes residue retention (crosswalk point G8). Pete to raise.
 

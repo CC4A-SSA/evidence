@@ -35,8 +35,8 @@ C2.1,oilseed,yes,
 C2.1,sugar_crop,yes,
 C2.1,fibre,yes,
 C2.1,vegetable,yes,
-C2.1,fruit,yes,
-C2.1,perennial_tree_crop,conditional,To review
+C2.1,fruit,no,"Not C2.1: the register excludes perennial crops, and both sub-practices need an annual main crop (decision 0020, Pete 18 Dec 2026, 'Follow the register (Recommended)'). Cover under trees may come back as its own practice. Pending expert review."
+C2.1,perennial_tree_crop,no,"Not C2.1: the register excludes perennial crops, and both sub-practices need an annual main crop (decision 0020, Pete 18 Dec 2026, 'Follow the register (Recommended)'). Cover under trees may come back as its own practice. Pending expert review."
 C2.1,other_crop,yes,
 C2.1,cattle,no,
 C2.1,sheep_goats,no,
