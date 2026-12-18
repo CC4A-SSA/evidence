@@ -67,6 +67,10 @@ PRACTICE_CODES = {
 C21_SUB_PRACTICE = {"b11.1": "C2.1a", "b12.1": "C2.1a",
                     "b11.2": "C2.1b", "b11.3": "C2.1b", "b12.2": "C2.1b", "b12.3": "C2.1b"}
 TILLAGE = {"b38", "b39"}
+# Green manure (b11*, b12*) bundled with mulch or tillage counts under C2.2 only (e01 practices()).
+# Pete, 18 Dec 2026, "C2.2 only, flagged (Recommended)": the living-cover part cannot be separated from
+# the mulch effect in these trials. Added to practice_note of such rows (decision 0020).
+C22_GREEN_MANURE_NOTE = "green manure in bundle, counted under C2.2 only (decision 0020, Pending expert review)"
 
 # ERA Product -> CC4A commodity (crops with thresholds in crop_thresholds_inputs.csv).
 CROP = {

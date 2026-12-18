@@ -62,7 +62,9 @@ def load(path, sha, shape, md5=None):
 def practices(plist):
     codes = set(str(plist or "").split("-"))
     hit = [p for p, cs in E.PRACTICE_CODES.items() if codes & cs]
-    # Mulch or green manure together with no-till/min-till is C2.2 (the CA bundle), not C2.1.
+    # A comparison that hits both C2.1 and C2.2 counts under C2.2 only: green manure with no-till/min-till
+    # (the CA bundle), and since decision 0020 green manure with mulch and no tillage arm (Pete, 18 Dec 2026,
+    # "C2.2 only, flagged (Recommended)"). The green-manure code stays in `bundle`; Pending expert review.
     if "C2.2" in hit and "C2.1" in hit:
         hit.remove("C2.1")
     return hit, codes

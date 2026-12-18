@@ -158,6 +158,9 @@ def paired_seasons(have_keys):
     m["lte_id"] = m["Code"]
     m["trial_id"] = "ERA-" + m["Code"] + "-" + m["site"].astype(str)
     m["practice_note"] = "ERA 2026.1 " + m["bundle"].fillna("").map(lambda b: f"bundle with {b}" if b else "single practice")
+    gm = m["practice_id"].eq("C2.2") & m["bundle"].fillna("").str.split("-").map(
+        lambda cs: any(c.split(".")[0] in ("b11", "b12") for c in cs))
+    m.loc[gm, "practice_note"] += "; " + E.C22_GREEN_MANURE_NOTE
     m["treatment"], m["control"] = m["T_descrip"], m["C_descrip"]
     m["season_label"] = m["season"]
     m["yield_t"], m["yield_c"] = m["treatment_yield"], m["control_yield"]
