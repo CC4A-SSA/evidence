@@ -55,6 +55,11 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
    - **Rows added:** yield benefit C2.1 × general, `C2.1a`, −4 % [−12, 15], pooled (E-0745, E-1090). Adaptation table C2.1 × general × drought moderate, `C2.1a`, `none`, with the harm in the note (E-1090, E-1125, E-1045, E-1071, E-1130); and C2.1 × cereal × drought moderate, `both`, `none`, a rainfall gradient (E-1053, E-0755). All low or medium confidence and Pending expert review.
    - **Not added:** maize yield rows (they wait for the Sileshi read), a C2.1b drought row (no with/without evidence under drought for relay cover) and any C2.1 heat row (no evidence). Mechanism evidence (E-1088) is not used.
 
+8. **No C2.1 maize yield row from Sileshi et al. 2008 (ruled 18 Dec 2026).** A1 read the paper in full (shared notes, `2026-12-18 C2.1 maize rows after Sileshi 2008 full read - stream A1.md`). The rotational and relay green-manure results are 95 % confidence intervals only (RR 1.49–1.90 and 1.12–1.43), with no point estimate or n. Every study's control is continuously cropped unfertilised maize, whose mean yield is not reported. There is no comparison of green manure against fertilised maize, and fertiliser alone gains 2.3 t/ha against green manure's 0.8 t/ha on the same control.
+   - **Question put to Pete** (via the orchestrator, 18 Dec 2026): "C2.1 maize yield rows: A1 read Sileshi 2008 in full. The rotation and relay results have confidence intervals only (no point estimate), the control is always unfertilised maize, and there is no fertilised comparison. What should the table do for maize?"
+   - **Ruling:** Pete, 18 Dec 2026: **"No Sileshi maize row (Recommended)"**. The option read: maize uses the general row (−4 %, pooled); Sileshi stays in the register as applicability evidence (two new register rows); a maize row waits for an SSA source with a fertilised comparator.
+   - **What it does:** no C2.1 maize row in `yield_benefit.csv`. Two applicability rows are added to the register: E-1192 (green manure 0.8 against full fertiliser 2.3 t/ha over the same unfertilised control) and E-1193 (median 0.6 and mode about 0.3 against the mean of 0.8 t/ha; publication bias noted). Pending expert review.
+
 ## Why
 
 - The register's own definition is living cover "between or within" seasons, and it already excludes residue retention. The two sub-practices make "between" and "within" explicit; nothing new is added to the practice.
@@ -76,7 +81,7 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
 ## Open
 
 - **Practice register:** rename row 8 to "Cover crops and green manures (living cover)", add C2.1a and C2.1b as L4 rows and write the exclusions in full. This is `cc4adapt`, not this repository; it needs Pete's go and, per the register's status line, TNC's agreement. Until then `practices_in_scope.csv` keeps the name "Cover crops / soil cover".
-- **C2.1 evidence, maize rows:** the maize yield rows for C2.1a and C2.1b wait for a full read of Sileshi et al. (2008): its own point estimates for rotational and relay green manures, any result against fertilised maize, and the rainfall dependence (point 7).
+- **C2.1 evidence, maize rows:** a C2.1 maize yield row needs a sub-Saharan African source whose comparator is fertilised or medium-input maize, not unfertilised maize (point 8). Until then maize uses the general C2.1a row (−4 %, pooled). The Zeekoegat vetch trial (E-1191, fertilised arms) is one study and confounded with maize density.
 - **ERA estimates by sub-practice:** not split yet.
 - **Flag on single-season ERA rows:** the green-manure bundle is visible only in `bundle`; a dedicated column was not added (point 5).
 - **Hazards:** the register lists excess rain and waterlogging for C2.1; the project's hazard set is drought and heat. Separate from this record.
