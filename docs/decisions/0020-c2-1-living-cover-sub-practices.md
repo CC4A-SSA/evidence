@@ -45,6 +45,16 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
    - **Ruling:** Pete, 18 Dec 2026: **"Follow the register (Recommended)"**. The option read: set fruit and perennial tree crops to "no" for C2.1; it matches the definition (an off-season rotation cover and an in-season relay cover both need an annual crop); cover under trees can come back later as its own practice.
    - **What it does:** C2.1 × `fruit` and C2.1 × `perennial_tree_crop` are `no` in `data/applicability.csv`, so nothing is computed for those pairs. Pending expert review.
 
+7. **First C2.1 table rows (ruled 18 Dec 2026).** A1 re-read E-0330 and proposed C2.1 rows from the living-cover evidence in the register (shared notes, `2026-12-18 C2.1 table rows proposal and E-0330 re-read - stream A1.md`).
+   - **Questions put to Pete** (via the orchestrator, 18 Dec 2026), with his answers:
+     - "C2.1 has no table row since the redefinition. A1 flagged that study E-0330 (maize with vetch) may be in-season living cover, and the register already holds living-cover evidence. What should A1 do next?" **"Re-read and build rows (Recommended)"**.
+     - "C2.1 maize yield rows: A1 proposes +69 % (rotation cover) and +27 % (relay cover) from Sileshi 2008, whose comparator is unfertilised maize. Our baseline is medium-input. How should maize be handled?" **"Read Sileshi fully first (Recommended)"**. The option read: A1 has only the confidence intervals, not the paper's point estimates; A1 reads the full text for the point estimates and any fertilised-comparator result, then builds the maize rows; the general row (−4 %) goes in now.
+     - "C2.1a (off-season cover) under drought: evidence is mixed and all from outside Africa. A dryland meta-analysis shows −12 % yield in dry climates and one Kansas drought year −79 %; two US trials show no difference. How should the adaptation table rate it?" **"'None', harm in the note (Recommended)"**.
+     - "Commit go for A1's C2.1 rows now: the general yield row (−4 %), the two drought rows rated 'none', and study E-0330's vetch arm re-keyed as relay cover? Maize rows follow after the Sileshi read." **"Commit now (Recommended)"**.
+   - **E-0330:** its maize/vetch arm is C2.1b. Oats and vetch were relay-sown 3–5 months into the standing maize and left on the surface, not sold (Swanepoel et al. 2018, Table 3 and section 2.3). It is split out as E-1191 (Zeekoegat). The yield changes there are A1's computation from the paper's Table A8: −4 % over 6 seasons, about +7 % in the first two, with maize density in the intercrop arms halved from the third season. E-0330 stays `excluded` for the harvested rotations and intercrops.
+   - **Rows added:** yield benefit C2.1 × general, `C2.1a`, −4 % [−12, 15], pooled (E-0745, E-1090). Adaptation table C2.1 × general × drought moderate, `C2.1a`, `none`, with the harm in the note (E-1090, E-1125, E-1045, E-1071, E-1130); and C2.1 × cereal × drought moderate, `both`, `none`, a rainfall gradient (E-1053, E-0755). All low or medium confidence and Pending expert review.
+   - **Not added:** maize yield rows (they wait for the Sileshi read), a C2.1b drought row (no with/without evidence under drought for relay cover) and any C2.1 heat row (no evidence). Mechanism evidence (E-1088) is not used.
+
 ## Why
 
 - The register's own definition is living cover "between or within" seasons, and it already excludes residue retention. The two sub-practices make "between" and "within" explicit; nothing new is added to the practice.
@@ -66,10 +76,9 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
 ## Open
 
 - **Practice register:** rename row 8 to "Cover crops and green manures (living cover)", add C2.1a and C2.1b as L4 rows and write the exclusions in full. This is `cc4adapt`, not this repository; it needs Pete's go and, per the register's status line, TNC's agreement. Until then `practices_in_scope.csv` keeps the name "Cover crops / soil cover".
-- **C2.1 evidence:** living-cover evidence for new C2.1 table rows already sits in the register (`C2.1a` and `both` rows). Building those rows is a follow-up.
+- **C2.1 evidence, maize rows:** the maize yield rows for C2.1a and C2.1b wait for a full read of Sileshi et al. (2008): its own point estimates for rotational and relay green manures, any result against fertilised maize, and the rainfall dependence (point 7).
 - **ERA estimates by sub-practice:** not split yet.
 - **Flag on single-season ERA rows:** the green-manure bundle is visible only in `bundle`; a dedicated column was not added (point 5).
-- **E-0330:** its maize/vetch intercrop may be C2.1b; to be re-read.
 - **Hazards:** the register lists excess rain and waterlogging for C2.1; the project's hazard set is drought and heat. Separate from this record.
 - **TNC:** whether the cover-crop layer assumes residue retention (crosswalk point G8). Pete to raise.
 
