@@ -1,6 +1,6 @@
 # 0017 Heat and drought tiers for perennial and multi-year crops
 
-**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). Amended 16 Dec (coffee heat) and 17 Dec 2026 (sugarcane heat tiers, "Same rule (Recommended)"). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
+**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). Amended 16 Dec (coffee heat), 17 Dec 2026 (sugarcane heat tiers, "Same rule (Recommended)") and 18 Dec 2026 (sugarcane crop-years above the valid range, "Same as other crops (Recommended)"). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
 
 ## Rulings (Pete, 16 Dec 2026)
 
@@ -154,6 +154,34 @@ At the valid maximum (2,200 DD, the hottest Canegro run) the central loss is 19.
   - A cane crop-year above 2,200 DD is outside the function's range. The pipeline flags it (`heat_beyond_valid_range`); it is not tiered.
 
 This removes sugarcane heat from `loss_functions_without_tier_rows`. It supersedes the first consequence above, which waited for a cane season distribution. The hazard pipeline's perennials stage (cane crop-year DD30) uses the same edges.
+
+The moderate band's upper end and the severe and extreme rows were changed on 18 Dec 2026 (next amendment).
+
+## Amendment, 18 Dec 2026: sugarcane crop-years above the valid range
+
+Pending expert review.
+
+**Ruling.** The rows of 17 Dec left cane crop-years above 2,200 DD without a tier. For every other crop, cc4a-hazards decision 0022 keeps seasons beyond a function's valid range. The orchestrator asked Pete which treatment cane should have: "Same as other crops" or "No tier". His answer, typed on 18 Dec 2026 and relayed by the orchestrator: "Same as other crops (Recommended)".
+
+**What decision 0022 says, applied to cane.** A season outside the range "keeps its loss estimate, at low confidence. It is neither dropped nor clipped to the limit, and the function is not changed beyond the range" (point 5). The pipeline flags it (`beyond_valid_range` = 1, above the maximum) on the row's own metric, crop-year degree days (point 1). Under decision 0014 a tier is a band of predicted loss, so a crop-year is tiered by the loss the function gives it, extrapolated where it lies above 2,200 DD. Severe and extreme are therefore reached beyond the valid range, at 2,876.8 and 6,931.5 DD.
+
+The question card put this as "the highest tier the function reaches, flagged as outside the valid range and low confidence". Read as the highest tier reached *within* the valid range (moderate), that would clip the tier at the limit, which 0022 point 5 rules out. The rows follow 0022.
+
+**Rows (`data/hazard_loss_rule.csv`).** Each band runs from its tier's loss edge at the central k to the next edge, with the central value at the band centre. Low losses are 0 % (low k 0); high losses use the high k 0.0003 at the band's upper end.
+
+| Tier | Band, crop-year DD | Central at | Central loss | Low–high | Within the valid range (≤ 2,200)? |
+|---|---|---|---|---|---|
+| Moderate | 1,054–2,877 | 1,965.5 | 18 % | 0–58 % | Up to 2,200; the rest (37 % of the band) beyond |
+| Severe | 2,877–6,932 | 4,904.5 | 39 % | 0–88 % | No |
+| Extreme | 6,932 (edge only) | 6,932 | 50 % | 0–88 % | No |
+
+- The extreme tier has no upper edge, so its band is the edge itself. Its central loss, 50 %, is the least an extreme crop-year loses. Its high loss equals the severe one, because both are read at 6,932.
+- Moderate was 1,054–2,200 with the centre at 1,627 (central loss 15 %, high 48 %). It now runs to the severe edge, as moderate does for any crop tiered by loss.
+- All three rows keep low confidence, the cane function's own. Under 0022 a season beyond the range is low confidence in any case.
+- The empty-band "not reached" mark of 17 Dec, and its `build.py` check, are removed. Every crop again has one `hazard_loss` row per tier.
+- No cane crop-year reaches the moderate edge today (Richard Toll about 850 DD; 0.24 % of irrigated-share-weighted Sahel crop-years reach 1,054). Severe needs about 7.9 degree days above 30 °C on every day of the year, so these rows matter only for warming scenarios.
+
+The hazard pipeline already flags these crop-years as above the maximum and keeps their degree days. Its perennials stage tiers them by the same edges, with no tier cut at 2,200.
 
 ## References
 
