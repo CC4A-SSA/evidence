@@ -34,6 +34,11 @@ maize row's 120 DD valid range are flagged `maize_heat_pending_review` and shown
 The outputs of the first run (maize held) are kept in
 `LTE evidence/d12/0014_run1_maize_held/`.
 
+Two single-season maize m above 1 (C2.1 heat moderate at Mbita, 1.43; C2.2 drought severe at Zimuto,
+1.79) are kept out of the tables (Pete, 17 Dec 2026, "Keep out but log the decision"; decision 0008
+point 13). They stay in the step 4 outputs, flagged `m_held_out` with the reason, and the map shows
+"m held out". Release when more seasons support the cell; Pending expert review.
+
 ```
 HZ=../../../cc4a-hazards/.venv/bin/python
 PY=../../../climate-toolkit/.venv/bin/python

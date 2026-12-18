@@ -16,6 +16,13 @@ step 3: any row of a trial whose maize seasons lie in the Sahel run's box (their
 depends on Lh too), or a row whose stress seasons include a season above the maize row's valid range
 (120 DD). They stay in the estimates.
 
+Single-season m above 1 held out (Pete, 17 Dec 2026, "Keep out but log the decision"; decision 0008
+point 13): comparison and trial rows of the trial x practice x hazard pairs in HELD_OUT_M carry
+m_held_out and its reason, in every tier (including "any") and every run. Their m stays in these
+files as an analysis result; step 5 keeps it out of the coverage map's m. The release condition is
+more stress seasons supporting the cell; when a run meets it, this step says so, and the release is
+still Pending expert review.
+
 Writes to OUT/0014/: paired_seasons_classified{tag}.csv, comparison_estimates{tag}.csv,
 trial_estimates{tag}.csv, control_loss_check{tag}.csv, cell_stability.csv.
 
@@ -32,6 +39,15 @@ from s04_estimate import estimate, stability_table
 TAGS = {"main": "", "era5l": "_sens_era5l", "tmax_only": "_sens_tmax_only", "p_high": "_sens_p_high"}
 REASON_SAHEL = "Pending expert review: maize heat in the Sahel run's box (decision 0018)"
 REASON_RANGE = "Pending expert review: stress season above the maize valid range (120 DD)"
+HELD_OUT_M = {  # (practice_id, crop, hazard, trial_id) -> reason; Pete, 17 Dec 2026, "Keep out but log the decision"
+    ("C2.1", "maize", "heat", "TR-MBITA-2005"):
+        "Held out of the evidence tables (Pete, 17 Dec 2026): m above 1 from one stress season at one trial; "
+        "the heat class also rests on the +6.6 degC lake-shore Tmin offset (0027). Release when more seasons "
+        "support the cell; Pending expert review",
+    ("C2.2", "maize", "drought", "TR-ZIMUTO-2004"):
+        "Held out of the evidence tables (Pete, 17 Dec 2026): m above 1 from one stress season at one trial. "
+        "Release when more seasons support the cell; Pending expert review",
+}
 POOL_KEYS = ["practice_id", "crop", "hazard", "tier", "trial_id", "region", "climate_flag"]
 
 
@@ -80,6 +96,26 @@ def flag_pending_review(d, out, tag):
     tr.to_csv(out / f"trial_estimates{tag}.csv", index=False)
 
 
+def flag_held_out(out, tag):
+    """Add m_held_out and its reason to comparison and trial estimates (HELD_OUT_M, see module doc)."""
+    for f in ("comparison_estimates", "trial_estimates"):
+        e = pd.read_csv(out / f"{f}{tag}.csv")
+        keys = list(zip(e["practice_id"], e["crop"], e["hazard"], e["trial_id"]))
+        e["m_held_out"] = [k in HELD_OUT_M for k in keys]
+        e["m_held_out_reason"] = [HELD_OUT_M.get(k, "") for k in keys]
+        e.to_csv(out / f"{f}{tag}.csv", index=False)
+        if f == "trial_estimates":
+            h = e[e["m_held_out"] & e["m"].notna()]
+            missing = set(HELD_OUT_M) - set(zip(h["practice_id"], h["crop"], h["hazard"], h["trial_id"]))
+            for k in sorted(missing):
+                print(f"held-out pair has no m in {tag or 'main'}: {k}")
+            for r in h[h["tier"] != "any"].itertuples():
+                print(f"m held out ({tag or 'main'}): {r.practice_id} {r.crop} {r.hazard} {r.tier} {r.trial_id} "
+                      f"m={r.m:.2f}, {r.n_stress_seasons} stress season(s)")
+                if r.n_stress_seasons > 1:
+                    print("  release condition met (more than one stress season): still held; Pending expert review")
+
+
 def main():
     rng = np.random.default_rng(C.SEED)
     p = pd.read_csv(C.OUT / "paired_seasons.csv")
@@ -93,6 +129,7 @@ def main():
         d.to_csv(OUT / f"paired_seasons_classified{tag}.csv", index=False)
         estimate(d, OUT, tag, lpred, lambda r: float(r.Ld), rng)
         flag_pending_review(d, OUT, tag)
+        flag_held_out(OUT, tag)
     stability_table(p, {"main": classed(t, "main"), "plus": classed(t, "se_plus"),
                         "minus": classed(t, "se_minus")}, OUT)
 

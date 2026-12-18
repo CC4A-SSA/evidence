@@ -97,6 +97,16 @@ To use them, each season needs a hazard class and tier on Stream B's definitions
       - Sensitivities: all comparisons, including the multi-season ones; and study fixed effects, where only studies with both a normal and a stress season inform δ.
     - **Coverage** per practice × commodity × hazard: measured, pooled, seasons only, or none. Each cell gives the ERA rows and comparisons screened, usable and used, for the per-cell search record.
 
+13. **Single-season `m` above 1 held out (17 Dec 2026, Pete via the orchestrator).** The D12 re-tier on decision 0014, with maize released, gives two maize `m` above 1. In each, the treated plots lost nothing, or gained, against their normal in the one stress season.
+    - **The two values:**
+      - C2.1 × maize × heat moderate, Mbita (`TR-MBITA-2005`): `m` 1.43, from one stress season (2005), L_C 0.26.
+      - C2.2 × maize × drought severe, Zimuto (`TR-ZIMUTO-2004`): `m` 1.79, from one stress season (2013), L_C 0.26.
+    - **Question put to Pete** (17 Dec 2026): keep them out of the tables until more seasons support them, or enter them flagged "Pending expert review"?
+    - **Ruling:** Pete, 17 Dec 2026: "Keep out but log the decision".
+    - **Reason:** each rests on one stress season from one trial. Mbita's heat class also rests on the +6.6 °C Tmin offset at the lake shore (cc4a-hazards 0027), which the coast term cannot see: at +1 SE, and on ERA5-Land, its 2005 season drops to none.
+    - **What it does:** both values stay in the D12 outputs as analysis results, flagged `m_held_out` with the reason (`s04_estimate_0014.HELD_OUT_M`; every tier, including "any", and every sensitivity run). They give no `m` to the coverage map or to any evidence table: the trial counts as seasons only in its cell, listed under `m_held_out` ("m held out" on the map).
+    - **Release condition:** more stress seasons supporting the cell. Step 4 says when a run meets it; the release itself is Pending expert review. Under the Tmax-only correction and the high-parameter run, Mbita already has 2 stress seasons, with `m` 1.80, still above 1, so it stays held.
+
 ## Why
 
 - The trial's own window and Stream B's tiers make the seasons comparable with the pixel tables, which use the same thresholds.
@@ -129,6 +139,7 @@ All four are descriptive. Only `hot_dry` severe keeps the same seasons at ±1 SE
 - Sadoré: owners to confirm the codes (R03). The onset-based window and the 90-day cycle are Pending expert review.
 - Pete: the temperature correction (cc4a-hazards 0010) is proposed, not accepted. Whether 0010 should apply outside the station table's area (the India sites) is its open point 2.
 - Michel Rwema: agreement before any reuse of the ERA seasons.
+- Point 13: release of the two held-out maize `m` (Mbita, Zimuto) when more seasons support their cells. Pending expert review.
 - The mapping in point 1, and the treatment of residue-input and reduced-harrowing contrasts as C2.2, are judgements: Pending expert review.
 
 ## References

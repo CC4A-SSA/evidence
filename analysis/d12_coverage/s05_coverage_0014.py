@@ -4,7 +4,9 @@ Coverage map: step 5 (s05_coverage.main) on the step 4 (0014) estimates in OUT/0
 crop cells of held crops (s03_classify_0014.HELD; none since maize was released on 17 Dec 2026) are
 shown as "held". Trial rows flagged maize_heat_pending_review by step 4 (maize heat in the Sahel
 run's box, Pending expert review under decision 0018, Pete 17 Dec 2026 "Keep, flag"; or a maize season
-above the 120 DD valid range) are listed under provisional_trials ("+prov") with the reason.
+above the 120 DD valid range) are listed under provisional_trials ("+prov") with the reason. Trial rows flagged m_held_out by step 4
+(single-season m above 1; Pete, 17 Dec 2026, "Keep out but log the decision") give no m to their cell:
+the trial counts as seasons only and its m is listed under m_held_out ("m held out").
 
 Transition (OUT/0014/transition_0009_0014.csv and transition_cells_0009_0014.csv):
 - seasons: hazard class and tier under 0009 (step 3 and the step 4 class rule, from OUT/season_tiers.csv)
@@ -26,7 +28,8 @@ FOOTNOTE = ("+pre-81: the cell also holds heat-tier seasons from uncorrected ERA
             "and not comparable. ~1SE: seasons enter or leave the cell when both temperature offsets (Tmax 0010, "
             "Tmin 0027) move by 1 SE.\n+prov: includes a trial with inferred treatment codes (Sadore), or maize "
             "heat Pending expert review (Sahel run's box, decision 0018; or a season above the 120 DD valid "
-            "range). 'unclassified' = tier not known.")
+            "range). m held out: single-season m above 1, kept out of the tables (decision 0008 point 13).\n"
+            "'unclassified' = tier not known.")
 
 
 def main():
@@ -35,7 +38,8 @@ def main():
     hp = p[p["crop"].isin(HELD) & p["practice_id"].str.match(r"^[CG]\d")]
     held = {(a, b): HELD[b] for a, b in hp[["practice_id", "crop"]].drop_duplicates().itertuples(index=False)}
     s05_coverage.main(out=OUT, held=held, title_note="\n0014 loss tiers (B2 10/25/50 %); maize on the capped window",
-                      flag_cols={"maize_heat_pending_review": "maize_heat_pending_review_reason"}, footnote=FOOTNOTE)
+                      flag_cols={"maize_heat_pending_review": "maize_heat_pending_review_reason"}, footnote=FOOTNOTE,
+                      held_out_cols={"m_held_out": "m_held_out_reason"})
 
     old = pd.read_csv(C.OUT / "season_tiers.csv")
     hc = old.apply(hazard_class, axis=1, result_type="expand")

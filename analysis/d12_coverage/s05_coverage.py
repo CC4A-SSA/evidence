@@ -39,15 +39,18 @@ def crop_of(text):
     return s.split()[0] if s.strip() else "general"
 
 
-def main(out=None, held=None, title_note="", flag_cols=None, footnote=None):
+def main(out=None, held=None, title_note="", flag_cols=None, footnote=None, held_out_cols=None):
     """out: folder with trial_estimates.csv and cell_stability.csv (default C.OUT); writes there.
     held: {(practice_id, crop): reason} for cells whose tiers wait on new bands (step 4 left them out).
     flag_cols: {boolean column of trial_estimates: its reason column}; a trial row with the flag set is
     listed as provisional for its cell (as the Sadore trial is), with that row's reason.
-    footnote: replaces the map's footnote."""
+    footnote: replaces the map's footnote.
+    held_out_cols: {boolean column of trial_estimates: its reason column}; a trial row with the flag set
+    gives no m to its cell: it counts as seasons only, and its m and reason are listed in m_held_out."""
     out = out or C.OUT
     held = held or {}
     flag_cols = flag_cols or {}
+    held_out_cols = held_out_cols or {}
     practices = pd.read_csv(io.StringIO(subprocess.run(
         ["git", "-C", str(C.REPO), "show", "main:data/practices_in_scope.csv"],
         capture_output=True, text=True, check=True).stdout))
@@ -64,13 +67,13 @@ def main(out=None, held=None, title_note="", flag_cols=None, footnote=None):
         c = cells.setdefault(k, {"status": "empty", "trials_measured": set(), "trials_seasons": set(),
                                  "m_values": [], "evidence_ids": set(), "candidates": set(),
                                  "trials_pre1981": set(), "m_pre1981": [], "unstable": set(),
-                                 "provisional": set(), "held": set()})
+                                 "provisional": set(), "held": set(), "held_out": set()})
         if RANK[status] > RANK[c["status"]]:
             c["status"] = status
         if kw.get("m_pre1981") is not None and np.isfinite(kw["m_pre1981"]):
             c["m_pre1981"].append(kw["m_pre1981"])
         for f in ("trials_measured", "trials_seasons", "evidence_ids", "candidates", "trials_pre1981", "unstable",
-                  "provisional", "held"):
+                  "provisional", "held", "held_out"):
             if kw.get(f):
                 c[f].add(kw[f])
         if kw.get("m") is not None and np.isfinite(kw["m"]):
@@ -86,11 +89,20 @@ def main(out=None, held=None, title_note="", flag_cols=None, footnote=None):
                 return f"{r.trial_id}: {getattr(r, why)}"
         return None
 
+    def held_out(r):
+        for f, why in held_out_cols.items():
+            if getattr(r, f) is True or getattr(r, f) == "True":
+                return f"{r.trial_id} m={r.m:.2f}: {getattr(r, why)}"
+        return None
+
     for r in tr[tr["tier"].isin(TIERS[:3])].itertuples():
         if r.climate_flag and r.hazard != "drought":
             # Heat tiers from uncorrected ERA5-Land (pre-1981): reported apart, not comparable.
             add(r.practice_id, r.crop, r.hazard, r.tier, "era5land_pre1981", trials_pre1981=r.trial_id,
                 m_pre1981=r.m)
+        elif r.n_estimable > 0 and pd.notna(r.m) and held_out(r):
+            add(r.practice_id, r.crop, r.hazard, r.tier, "seasons_only", trials_seasons=r.trial_id,
+                held_out=held_out(r), provisional=prov(r))
         elif r.n_estimable > 0 and pd.notna(r.m):
             stable = r.L_C >= C.MIN_LC_POOL
             add(r.practice_id, r.crop, r.hazard, r.tier, "measured", trials_measured=r.trial_id,
@@ -138,7 +150,8 @@ def main(out=None, held=None, title_note="", flag_cols=None, footnote=None):
                      "m_era5land_pre1981": "|".join(f"{v:.2f}" for v in c["m_pre1981"]),
                      "m_unstable_low_LC": "|".join(sorted(c["unstable"])),
                      "provisional_trials": "|".join(sorted(c["provisional"])),
-                     "held": "|".join(sorted(c["held"]))})
+                     "held": "|".join(sorted(c["held"])),
+                     **({"m_held_out": "|".join(sorted(c["held_out"]))} if held_out_cols else {})})
     cov = pd.DataFrame(rows)
     st = pd.read_csv(out / "cell_stability.csv")
     unstable = {(r.practice_id, r.crop, r.hazard, r.tier) for r in st.itertuples() if r.unstable_1se}
@@ -179,6 +192,8 @@ def plot(cov, practices, out=None, title_note="", footnote=None):
                 labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "~1SE"
             if isinstance(getattr(r, "provisional_trials", ""), str) and r.provisional_trials:
                 labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "+prov"
+            if isinstance(getattr(r, "m_held_out", ""), str) and getattr(r, "m_held_out", ""):
+                labels[i][j] = (labels[i][j] + "\n" if labels[i][j] else "") + "m held out"
             if r.status == "era5land_pre1981":
                 labels[i][j] = "pre-81"
             elif r.status == "candidate":
