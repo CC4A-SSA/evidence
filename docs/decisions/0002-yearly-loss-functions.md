@@ -83,6 +83,10 @@ Binning them into tiers throws information away, and the tier losses had to be b
 - A crop-specific high comes back when a crop has stage-resolved ky, or when the pipeline's water-balance metric captures timing (point 6).
 - Pending expert review, as are all crop values.
 
+## Amendment, 18 Dec 2026: drought tiers defined by loss (decision 0014)
+
+Pete ruled on 18 Dec 2026: "Drought now, heat later (Recommended)". For drought, point 3 now runs the other way. Each tier is a loss band (10 / 25 / 50 %), and `build.py` inverts each crop's `ky_shortfall` function at its central ky to get the band edges, f = 1 − L / ky. The central loss is taken at the band centre, except for extreme, which keeps half the requirement where that lies inside the band (ky ≥ 1; Pete, 18 Dec 2026, "Half the need, as before (Recommended)"; provisional until the pipeline gives the observed spread of extreme seasons). The low is taken at the wetter edge with the low ky, and the high at the band middle with the high parameter of the 25 Nov amendment. A tier the crop cannot reach even with no rain (L / ky ≥ 1) has no row. Maize: 18 / 38 / 62 %, was 12 / 38 / 62 %. Heat tier losses are unchanged. Pending expert review.
+
 ## Open
 
 - The transfer rules in point 4 and every value in the draft parameter table: Pending expert review.

@@ -7,8 +7,9 @@
 Everything a person edits is a CSV file in data/. This script only copies, derives and checks:
   - copies the hand-edited tables from data/ to tables/
   - derives hazard_loss (per commodity, hazard and stress level) from the loss functions in
-    data/loss_functions.csv and the tier bands in data/hazard_loss_rule.csv (decision 0002)
-  - derives the drought thresholds in crop_thresholds from data/crop_thresholds_inputs.csv
+    data/loss_functions.csv and the tier bands (decision 0002): drought bands derived from each crop's ky
+    and the loss band set in data/rule_parameters.csv (decision 0014), heat bands from data/hazard_loss_rule.csv
+  - derives the drought thresholds in crop_thresholds from data/crop_thresholds_inputs.csv and the same ky
     (heat thresholds are copied from there; they come from cc4a-hazards)
   - writes data_dictionary.csv with the allowed values spelt out
   - checks every table in tables/ against the dictionary and a few consistency rules
@@ -93,6 +94,61 @@ def tier_confidence(row_conf, band_conf):
     return min(row_conf, band_conf, key=CONFIDENCE_ORDER.index)
 
 
+TIERS = ("moderate", "severe", "extreme")     # the stress levels with a hazard_loss row; none and no_estimate have none
+
+
+def loss_bands(params):
+    """The loss band set of decision 0014 (Pete, 9 Dec 2026; accepted 18 Dec 2026), read from rule_parameters:
+    the lowest predicted loss of each tier, as a share of expected yield, and the band-set name."""
+    p = {r["parameter"]: r["value"] for r in params}
+    missing = [k for k in [f"loss_band_{t}" for t in TIERS] + ["loss_band_set"] if k not in p]
+    if missing:
+        raise SystemExit(f"rule_parameters: missing {', '.join(missing)} (decision 0014)")
+    return {t: float(p[f"loss_band_{t}"]) for t in TIERS}, p["loss_band_set"]
+
+
+def drought_edges(ky, edges):
+    """Season rainfall fraction at each tier's loss edge, inverting the ky_shortfall function at the central ky:
+    f = 1 - L / ky (decision 0014 point 3; Pete, 18 Dec 2026, "Drought now, heat later"). None where L / ky >= 1:
+    the tier cannot be reached even with no rain."""
+    return {t: round(1 - edges[t] / ky, 3) if edges[t] / ky < 1 else None for t in TIERS}
+
+
+def drought_extreme_point(params):
+    """Rainfall fraction the extreme drought tier's central loss is taken at, where it lies inside the crop's
+    extreme band (rule_parameters drought_extreme_central_at; Pete, 18 Dec 2026, "Half the need, as before";
+    provisional until the pipeline gives the observed spread of extreme seasons)."""
+    v = next((r["value"] for r in params if r["parameter"] == "drought_extreme_central_at"), "")
+    if v == "":
+        raise SystemExit("rule_parameters: missing drought_extreme_central_at (decision 0014, 18 Dec 2026)")
+    return float(v)
+
+
+def drought_bands(ky, edges, extreme_at):
+    """Loss-defined drought bands for one crop: (tier, band_low, band_high, central_at). A tier runs from its own
+    edge down to the next reachable tier's edge, or to 0; unreachable tiers are left out. Moderate and severe take
+    the central value at the band centre. Extreme takes it at extreme_at (half the need) where that lies inside
+    the band (ky >= 1), else at the band centre (Pete, 18 Dec 2026, "Half the need, as before (Recommended)";
+    provisional)."""
+    f = drought_edges(ky, edges)
+    out = []
+    for i, t in enumerate(TIERS):
+        if f[t] is None:
+            continue
+        lower = next((f[u] for u in TIERS[i + 1:] if f[u] is not None), 0.0)
+        at = round((lower + f[t]) / 2, 4)
+        if t == "extreme" and lower <= extreme_at <= f[t]:
+            at = extreme_at
+        out.append((t, lower, f[t], at))
+    return out
+
+
+def drought_kys(functions):
+    """Central ky of each crop's ky_shortfall drought function, with the general one under 'general'."""
+    return {f["commodity"]: float(f["param_central"]) for f in functions
+            if f["hazard"] == "drought" and f["form"] == "ky_shortfall"}
+
+
 def untiered(f, heat_moderate):
     """A heat function whose crop has no tier thresholds in crop_thresholds_inputs and no bands of its own
     (sugarcane from 16 to 17 Dec 2026, until it got loss-defined bands of its own). The function is in the
@@ -101,10 +157,14 @@ def untiered(f, heat_moderate):
     return f["hazard"] == "heat" and f["commodity"] not in (heat_moderate or {})
 
 
-def hazard_loss(functions, bands, heat_moderate=None):
+def hazard_loss(functions, bands, heat_moderate=None, edges=None, band_set="B2", extreme_at=None):
     """Tier losses derived from each crop's loss function (decision 0002), evaluated at the hazard
-    values of seasons in each tier. A crop without its own bands uses the general bands. Per form:
-      ky_shortfall:          low at the wetter band edge, central at central_at, high at the band middle
+    values of seasons in each tier. A crop without its own bands uses the general bands.
+    Drought (Pete, 18 Dec 2026, "Drought now, heat later (Recommended)"; decision 0014): the bands of every
+    ky_shortfall function are loss-defined, derived here from its central ky and the loss edges in
+    rule_parameters (drought_bands()); evidence, confidence and note still come from the crop's own band
+    rows, or the general ones. Heat keeps the bands in hazard_loss_rule. Per form:
+      ky_shortfall:          low at the wetter band edge, central at central_at (the band centre), high at the band middle
       exp_dd, linear_dd:     low at the 25th percentile, central at the median, high at the 75th
     A function with its own metric_base_c (decision 0005, option B) counts exposure from that base,
     so it needs its own bands in that base; it falls back to the general bands (counted from each
@@ -130,6 +190,13 @@ def hazard_loss(functions, bands, heat_moderate=None):
             continue      # a heat function for a crop with no tier thresholds: no tier rows yet (16 Dec 2026)
         if not tiers:
             raise SystemExit(f"hazard_loss_rule: no bands for {f['commodity']} {f['hazard']}")
+        loss_defined = f["hazard"] == "drought" and f["form"] == "ky_shortfall"
+        if loss_defined:
+            if edges is None or extreme_at is None:
+                raise SystemExit("hazard_loss: drought bands need the loss band set from rule_parameters (decision 0014)")
+            meta = {b["stress_level"]: b for b in tiers}
+            tiers = [dict(meta[t], band_low=lo, band_high=hi, central_at=at)
+                     for t, lo, hi, at in drought_bands(float(f["param_central"]), edges, extreme_at)]
         pc, pl, ph = (float(f[k]) if f[k] != "" else 0.0 for k in ("param_central", "param_low", "param_high"))
         qc, ql, qh = (float(f[k]) if f.get(k, "") != "" else None for k in ("param2_central", "param2_low", "param2_high"))
         brk = float(f["metric_break"]) if f.get("metric_break", "") != "" else None
@@ -142,15 +209,17 @@ def hazard_loss(functions, bands, heat_moderate=None):
             rows.append([f["commodity"], f["hazard"], b["stress_level"], g(x_low), g(at), g(x_high),
                          round(loss_at(f["form"], pc, at, qc, brk)), round(loss_at(f["form"], pl, x_low, ql, brk)),
                          round(loss_at(f["form"], ph, x_high, qh, brk)),
-                         ev, tier_confidence(f["confidence"], b.get("confidence", "")), note])
+                         ev, tier_confidence(f["confidence"], b.get("confidence", "")),
+                         band_set if loss_defined or "loss-defined" in b["unit"] else "0001", note])
     return rows
 
 
-def crop_thresholds(inputs, bands):
-    """Requirement = Concern lower figure (per cycle) or EcoCrop optimum minimum; drought levels are
-    the drought band tops (1.0, 0.8, 0.6) times the requirement. Heat thresholds are copied from the
-    inputs (cc4a-hazards window_thresholds)."""
-    fr = {b["stress_level"]: float(b["band_high"]) for b in bands if b["hazard"] == "drought" and b["commodity"] == "general"}
+def crop_thresholds(inputs, functions, edges):
+    """Requirement = Concern lower figure (per cycle) or EcoCrop optimum minimum; drought levels are the
+    loss-defined band tops f = 1 - L / ky (decision 0014; Pete, 18 Dec 2026) times the requirement, at the
+    crop's own central ky, or the general ky where the crop has no ky_shortfall drought function. Heat
+    thresholds are copied from the inputs (cc4a-hazards window_thresholds)."""
+    kys = drought_kys(functions)
     heat = ["heat_moderate_c", "heat_severe_c", "heat_extreme_c"]
     out = []
     for r in inputs:
@@ -161,7 +230,8 @@ def crop_thresholds(inputs, bands):
             req = r["ecocrop_rain_opt_min_mm"]
         else:
             req = ""
-        lev = [req if fr[s] == 1 else round(float(req) * fr[s]) for s in ("moderate", "severe", "extreme")] if req else ["", "", ""]
+        fr = drought_edges(kys.get(r["commodity"], kys["general"]), edges)
+        lev = [round(float(req) * fr[s]) if fr[s] is not None else "" for s in TIERS] if req else ["", "", ""]
         out.append(base + [req, *lev] + [r[k] for k in heat] + [r["preferred"], r["note"]])
     return out
 
@@ -174,10 +244,14 @@ def build(out):
     dictionary = read(DATA, "dictionary")
     definitions = read(DATA, "definitions")
     bands = read(DATA, "hazard_loss_rule")
+    functions = read(DATA, "loss_functions")
+    edges, band_set = loss_bands(read(DATA, "rule_parameters"))
+    extreme_at = drought_extreme_point(read(DATA, "rule_parameters"))
     cols = lambda t: [d["field"] for d in dictionary if d["table"] == t]
-    write(out, "hazard_loss", cols("hazard_loss"), hazard_loss(read(DATA, "loss_functions"), bands,
-        {r["commodity"]: float(r["heat_moderate_c"]) for r in read(DATA, "crop_thresholds_inputs") if r["heat_moderate_c"]}))
-    write(out, "crop_thresholds", cols("crop_thresholds"), crop_thresholds(read(DATA, "crop_thresholds_inputs"), bands))
+    write(out, "hazard_loss", cols("hazard_loss"), hazard_loss(functions, bands,
+        {r["commodity"]: float(r["heat_moderate_c"]) for r in read(DATA, "crop_thresholds_inputs") if r["heat_moderate_c"]},
+        edges, band_set, extreme_at))
+    write(out, "crop_thresholds", cols("crop_thresholds"), crop_thresholds(read(DATA, "crop_thresholds_inputs"), functions, edges))
     write(out, "data_dictionary", ["table", "field", "type", "required", "allowed_values", "description"],
           [[d["table"], d["field"], d["type"], d["required"],
             " | ".join(levels(definitions, d["allowed"])) or d["allowed"], d["description"]] for d in dictionary])
@@ -338,10 +412,37 @@ def check(folder):
     grid = {(r["practice_id"], r["commodity_group"]) for r in t["applicability"]}
     missing = sorted({(p, g) for p in practices for g in groups} - grid)
     errs += [f"applicability: no row for {p} x {g}" for p, g in missing]
-    order = {lv: i for i, lv in enumerate(levels(definitions, "stress_level"))}
+    # stress levels with a loss row: moderate, severe, extreme. none (loss under 10 %) and no_estimate (no
+    # function) are levels of the tiering, not rows of hazard_loss or hazard_mitigation (decision 0014).
+    order = {lv: i for i, lv in enumerate(TIERS)}
+    for name in ("hazard_loss", "hazard_mitigation"):
+        errs += [f"{name} row {i}: stress_level {r['stress_level']!r} has no loss row; use moderate, severe or extreme"
+                 for i, r in enumerate(t[name], 2) if r["stress_level"] not in order]
     for r in t["hazard_loss"]:
         if not num(r["yield_loss_low_pct"]) <= num(r["yield_loss_pct"]) <= num(r["yield_loss_high_pct"]):
             errs.append(f"hazard_loss: range does not contain the value for {r['commodity']} {r['hazard']} {r['stress_level']}")
+    # loss band set (decision 0014): bands increasing and inside (0, 1); drought tiers a crop cannot reach
+    edges, band_set = loss_bands(read(DATA, "rule_parameters"))
+    extreme_at = drought_extreme_point(read(DATA, "rule_parameters"))
+    if not 0 < edges["moderate"] < edges["severe"] < edges["extreme"] < 1:
+        errs.append("rule_parameters: loss bands must rise and lie between 0 and 1 (decision 0014)")
+    kys = drought_kys(t["loss_functions"])
+    unreachable = {c: [tr for tr, x in drought_edges(ky, edges).items() if x is None] for c, ky in kys.items()}
+    # an explicit drought band row must equal the edges derived from its crop's function (general ky if none)
+    for b in read(DATA, "hazard_loss_rule"):
+        if b["hazard"] != "drought":
+            continue
+        derived = {tr: (lo, hi, at) for tr, lo, hi, at in drought_bands(kys.get(b["commodity"], kys["general"]), edges, extreme_at)}
+        got = tuple(num(b[k]) for k in ("band_low", "band_high", "central_at"))
+        want = derived.get(b["stress_level"])
+        if want is None or any(abs(g - w) > 1e-9 for g, w in zip(got, want)):
+            errs.append(f"hazard_loss_rule: {b['commodity']} drought {b['stress_level']} band {got} differs from the "
+                        f"loss-defined band {want} (decision 0014; Pete, 18 Dec 2026)")
+    # band_set provenance: every drought row is loss-defined; heat rows are loss-defined or on decision 0001 bands
+    for i, r in enumerate(t["hazard_loss"], 2):
+        ok = {band_set} if r["hazard"] == "drought" else {band_set, "0001"}
+        if r["band_set"] not in ok:
+            errs.append(f"hazard_loss row {i}: band_set {r['band_set']!r} should be {' or '.join(sorted(ok))}")
     series = {}
     for r in t["hazard_loss"]:
         series.setdefault((r["commodity"], r["hazard"]), []).append((order[r["stress_level"]], num(r["yield_loss_pct"])))
@@ -349,8 +450,9 @@ def check(folder):
         v = [x for _, x in sorted(v)]
         if v != sorted(v):
             errs.append(f"hazard_loss: loss does not rise with stress level for {c} {h}")
-        if len(v) != len(order):
-            errs.append(f"hazard_loss: {c} {h} should have one row per stress level")
+        expected = len(order) - (len(unreachable.get(c, [])) if h == "drought" else 0)
+        if len(v) != expected:
+            errs.append(f"hazard_loss: {c} {h} should have one row per reachable stress level ({expected})")
     for h in ("drought", "heat"):
         if ("general", h) not in series:
             errs.append(f"hazard_loss: the general {h} rows are missing")
@@ -462,6 +564,8 @@ def check(folder):
                    f"{f['commodity']} {f['hazard']}" for f in t["loss_functions"]
                    if f["form"] not in ("deferred_perennial", "deferred_evidence", "none") and untiered(f, heat_moderate)
                    and (f["commodity"], f["hazard"]) not in series),
+               "drought_tiers_not_reachable": sorted(
+                   f"{c} {tr}" for c, trs in unreachable.items() for tr in trs),
                "evidence_not_yet_used_in_a_table": sorted(set(eids) - used)}
     return errs, summary
 

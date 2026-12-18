@@ -50,6 +50,10 @@ Point 3 of the decision becomes: heat loss = 1 − exp(−0.01 × degree days ab
 
 **16 Dec 2026:** for maize and the general cereal rows the window is now sowing to 150 days, cut at maturity, and the bands are recomputed on it (decision 0018).
 
+## Amendment, 18 Dec 2026: drought tiers defined by loss (decision 0014)
+
+Pete ruled on 18 Dec 2026: "Drought now, heat later (Recommended)". Point 1 is replaced for drought. The drought tiers are no longer 100, 80 and 60 % of the requirement for every crop. They are the season rainfall fractions at which the crop's predicted loss reaches 10, 25 and 50 %: f = 1 − L / ky at the crop's central ky (maize, ky 1.25: 92, 80 and 60 %). `build.py` derives them per crop, and `crop_thresholds` gives them in mm. The heat tiers and the heat loss rule are unchanged. Pending expert review.
+
 ## References
 
 Crossref-checked on 23 Nov 2026.

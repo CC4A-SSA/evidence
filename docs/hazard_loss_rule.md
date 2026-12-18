@@ -5,8 +5,8 @@
 `tables/hazard_loss.csv` holds the yield loss per commodity, hazard and stress level, as a percentage of normal-season yield with no practice. Since decision 0002 (proposed) the loss function is the primary record and the tier losses are derived from it by `build.py`:
 
 - `data/loss_functions.csv`: one function per commodity and hazard (form, metric, central, low and high parameters, basis, evidence). The `general` rows hold the rules below. For drought they apply to every crop until its own row is accepted; for heat they apply to cereals only, and other crops without their own heat row have no heat loss estimate yet, which is a gap, not a zero (decision 0013).
-- `data/hazard_loss_rule.csv`: per commodity (now only `general`), the hazard values of seasons in each tier: the band and the point the central value is taken at.
-- `data/rule_parameters.csv`: the one global constant, `drought_zero_yield_at`.
+- `data/hazard_loss_rule.csv`: per commodity, the hazard values of seasons in each tier: the band and the point the central value is taken at. Drought bands are derived by `build.py` from the loss bands; the `general` drought rows record them for ky 1.25.
+- `data/rule_parameters.csv`: `drought_zero_yield_at`, and the loss band set of decision 0014 (`loss_band_*`).
 
 The six `general` rows are the ones described here; rows for crops appear when their functions are accepted.
 
@@ -14,22 +14,33 @@ Values are rounded to whole percentages.
 
 ## Drought
 
-Stress levels are season rainfall below 100 %, 80 % and 60 % of the crop's requirement (`tables/crop_thresholds.csv`). For maize these are 500, 400 and 300 mm: Concern Worldwide's requirement and the least it says short-season maize withstands (E-0003). The 80 % and 60 % fractions come from maize and are applied to other crops as a rule; that is an assumption of this project.
+**Loss-defined tiers since 18 Dec 2026** (decision 0014; Pete, 18 Dec 2026: "Drought now, heat later (Recommended)"; Pending expert review). Before that, every crop's drought tiers were season rainfall below 100 %, 80 % and 60 % of its requirement.
 
-FAO yield response to water (E-0001): relative yield loss = ky × relative shortfall in crop water use, with seasonal ky = 1.25 for maize. Taking the shortfall in crop water use as the shortfall in season rainfall against the requirement:
+FAO yield response to water (E-0001): relative yield loss = ky × relative shortfall in crop water use, with seasonal ky = 1.25 for maize. Taking the shortfall in crop water use as the shortfall in season rainfall against the requirement (`tables/crop_thresholds.csv`), a season with rainfall fraction x loses L = ky × (1 − x).
 
-| Level | Band (fraction of requirement) | Central (at) | Low | High |
+**Tiers are loss bands.** A season's drought tier is set by the loss it predicts: none under 10 %, moderate 10 % to under 25 %, severe 25 % to under 50 %, extreme 50 % or more. The three loss edges and the band-set name (`B2`) are in `data/rule_parameters.csv` (`loss_band_moderate`, `loss_band_severe`, `loss_band_extreme`, `loss_band_set`).
+
+**Band edges.** `build.py` inverts each crop's `ky_shortfall` function at its central ky: the rainfall fraction at loss edge L is f = 1 − L / ky, rounded to 3 decimals. Moderate runs from f(25 %) to f(10 %), severe from f(50 %) to f(25 %), extreme from 0 to f(50 %). This is done per crop, from each crop's own ky; a crop with no drought function of its own falls back to the `general` function. The drought levels in `crop_thresholds` (mm) are the requirement times f(10 %), f(25 %) and f(50 %). The `general` drought rows in `data/hazard_loss_rule.csv` hold the bands at ky 1.25, and `build.py --check` verifies that they, and any other drought band row, equal the derived edges.
+
+**Unreachable tiers.** If L / ky ≥ 1 for a tier, the crop cannot reach that loss even with no rain. The tier then has no band and no row in `hazard_loss`; the tier above it runs down to 0. The check allows the fewer rows and lists such tiers under `drought_tiers_not_reachable`. No crop has one today: the lowest central ky is 0.70.
+
+For maize and the general rule (ky 1.25):
+
+| Level | Band (fraction of requirement) | Central | Low (wetter edge) | High (band middle) |
 |---|---|---|---|---|
-| moderate | 0.8–1.0 | 1.25 × (1 − 0.9) = 12 % | 1.25 × 0 = 0 % | 25 % |
-| severe | 0.6–0.8 | 1.25 × (1 − 0.7) = 38 % | 1.25 × 0.2 = 25 % | 75 % |
-| extreme | 0–0.6 | 1.25 × (1 − 0.5) = 62 % (taken at half the requirement) | 1.25 × 0.4 = 50 % | 100 % |
+| moderate | 0.80–0.92 | 1.25 × (1 − 0.86) = 18 % | 1.25 × 0.08 = 10 % | 35 % |
+| severe | 0.60–0.80 | 1.25 × (1 − 0.70) = 38 % | 1.25 × 0.20 = 25 % | 75 % |
+| extreme | 0–0.60 | 1.25 × (1 − 0.5) = 62 % (at half the requirement; provisional) | 1.25 × 0.40 = 50 % | 100 % |
 
-- **Central**: ky × (1 − `central_at`).
-- **Low**: ky × (1 − `band_high`), the loss at the wetter edge of the band. For moderate that edge is the requirement itself, so the low is 0 %.
+For maize these are 460, 400 and 300 mm against Concern Worldwide's requirement of 500 mm; 300 mm is the least Concern says short-season maize withstands (E-0003). Under the old bands the maize losses were 12, 38 and 62 %. The moderate central rose because the band now starts at a 10 % loss; the extreme central is unchanged.
+
+- **Central**: ky × (1 − `central_at`). For moderate and severe, `central_at` is the band centre. For extreme it is half the requirement (`drought_extreme_central_at`, 0.5) where that lies inside the crop's extreme band (ky ≥ 1), and the band centre otherwise (Pete, 18 Dec 2026, "Half the need, as before (Recommended)"). Extreme seasons are expected to cluster near the band's edge, not near zero rain. **Provisional:** to be revisited when the pipeline gives the observed spread of extreme seasons. A side effect: crops just below ky 1 get a higher extreme central than crops just above it (citrus, ky 0.95: 72 %; barley, ky 1.05: 52 %).
+- **Low**: low ky × (1 − `band_high`), the loss at the wetter edge of the band.
 - **High**: the loss at the middle of the band if yield fell in a straight line from the requirement to zero at 60 % of it (`drought_zero_yield_at`). Below 60 % the high is 100 %.
   The same high applies to every crop, whatever its own ky (decision 0002, amendment of 25 Nov 2026): a crop's published ky does not bound its uncertainty, because ky varies within a crop as much as between crops (E-0535), and a seasonal deficit that falls at flowering and yield formation gives maize ky 2.3 (E-0536).
+- Every drought row of `hazard_loss` carries `band_set` B2.
 
-Weak points: rainfall shortfall is not the same as shortfall in crop water use (runoff, soil storage, distribution within the season); one seasonal ky hides the much higher sensitivity at flowering; ky for crops other than maize ranges from 0.70 (groundnut) to 1.25, and sorghum and millets lack a value in the FAO table.
+Weak points: rainfall shortfall is not the same as shortfall in crop water use (runoff, soil storage, distribution within the season); one seasonal ky hides the much higher sensitivity at flowering; the edges use the central ky only, so a crop with a wide ky range (for example cassava, 0.85 to 1.2) has edges that move with it; sorghum and millets lack a value in the FAO table.
 
 ## Heat
 

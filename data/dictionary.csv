@@ -24,13 +24,14 @@ hazard_loss,commodity,text,yes,commodity list,"Crop the loss applies to, or gene
 hazard_loss,hazard,text,yes,hazard,drought or heat.
 hazard_loss,stress_level,text,yes,stress_level,"moderate, severe or extreme."
 hazard_loss,metric_low,number,yes,,Hazard value the low loss is taken at (drought: wetter band edge; heat: 25th percentile of degree days in seasons at this level).
-hazard_loss,metric_central,number,yes,,"Hazard value the central loss is taken at (drought: central_at in hazard_loss_rule, the centre of the band for moderate and severe and half the requirement for extreme; heat: median degree days)."
-hazard_loss,metric_high,number,yes,,"Hazard value the high loss is taken at (drought: centre of the band, which differs from metric_central only for extreme, 0.3 against 0.5; heat: 75th percentile of degree days)."
+hazard_loss,metric_central,number,yes,,"Hazard value the central loss is taken at (drought: the centre of the crop's loss-defined band, decision 0014, except extreme, which is taken at half the requirement where that lies inside the band, provisional, Pete 18 Dec 2026; heat: median degree days)."
+hazard_loss,metric_high,number,yes,,Hazard value the high loss is taken at (drought: centre of the band; heat: 75th percentile of degree days).
 hazard_loss,yield_loss_pct,number,yes,,"Yield lost when the hazard occurs at this level, with no practice, as a percentage of normal-season yield. Derived from the commodity's loss function (loss_functions) at metric_central."
 hazard_loss,yield_loss_low_pct,number,yes,,Lower end of the plausible range: param_low at metric_low.
 hazard_loss,yield_loss_high_pct,number,yes,,Upper end of the plausible range: param_high at metric_high.
 hazard_loss,evidence_ids,list,yes,evidence register,Rows of the evidence register behind the function and the tier band.
 hazard_loss,confidence,text,yes,confidence,"low, medium or high. The lower of the loss function's confidence (loss_functions) and the confidence of the tier band it is taken at (hazard_loss_rule: the crop's own band, or the general band); a band with no confidence keeps the function's (Pete, 13 Dec 2026)."
+hazard_loss,band_set,text,yes,,"Which tier bands the row is taken at. B2: the loss-defined bands of decision 0014 (10 / 25 / 50 % loss; loss_band_* in rule_parameters), used for every drought row (Pete, 18 Dec 2026) and for sugarcane heat. 0001: the hazard-threshold bands of decision 0001 (hazard_loss_rule), still used for the other heat rows."
 hazard_loss,note,text,no,,Anything a user should know.
 loss_functions,commodity,text,yes,commodity list,"Crop, or general for the rule applied to crops without an accepted row of their own (heat: cereals only, decision 0013)."
 loss_functions,hazard,text,yes,hazard,drought or heat.
@@ -105,9 +106,9 @@ crop_thresholds,ecocrop_rain_opt_max_mm,number,no,,EcoCrop: upper end of optimal
 crop_thresholds,ecocrop_temp_opt_max_c,number,no,,EcoCrop: upper end of optimal temperature.
 crop_thresholds,ecocrop_temp_abs_max_c,number,no,,EcoCrop: absolute maximum temperature.
 crop_thresholds,requirement_mm,number,no,,"Season rainfall requirement used for the stress levels: the Concern lower figure, or EcoCrop's optimum minimum where Concern has none. Empty where the only figure is per year."
-crop_thresholds,drought_moderate_mm,number,no,,Moderate drought: season rainfall below this (100 % of the requirement).
-crop_thresholds,drought_severe_mm,number,no,,Severe drought: below this (80 % of the requirement).
-crop_thresholds,drought_extreme_mm,number,no,,Extreme drought: below this (60 % of the requirement).
+crop_thresholds,drought_moderate_mm,number,no,,"Moderate drought: season rainfall below this. The requirement times 1 - 0.10 / ky, at the crop's central drought ky (loss_functions; the general ky where the crop has none): the rainfall at which the predicted loss reaches 10 % (decision 0014; Pete, 18 Dec 2026). Maize: 92 % of the requirement."
+crop_thresholds,drought_severe_mm,number,no,,"Severe drought: season rainfall below this. The requirement times 1 - 0.25 / ky, at the crop's central drought ky (loss_functions; the general ky where the crop has none): the rainfall at which the predicted loss reaches 25 % (decision 0014; Pete, 18 Dec 2026). Maize: 80 % of the requirement."
+crop_thresholds,drought_extreme_mm,number,no,,"Extreme drought: season rainfall below this. The requirement times 1 - 0.50 / ky, at the crop's central drought ky (loss_functions; the general ky where the crop has none): the rainfall at which the predicted loss reaches 50 % (decision 0014; Pete, 18 Dec 2026). Maize: 60 % of the requirement."
 crop_thresholds,heat_moderate_c,number,no,,"Heat, moderate: daily maximum temperature above this in the crop's heat window. The lowest optimum upper end among the window's stages, from cc4a-hazards window_thresholds (decisions 0006 and 0007; commit 1ea2030). Also the base for heat degree days. Empty where the pipeline has no profile."
 crop_thresholds,heat_severe_c,number,no,,"Heat, severe: midpoint between the moderate and extreme thresholds (cc4a-hazards). Empty where the crop has no ceiling."
 crop_thresholds,heat_extreme_c,number,no,,"Heat, extreme: the lowest ceiling among the window's stages (cc4a-hazards). Empty where the crop has no ceiling."

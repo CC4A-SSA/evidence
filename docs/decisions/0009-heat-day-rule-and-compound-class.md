@@ -455,6 +455,10 @@ Not released: sorghum's k at the 32.5 °C base (52-72 % mean Sahel heat loss) st
 - **`loss_functions` (stream B):** `param_drought` filled for every heat row (section 3), once the column exists.
 - **LTE session (D12):** the interim rules stand, with "rounded up, at least 3 days" added to moderate.
 
+## Amendment, 18 Dec 2026: drought tiers defined by loss (decision 0014)
+
+Pete ruled on 18 Dec 2026: "Drought now, heat later (Recommended)". In section 2, the drought tier a season needs to be `hot_dry` is now the loss-defined tier: at least moderate drought means a predicted drought loss of 10 % or more (decision 0014). Section 1 (the heat day rule) and the heat side of section 2 are unchanged. Pending expert review.
+
 ## Open
 
 - The 10 % share and the 5-day counts: Pending expert review, and the Kenya-cube checks.
