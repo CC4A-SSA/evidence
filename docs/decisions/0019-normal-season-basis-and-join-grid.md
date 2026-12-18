@@ -6,9 +6,9 @@
 - Grid for joining the two benefits: **"MapSPAM grid, GAUL 2024 (Recommended)"**.
 - What to map for a practice that has only pooled evidence: **"Pooled layer, labelled (Recommended)"**. That option read: show the pooled gain, clearly labelled as pooled, and never add avoided loss on top of it. Recorded as Decision point 7.
 
-On 18 Dec 2026 Pete also ruled that C2.1 is living cover only and that mulch stays in C2.2 ("Two living sub-practices (Recommended)"); stream A1 makes that change in the tables, and the bundle rule in point 4 reads accordingly. Pete also accepted decision 0014 ("Accept and update table (Recommended)"), which settles Open point 5; stream B updates the 0014 record and its table.
+On 18 Dec 2026 Pete also ruled on the aggregation of hazard results ("Area-weighted mean (Recommended)", Decision point 8) and on cells that straddle an admin boundary ("Split by coverage (Recommended)", Decision point 9). He also ruled that C2.1 is living cover only and that mulch stays in C2.2 ("Two living sub-practices (Recommended)"); stream A1 makes that change in the tables, and the bundle rule in point 4 reads accordingly. Pete also accepted decision 0014 ("Accept and update table (Recommended)"), which settles Open point 5; stream B updates the 0014 record and its table.
 
-Everything else below is proposed and **Pending expert review**. Nothing is built. Open points 2, 4, 6 and 7 are still open; 1, 3 and 5 are settled. It builds on evidence decisions 0004 (normal-season baseline), 0008 and 0012 (season classes for trials), 0014 (loss-defined tiers), hazard-pipeline decision 0005 (working grid), and the split in `cc4adapt/code/common/adaptation_split.R`.
+Everything else below is proposed and **Pending expert review**. Nothing is built. Open points 6 and 7 are still open; 1 to 5 are settled. It builds on evidence decisions 0004 (normal-season baseline), 0008 and 0012 (season classes for trials), 0014 (loss-defined tiers), hazard-pipeline decision 0005 (working grid), and the split in `cc4adapt/code/common/adaptation_split.R`.
 
 ## Context
 
@@ -65,8 +65,8 @@ Three rules follow:
 ### 6. Join grid and admin units (ruled)
 
 - Both benefits are delivered on the **MapSPAM 2020 grid: 5 arc-minutes, EPSG:4326**.
-- The hazard pipeline keeps computing at 0.05° (hazard decision 0005). It aggregates its **results** up to 5 arc-minutes: tier probabilities and `E[L]` per cell, crop and season. Climate inputs are never averaged first.
-- Admin summaries use **GAUL 2024**, admin-0 to admin-2.
+- The hazard pipeline keeps computing at 0.05° (hazard decision 0005). It aggregates its **results** up to 5 arc-minutes: tier probabilities and `E[L]` per cell, crop and season. Climate inputs are never averaged first. The aggregation is an **area-weighted mean** with overlap-area weights (ruled, 18 Dec 2026; see Decision point 8).
+- Admin summaries use **GAUL 2024**, admin-0 to admin-2. A cell that straddles a boundary is **split by coverage** (ruled, 18 Dec 2026; see Decision point 9).
 - TNC's 1 km eligibility rasters are reduced to the share of each 5 arc-minute cell that is eligible.
 - Both benefits are computed on the same hectares: the avoided-loss layer takes the production layer's final area mask.
 
@@ -78,6 +78,14 @@ Today every row in `yield_benefit` is a pooled effect, with all seasons mixed, n
 - **no avoided loss is added on top of it** (Decision point 4, rule 2): a pooled effect already contains whatever advantage the practice has in stress seasons.
 
 Whether the `(1 − E[L])` factor of point 4 should also be applied to a pooled gain is not decided: see Open point 7. No rule is written for it here.
+
+### 8. Moving hazard results onto the MapSPAM grid: area-weighted mean (ruled)
+
+Question put to Pete on 18 Dec 2026: "How should hazard results (tier probabilities, expected loss) be moved onto the MapSPAM grid?" Pete: "Area-weighted mean (Recommended)". Each 5 arc-minute cell takes the mean of the 0.05° results that overlap it, weighted by overlap area. The hazard pipeline session records the detail in its own exposure decision.
+
+### 9. Cells that straddle an admin boundary: split by coverage (ruled)
+
+Question put to Pete on 18 Dec 2026: "A grid cell that straddles a boundary (GAUL 2024) has to be assigned somehow. Which rule?" Pete: "Split by coverage (Recommended)". A straddling cell is shared between the admin units it overlaps, in proportion to coverage, not given whole to one unit.
 
 ## What this means for the cover-crop numbers
 
@@ -107,9 +115,9 @@ Whether the `(1 − E[L])` factor of point 4 should also be applied to a pooled 
 ## Open
 
 1. **Practices with only pooled evidence** (today: every row in `yield_benefit`). Ruled by Pete on 18 Dec 2026: a pooled layer, labelled, with no avoided loss added; see Decision point 7. One part is left open: whether `(1 − E[L])` applies to a pooled gain (Open point 7).
-2. **How 0.05° results are aggregated to 5 arc-minutes.** The grids do not nest (one coarse cell spans 1.67 fine cells). Area-weighted mean is proposed.
+2. **How 0.05° results are aggregated to 5 arc-minutes. Ruled on 18 Dec 2026:** area-weighted mean (Decision point 8). The grids do not nest (one coarse cell spans 1.67 fine cells), which is why overlap areas are the weights.
 3. **Hazard decision 0005 mentioned a "0.05° MapSPAM 2020 grid". Resolved on 18 Dec 2026.** MapSPAM 2020 is on a 5 arc-minute grid. The hazard pipeline confirmed this and corrected its decision 0005 (cc4a-hazards, commit `fc84e56`). No action left here.
-4. **Admin assignment.** Each cell to one unit, or split by coverage. The geospatial team lists coverage weighting as planned.
+4. **Admin assignment. Ruled on 18 Dec 2026:** split by coverage (Decision point 9).
 5. **Decision 0014 accepted on 18 Dec 2026** (Pete: "Accept and update table (Recommended)"). The 10 % floor that defines "normal" is now fixed with its bands; if the bands are changed later, the floor moves with them. Stream B makes the change to the 0014 record and its table; this record only follows it.
 6. **Cells where the gain is capped by attainable yield.** The cap uses GAEZ v4 (CC BY-NC-SA). Whether a cap is kept, and from which source, is not decided here.
 7. **Does `(1 − E[L])` apply to a pooled gain?** The factor of point 4 is written for a normal-season gain. A pooled effect mixes normal and stress seasons, so applying the factor to it may or may not be right. Put to Pete on 18 Dec 2026; he asked for more research, with the adaptation streams. Not ruled; the adaptation streams are researching it. Pending expert review.
