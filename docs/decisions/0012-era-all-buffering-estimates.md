@@ -176,7 +176,7 @@ Pending expert review. This rerun is steps e01, e03 and e04 (single and all; mai
 - drought: 1 evidence, 9 partial, 52 searched_no_evidence (was 1 / 11 / 51).
 - heat: 3 evidence, 7 partial, 52 searched_no_evidence (was 3 / 8 / 52).
 
-**Not yet done at that point.** The C2.1 split and the green-manure column were added on 19 Dec 2026; see the next section.
+**Not yet done at that point.** The C2.1 split and the green-manure column were added on 19 Dec 2026, and the estimates moved to the 0014 classes on 20 Dec 2026; see the next sections.
 
 ### C2.1 split and green-manure flag (19 Dec 2026)
 
@@ -210,6 +210,73 @@ Pending expert review. Pete, 18 Dec 2026: "Split and re-estimate (Recommended)" 
 - Maize heat 0.06 / 0.05.
 - Maize hot_dry 0.09 / 0.07.
 - Rice, sorghum and pearl millet cells: 0.
+
+### On the 0014 classes (20 Dec 2026)
+
+Pending expert review. Pete, 19 Dec 2026, relayed by the orchestrator: **"Move to 0014 classes (Recommended)"**. The option read: one class system across the project, matching how decision 0019 defines a normal season, with the 0014 predicted loss as the control loss; published estimates change, and A3 records the before and after here.
+
+**What changed in the method.** Two things, and nothing else.
+1. **Season class and tier.** Each season now takes its decision 0014 loss tier from decision 0022 (`e03_0014_era_classify.py`): drought, heat, hot_dry, excess or normal by the crop's own predicted loss, instead of the 0009 rain-ratio and day-count cut-offs. Date stability is the same rule as before (decision 0011): a season that is not stable in all 9 windows is unclassified. The 0009 tiers are kept in `d12_era_all/0009/` for comparison only.
+2. **L_C for the implied `m`.** L_C is the mean 0014 predicted loss of the cell's stress seasons at their central window: Ld for drought, Lh for heat, L for hot_dry, as in D12's 0014 estimator (`s04_estimate_0014.lpred`). Before, it was a generic ky 1.25 and k 0.01 applied to the 0009 rain ratio and degree days. The control-arm check now uses each season's Ld.
+
+**Not changed:** the comparisons, the pairing and lnRR, the D12 within-trial estimator, the REML pooling, the 3-study minimum, the C2.1a/b split and the `gm_bundle` flag. δ and its interval do not depend on L_C. All four runs were redone: main, `sens_central`, `sens_no94`, and `sens_reported_range`, which now uses a 0014 run with no onset narrowing (`0014/season_classes_0014_reported_range.csv`; 604 date-stable seasons). Nothing was fetched. The 19 Dec outputs are kept in `d12_era_all/_before_0014_2026-12-20/`. The rerun gives the same δ, intervals, pooled flags, trial `m`, coverage and search log as the 19 Dec proposal; only `m_implied` moves slightly, because the proposal used L for every hazard (for example, C2.2 maize drought L_C 0.460 becomes 0.455).
+
+**Heat not assessed.** Ten crops have no heat loss function (banana, cassava, common bean, cowpea, potato, sesame, soybean, sweet potato, taro, yam). Their 177 seasons are classed on drought only and carry `heat_assessed` = "no" (Pete, 19 Dec 2026: "Drought only, marked"). For these crops a "normal" season is not shown to be heat-free, and no heat cell can be estimated. Cowpea and potato also have no rain requirement, so most of their seasons are unclassified.
+
+**Seasons entering the estimates (C and G practices, multi-season paired rows).** Normal / heat / drought / hot_dry / excess / unclassified: 616 / 906 / 118 / 335 / 113 / 879 before, 1,139 / 543 / 128 / 345 / 17 / 795 after. Studies with a normal season: single scope 84 to 130, all scope 119 to 175. The normal baseline grows and heat shrinks: most 0009 heat seasons predict less than 10 % loss under the crops' heat functions.
+
+**Within-trial `m`, main run.** Still 19 rows; which trials enter changes.
+- New, C2.2 maize drought: Zimuto 0.37, Chikato 5.07 (L_C 0.12, below the 0.20 pooling floor), Melkassa 0.16. Zimuto and Chikato were hot_dry under 0009.
+- C2.2 maize heat: Zimuto 0.30 becomes 0.08; Pumbuto (0.87) and Malula (−0.06) enter; Lemu (0.21) and Manwende (0.54) leave; Balaka is unchanged at 0.52.
+- C2.2 maize hot_dry: no trial left (it had Zimuto and Chikato).
+- C3.2 maize heat: Mbalmayo (0.38) leaves.
+- C2.1 and C2.1b maize heat: Balaka is unchanged at −1.67.
+
+**Published values that change (pooled δ, any tier, main run).** δ [95 % CI], studies stress vs normal, before → after.
+
+| Cell | single scope | all scope |
+|---|---|---|
+| C2.2 maize hot_dry | −0.43 [−0.79, −0.07], 8 vs 33 → −0.02 [−0.39, 0.35], 7 vs 43 | −0.04 → −0.00 |
+| C2.2 maize drought | −0.05 [−0.31, 0.20], 6 vs 33 → −0.13 [−0.35, 0.09], 7 vs 43 | −0.06 → −0.00 |
+| C2.2 maize heat | −0.07 [−0.21, 0.07], 24 vs 33 → −0.06 [−0.26, 0.13], 15 vs 43 | −0.04 → −0.01 |
+| C2.2 pearl millet heat | 0.15 [−0.53, 0.83], 3 vs 7 → −0.05 [−0.49, 0.38], 6 vs 11 | −0.25 [−0.70, 0.19] → −0.03 [−0.44, 0.39] |
+| C2.2 sorghum hot_dry | −0.14 [−0.80, 0.53], 5 vs 6 → −0.36 [−0.87, 0.16], 4 vs 8 | −0.12 [−0.67, 0.43] → −0.34 [−0.75, 0.07] |
+| C3.2 maize drought | −0.88 [−1.75, −0.01], 3 vs 4 → −0.88 [−1.49, −0.27], 3 vs 7 | −0.61 [−1.00, −0.22] → −0.66 [−1.02, −0.31] |
+| C2.1 maize heat | 0.13 [−0.17, 0.43], 5 vs 15 → not pooled (2 stress studies) | 0.07 [−0.11, 0.24], 9 vs 19 → −0.02 [−0.23, 0.19], 6 vs 21 |
+| C2.1a maize heat | 0.19 [−0.36, 0.74], 3 vs 9 → not pooled (2 stress studies) | 0.14 [−0.13, 0.41] → −0.10 [−0.37, 0.17] |
+| C2.1b maize heat | not pooled | 0.02 [−0.23, 0.26] → not pooled |
+| C2.2 rice drought | −0.09 [−0.82, 0.64], 4 vs 4 → not pooled (2 stress studies) | −0.06 [−0.63, 0.51] → not pooled |
+| C2.2 sorghum heat | −0.01 [−0.45, 0.42], 4 vs 6 → no stress season, cell gone | −0.03 [−0.22, 0.16] → cell gone |
+| C3.2 maize heat | 0.32 [−0.30, 0.94], 5 vs 4 → not pooled (1 stress study) | 0.19 [−0.14, 0.51], 11 vs 12 → 0.19 [−0.14, 0.52], 6 vs 13 |
+| C3.2 maize hot_dry | not pooled | −0.32 [−0.82, 0.18] → −0.41 [−0.90, 0.09] |
+| C2.2 sorghum drought | | −0.09, not pooled → 0.23 [−0.06, 0.52], 3 vs 12 |
+
+In plain terms:
+- **C2.2 maize hot_dry loses its interval.** It was the only maize cell whose interval lay below 0 (implied `m` −0.27). It is now −0.02 with an interval across 0 (implied `m` −0.01). The two trials that gave it a within-trial `m` now count as drought.
+- **C3.2 maize drought is now the only cell whose interval excludes 0**, in both scopes (implied `m` −0.41, single scope).
+- **Sign changes:** C2.1 maize heat (all scope, 0.07 to −0.02), C2.1a maize heat (all scope, 0.14 to −0.10), C2.2 pearl millet heat (single scope, 0.15 to −0.05), C2.2 sorghum drought (all scope, newly pooled at 0.23). None of these intervals excludes 0, before or after.
+- **No longer pooled:** C2.1 and C2.1a maize heat (single scope), C2.1b maize heat (all scope), C2.2 rice drought, C3.2 maize heat (single scope); C2.2 sorghum heat has no stress season left. No cell gains an interval that excludes 0.
+- Implied `m` on the 0014 L_C, single scope: C2.2 maize drought −0.15 (L_C 0.46), heat −0.11 (0.37), hot_dry −0.01 (0.79); C2.2 pearl millet heat −0.19 (0.22); C2.2 sorghum hot_dry −0.03 (0.90).
+
+**`sens_reported_range` (no onset narrowing).** The same picture. C3.2 maize drought stays below 0 (single −0.82 [−1.44, −0.20]; all −0.62 [−1.03, −0.22]). C2.2 sorghum hot_dry in the all scope is −0.43 [−0.84, −0.03], 4 vs 9 studies, just below 0; it spans 0 in the main run, so it is not a main result.
+
+**Coverage (e05, main run).** 33 of the 504 practice × commodity × hazard rows change status.
+
+| Hazard | measured | pooled | seasons_only | none |
+|---|---|---|---|---|
+| drought | 1 | 1 | 12 | 154 |
+| heat | 2 | 1 | 6 | 159 |
+| hot_dry | 0 | 2 | 6 | 160 |
+
+- C2.2 maize drought: pooled → measured. C2.2 maize hot_dry: measured → pooled. C3.2 maize heat: measured → seasons only. C2.2 rice drought: pooled → seasons only. C2.2 sorghum heat: pooled → none.
+- 21 rows go from seasons only to none. 14 of them are heat or hot_dry cells of crops whose heat is now not assessed (cowpea, soybean, yam, potato, common bean). 7 go from none to seasons only.
+
+**Search log (e06, the published rows).** The `SL-A3-ERA-2026.1` rows in `data/search_log.csv` were still the 3 Dec run; they are replaced by the 20 Dec run (124 rows, date 2026-12-20, query text citing decisions 0014 and 0022). The C2.1 fruit rows (2) are gone because C2.1 no longer applies to fruit (0020).
+- Across both hazards: 4 evidence, 19 partial, 103 searched_no_evidence (3 Dec) → 3 / 13 / 108.
+- Of that, the 0014 move alone: drought 1 / 9 / 52 → 1 / 8 / 53; heat 3 / 7 / 52 → 2 / 5 / 55. The rest is the 0020 crosswalk (see above).
+- 10 cells change outcome against the 3 Dec rows. C3.2 cereal heat goes from evidence to partial (Mbalmayo leaves). C1.1 rice heat goes from searched_no_evidence to partial. Eight C2.1, C2.3 and C3.1 cells go from partial to searched_no_evidence.
+
+No `hazard_mitigation`, `yield_benefit` or `evidence_register` row cites these estimates, so no other table changes.
 
 ## References
 

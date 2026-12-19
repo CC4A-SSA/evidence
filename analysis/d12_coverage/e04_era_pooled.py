@@ -8,12 +8,15 @@ sigma^2 / w with replicate-based weights w = Rep/2 (Adams et al. 1997, equal rep
 intervals use t(G - 1), G = studies. A1's study fixed-effects spec (any_within_study) is kept
 as a robustness check.
 
-Only date-stable seasons carry a class (decision 0011): the season tiers are read from the
-run folder (OUT for the main run; OUT/sens_* for the sensitivities).
+Only date-stable seasons carry a class (decision 0011). The classes are the decision 0014 loss
+tiers of e03_0014_era_classify.py (decision 0022; Pete, 19 Dec 2026: "Move to 0014 classes
+(Recommended)"), read from season_tiers.csv in the run folder (OUT for the main run; OUT/sens_* for
+the sensitivities).
 
 delta_tier = lnRR(stress tier) - lnRR(normal). At the control-arm loss L_C, the treatment
-loss is L_T = 1 - (1 - L_C) exp(delta), so the implied m = 1 - L_T / L_C. L_C is Stream B's
-predicted loss for the stress seasons (s04_estimate.predicted_loss, as D12's L_pred_streamB).
+loss is L_T = 1 - (1 - L_C) exp(delta), so the implied m = 1 - L_T / L_C. L_C (column
+L_C_streamB) is the mean 0014 predicted loss of the cell's stress seasons at their central window:
+Ld for drought, Lh for heat, L for hot_dry (e03_0014_era_classify.lpred, as D12's 0014 estimator).
 
 A tier is reported as "pooled" only with >= POOL_MIN_STUDIES studies holding a season in that
 tier and >= POOL_MIN_STUDIES holding a normal season. All choices: Pending expert review.
@@ -34,7 +37,7 @@ import config as C  # noqa: E402
 import config_era_all as E  # noqa: E402
 
 C.OUT = E.OUT
-from s04_estimate import hazard_class, predicted_loss  # noqa: E402
+from e03_0014_era_classify import lpred  # noqa: E402
 
 LEVELS = {"drought": ["moderate", "severe", "extreme"], "heat": ["moderate", "severe", "extreme"],
           "hot_dry": ["moderate", "severe", "extreme"]}
@@ -118,12 +121,9 @@ def main(scope="single", run=""):
     t = pd.read_csv(folder / "season_tiers.csv")
     if run == "sens_no94":
         g = g[~g["recovered_94"].astype(bool)]
-    cols = ["season_key", "drought_tier", "heat_tier_main", "compound_tier", "normal", "excess", "rain_ratio",
-            "dd_main", "climate_flag"]
+    cols = ["season_key", "hazard", "tier", "Ld", "Lh", "L", "rain_ratio", "climate_flag"]
     d = g.merge(t[cols], on="season_key", how="inner")
     d["climate_flag"] = d["climate_flag"].fillna("")
-    hc = d.apply(hazard_class, axis=1, result_type="expand")
-    d["hazard"], d["tier"] = hc[0], hc[1]
     if scope == "single":
         d = d[d["route"].eq("single_season")]
     d = d[np.isfinite(d["lnRR"])]
@@ -169,7 +169,7 @@ def main(scope="single", run=""):
                     n_st = s["Code"].nunique()
                     delta = b[1] if ok else np.nan
                     tq = st.t.ppf(0.975, G - 1) if ok and G > 1 else np.nan
-                    lc = predicted_loss(hz, s)
+                    lc = lpred(hz, s)
                     lo, hi = delta - tq * se[1] if ok else np.nan, delta + tq * se[1] if ok else np.nan
                     rows.append({
                         "scope": scope, "practice_id": pid, "crop": crop, "hazard": hz, "tier": "any_within_study",
@@ -203,7 +203,7 @@ def main(scope="single", run=""):
                     delta = b[j] if ok else np.nan
                     sej = se[j] if ok else np.nan
                     tq = st.t.ppf(0.975, G - 1) if ok and G > 1 else np.nan
-                    lc = predicted_loss(hz, s)
+                    lc = lpred(hz, s)
                     lo, hi = delta - tq * sej, delta + tq * sej
                     rows.append({
                         "scope": scope, "practice_id": pid, "crop": crop, "hazard": hz, "tier": lv,

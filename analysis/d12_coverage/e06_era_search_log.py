@@ -4,7 +4,7 @@ Schema: decision 0010 (stream A2, stream/adaptation-synth), table search_log in 
 Cells: every practice x commodity group with applies = yes in data/applicability.csv, x drought and
 heat. Compound (hot_dry) seasons count under both hazards, as 0010 says.
 
-Counts per cell, from the main run (decision 0011 dates):
+Counts per cell, from the main run (decision 0011 dates, decision 0014 classes as in 0022):
 - n_found = n_screened: ERA comparisons (study x site x treatment x control) screened, i.e. SSA,
   yield (or livestock productivity), with the practice's ERA code in the contrast, crops in the group;
 - n_included: ERA studies whose comparisons enter a measured m or a pooled estimate for the hazard.
@@ -28,7 +28,7 @@ import config as C  # noqa: E402
 import config_era_all as E  # noqa: E402
 
 SEARCH_ID = "SL-A3-ERA-2026.1"
-RUN_DATE = "2026-12-03"
+RUN_DATE = "2026-12-20"  # rerun on the 0014 classes (decision 0022)
 LIVESTOCK = {"Cattle (Meat)": "cattle", "Cattle (Milk)": "cattle", "Sheep (Meat)": "sheep_goats",
              "Sheep (Wool)": "sheep_goats", "Goat (Meat)": "sheep_goats", "Goat (Milk)": "sheep_goats",
              "Camel (Milk)": "camels", "Camel (Meat)": "camels"}
@@ -119,7 +119,7 @@ def main():
                 "search_id": SEARCH_ID, "practice_id": pid, "commodity": g, "hazard": hz, "source": "era",
                 "query": (f"ERA release 2026.1 era_compiled (CC BY 4.0, md5 {E.ERA_AG_MD5[:8]}) and era_compiled_ls: "
                           f"World Bank SSA, Out.SubInd = Crop Yield (livestock: Out.Pillar = Productivity), "
-                          f"plist contains {codes}; dates and tiers per decisions 0011 and 0009; "
+                          f"plist contains {codes}; dates per decision 0011, classes and tiers per decisions 0014 and 0022; "
                           f"comparisons already in D12 excluded"),
                 "date": RUN_DATE, "n_found": s["comparison"].nunique(), "n_screened": s["comparison"].nunique(),
                 "n_included": n_inc, "seed_recall": "none", "outcome": outcome,

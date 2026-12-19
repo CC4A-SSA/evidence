@@ -10,13 +10,15 @@ For each site-season (decision 0011, all Pending expert review):
 3. Drought, heat and compound tiers and the D12 hazard class in every window, with D12's own functions
    (s03_classify), central 0010 Tmax offset. A season is date-stable only if its hazard class and tier
    are the same in all 9 windows. The +/-1 SE offset check runs on the central window, as in D12.
-4. Main run: unstable seasons are set to unclassified (s04 then drops them). Sensitivities, each in its
-   own subfolder of OUT: sens_central (every season at its central window), sens_reported_range (grid
-   over the full reported range, no onset narrowing), sens_no94 (main, without recovered_94 seasons).
-5. s04_estimate (D12, unchanged) runs on the multi-season groups (>= 3 seasons) in each folder.
+4. Main run: unstable seasons are set to unclassified.
+
+Since 20 Dec 2026 these 0009 tiers are kept for comparison only, in OUT/0009/ (Pete, 20 Dec 2026, via
+the orchestrator: "Move to 0014 classes (Recommended)"). The estimates (s04 within-trial m, e04 to
+e06) run on the 0014 classes of e03_0014_era_classify.py, which also uses onset(), grid(),
+paired_seasons() and with_c21_split() from this module.
 
 Step 3a (0010 offsets, e03a_era_offsets.py, cc4a-hazards venv) runs first.
-Run:  python -I e03_era_classify_estimate.py   (git on PATH; reads thresholds from the repo's main)
+Run:  python -I e03_era_classify_estimate.py   (git on PATH; reads thresholds from the repo's main; 0009 comparison only)
 """
 
 import sys
@@ -174,19 +176,6 @@ def with_c21_split(m):
     return pd.concat([m, sp], ignore_index=True)
 
 
-def run_s04(folder, t, p):
-    folder.mkdir(parents=True, exist_ok=True)
-    t.to_csv(folder / "season_tiers.csv", index=False)
-    p.to_csv(folder / "paired_seasons.csv", index=False)
-    C.OUT = folder
-    try:
-        s04_estimate.main()
-    except KeyError as e:  # s04 indexes an empty frame when no group has 2 normal + 1 stress season
-        print(f"{folder.name}: no estimable comparison ({e})")
-    finally:
-        C.OUT = E.OUT
-
-
 def main():
     thr, sha = S3.thresholds()
     s = pd.read_csv(E.OUT / "site_seasons.csv", parse_dates=["plant_lo", "plant_hi", "h_lo", "h_hi"])
@@ -200,20 +189,18 @@ def main():
 
     t = classify(s, thr, offd, sed, narrow=True)
     t["thresholds_commit"] = sha
-    t.to_csv(E.OUT / "season_tiers_grid.csv", index=False)
     tr = classify(s, thr, offd, sed, narrow=False)
-    tr.to_csv(E.OUT / "season_tiers_grid_reported_range.csv", index=False)
     print("date-stable (onset-narrowed):", int(t["date_stable"].sum()), "of", len(t),
           "| onset narrowed:", int(t["plant_onset_narrowed"].sum()),
           "| date-stable (reported range):", int(tr["date_stable"].sum()))
     print("drought stable:", int(t["drought_date_stable"].sum()), "| heat stable:", int(t["heat_date_stable"].sum()))
-
-    p = paired_seasons(set(t["season_key"]))
-    print("paired seasons (multi-season groups):", len(p), "| groups:", p["group_id"].nunique())
-    run_s04(E.OUT, stable_only(t), p)
-    run_s04(E.OUT / "sens_central", t, p)
-    run_s04(E.OUT / "sens_reported_range", stable_only(tr), p)
-    run_s04(E.OUT / "sens_no94", stable_only(t), p[~p["recovered_94"].astype(bool)])
+    # Since 20 Dec 2026 (Pete: "Move to 0014 classes (Recommended)") the estimates run on the 0014 classes
+    # (e03_0014_era_classify.py). The 0009 tiers are kept for comparison only, in OUT/0009/.
+    out = E.OUT / "0009"
+    out.mkdir(exist_ok=True)
+    t.to_csv(out / "season_tiers_grid.csv", index=False)
+    tr.to_csv(out / "season_tiers_grid_reported_range.csv", index=False)
+    stable_only(t).to_csv(out / "season_tiers.csv", index=False)
 
 
 if __name__ == "__main__":

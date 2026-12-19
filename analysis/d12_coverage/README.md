@@ -68,7 +68,7 @@ byte-identical outputs to before (checked 17 Dec 2026).
 
 ## All-ERA extension (0008 point 12; season dates: decision 0011) — stream A3
 
-The same tiers and estimator, applied to every ERA 2026.1 paired comparison (CC BY 4.0; the release parquet pinned by md5) for the 12 in-scope practices at SSA sites. Season dates follow decision 0011: ERA's recorded planting and harvest ranges, issue #94 recovered dates (flagged), ERA's nearby fill and season-length rules, CHIRPS onset narrowing, and a 3 × 3 window grid so a season counts only if its class is date-stable. Comparisons already in D12 are left out. Outputs go to `Adaptation & Production Benefits/d12_era_all/` (next to LTE evidence); sensitivities in its `sens_central/`, `sens_reported_range/` and `sens_no94/` subfolders. Parameters and the practice-code crosswalk are in `config_era_all.py`.
+The same tiers and estimator, applied to every ERA 2026.1 paired comparison (CC BY 4.0; the release parquet pinned by md5) for the 12 in-scope practices at SSA sites. Season dates follow decision 0011: ERA's recorded planting and harvest ranges, issue #94 recovered dates (flagged), ERA's nearby fill and season-length rules, CHIRPS onset narrowing, and a 3 × 3 window grid so a season counts only if its class is date-stable. Comparisons already in D12 are left out. Outputs go to `Adaptation & Production Benefits/d12_era_all/` (next to LTE evidence); sensitivities in its `sens_central/`, `sens_reported_range/` and `sens_no94/` subfolders. Since 20 Dec 2026 the classes are the decision 0014 loss tiers (decision 0022; Pete: "Move to 0014 classes (Recommended)"), with the 0014 predicted loss as L_C; the 0009 tiers are kept in `0009/` for comparison. Parameters and the practice-code crosswalk are in `config_era_all.py`.
 
 ```
 PY=../../../climate-toolkit/.venv/bin/python
@@ -77,7 +77,9 @@ python -I e00b_issue94_dates.py                                        # issue #
 python -I e01_era_screen.py                                            # screen, season dates and flags, comparison groups
 PYTHONPATH=../../../climate-toolkit $PY -u e02_era_fetch_climate.py CACHE_DIR [WORKER N]  # climate for the needed years (log to local disk, not OneDrive)
 ../../../cc4a-hazards/.venv/bin/python e03a_era_offsets.py             # 0010 offsets (s03a unchanged)
-python -I e03_era_classify_estimate.py                                 # 9-window tiers, date stability, s04 m (main + sensitivities)
+python -I e03_era_classify_estimate.py                                 # 0009 9-window tiers into 0009/ (comparison only since 20 Dec 2026)
+../../../cc4a-hazards/.venv/bin/python -c "import sys; sys.path.insert(0, '.'); import config as C, config_era_all as E; C.OUT = E.OUT; import s03b_tmin_offsets_0027 as S; S.main()"  # 0027 Tmin offsets for the ERA sites (no download)
+python -I e03_0014_era_classify.py                                     # 0014 classes (decision 0022) and s04 m on them (main + sensitivities)
 for r in "" sens_central sens_reported_range sens_no94; do python -I e04_era_pooled.py single $r; python -I e04_era_pooled.py all $r; done  # REML, study random intercept
 python -I e05_era_coverage.py [run]                                    # coverage table (main or a sensitivity folder)
 python -I e06_era_search_log.py                                        # search_log rows for the ERA source (decision 0010 schema)

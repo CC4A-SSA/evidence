@@ -1,6 +1,6 @@
 # 0022 All ERA site-seasons re-classed by predicted loss (decision 0014)
 
-**Status:** Draft, 19 Dec 2026. Pending expert review. Stream A3 wrote this for the orchestrator. Internal.
+**Status:** Draft, 19 Dec 2026; estimates moved onto these classes 20 Dec 2026. Pending expert review. Stream A3 wrote this for the orchestrator. Internal.
 
 Two rulings by Pete, relayed by the orchestrator:
 
@@ -13,7 +13,7 @@ Decision 0011 gave each ERA site-season a hazard class and tier, and decision 00
 
 ## Decision
 
-A new step, `analysis/d12_coverage/e03_0014_era_classify.py`, classes every ERA site-season on 0014. It writes `d12_era_all/0014/season_classes_0014.csv`. It does not change the 0009 classes or rerun the estimates: e04 to e06 still use the 0009 classes (Open point 3).
+A new step, `analysis/d12_coverage/e03_0014_era_classify.py`, classes every ERA site-season on 0014. It writes `d12_era_all/0014/season_classes_0014.csv`. It does not change the 0009 classes. Since 20 Dec 2026 the estimates (decision 0012) run on these classes (Open point 3).
 
 1. **Dates (decision 0011, unchanged).** CHIRPS onset narrows a planting range that is at least 20 days wide. A 3 × 3 grid of planting dates and window ends follows. A season is date-stable only if its class and tier are the same in all 9 windows; in the main columns (`class`, `tier`), an unstable season is "unclassified".
 2. **Drought loss.** Ld = ky (1 − rain / requirement), clipped to 0–1. ky is the crop's `ky_shortfall` central value and the requirement is `ccw_rain_low_mm`, both at cc4a-evidence `main` (`ac65a86`). Rain is CHIRPS v3 over the window (Funk et al. 2015). Irrigated trials get Ld = 0. The ky shortfall form is FAO's yield response to water (Doorenbos and Kassam 1979; Steduto et al. 2009). Cowpea and potato have no rain requirement at main, so their seasons are "unclassified" unless irrigated.
@@ -79,7 +79,7 @@ Pending expert review. There are 1,018 site-seasons, 706 of them date-stable.
 
    Of the 177 seasons, 93 are normal, 12 drought and 72 unclassified. Heat for these crops waits on their own heat functions.
 2. **Cowpea and potato** have no `ccw_rain_low_mm` at main, so 50 cowpea seasons are unclassified. In the 0009 run they had a heat class from day counts.
-3. **Estimates.** e04 to e06 (decision 0012) still run on the 0009 classes. Moving them to the 0014 classes needs a ruling, and it would change the pooled cells in 0012.
+3. **Estimates: closed 20 Dec 2026.** Pete ruled "Move to 0014 classes (Recommended)" (19 Dec 2026, relayed by the orchestrator). The within-trial `m` and e04 to e06 now run on these classes, with the 0014 predicted loss as L_C. Decision 0012, section "On the 0014 classes", records what changed. The 0009 tiers are kept in `d12_era_all/0009/` for the `class_0009` comparison only. A second 0014 run without onset narrowing (`0014/season_classes_0014_reported_range.csv`, 604 date-stable seasons) backs the reported-range sensitivity.
 4. **No Sahel flag.** The D12 Sahel-box flag for maize heat (0018) needs calendar cells, and ERA points have none. It is not applied here.
 5. **±1 SE flips.** 134 seasons (13 %) change class or tier when the offsets move by ±1 SE. This is the same order as D12.
 

@@ -13,7 +13,8 @@ pooled tier estimate for that hazard). Writes coverage_era_all.csv and coverage_
 
 Date stability (decision 0011): per cell, the comparison-seasons whose central-window class is this
 hazard, and how many of them are date-stable (same class and tier in all 9 windows). Only stable
-seasons enter the main run's m and pooled estimates.
+seasons enter the main run's m and pooled estimates. Classes: decision 0014 loss tiers
+(0014/season_classes_0014.csv, decision 0022).
 
 Run with any Python with pandas:  python -I e05_era_coverage.py [run folder name]
 """
@@ -27,20 +28,19 @@ import pandas as pd
 sys.path.insert(0, str(Path(__file__).parent))
 import config as C  # noqa: E402
 import config_era_all as E  # noqa: E402
-from s04_estimate import hazard_class  # noqa: E402
+from e03_0014_era_classify import hazard_tier  # noqa: E402
 
 HAZ = ["drought", "heat", "hot_dry"]
 
 
 def stability(comp):
     """Comparison-seasons per practice x commodity x hazard at the central window, and how many are stable."""
-    t = pd.read_csv(E.OUT / "season_tiers_grid.csv")
-    hc = t.apply(hazard_class, axis=1, result_type="expand")
-    t["hazard"], t["tier"] = hc[0], hc[1]
-    d = comp.merge(t[["season_key", "hazard", "date_stable", "heat_tier_flips_1se"]], on="season_key")
+    t = pd.read_csv(E.OUT / "0014" / "season_classes_0014.csv")
+    t["hazard"], t["tier"] = hazard_tier(t["class_central"], t["tier_central"])
+    d = comp.merge(t[["season_key", "hazard", "date_stable", "flips_1se"]], on="season_key")
     return (d.groupby(["practice_id", "commodity", "hazard"])
               .agg(stress_seasons_central=("season_key", "size"), stress_seasons_date_stable=("date_stable", "sum"),
-                   stress_seasons_flip_1se=("heat_tier_flips_1se", "sum"))
+                   stress_seasons_flip_1se=("flips_1se", "sum"))
               .reset_index())
 
 

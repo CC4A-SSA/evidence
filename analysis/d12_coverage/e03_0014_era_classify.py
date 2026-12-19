@@ -2,8 +2,8 @@
 
 Internal. Pending expert review. Pete, 19 Dec 2026 (via the orchestrator): "Re-class on 0014 first
 (Recommended)", i.e. re-class all ERA site-seasons by predicted loss before the classes are shared.
-This step writes the 0014 classes only. It does not rerun the estimates (e04 to e06 still use the
-0009 classes of e03_era_classify_estimate.py).
+Pete, 19 Dec 2026 (via the orchestrator): "Move to 0014 classes (Recommended)": the all-ERA estimates
+(within-trial m here, e04 to e06) run on these classes, with the 0014 predicted loss as L_C.
 
 Windows (decision 0011, unchanged; e03's own functions): planting range narrowed by CHIRPS onset when
 it is >= 20 days wide; 3 x 3 grid of planting dates x window ends; a season is date-stable only if its
@@ -35,10 +35,23 @@ Heat for crops with no heat row (Pete, 19 Dec 2026, via the orchestrator: "Droug
 Sensitivity columns at the central window: class_drought_only (Ld alone, every crop) and the +/-1 SE
 offset check (both offsets moved together).
 
+Estimates (estimates()): each run folder gets season_tiers.csv with the 0014 hazard (normal, drought,
+heat, hot_dry, excess; "other" = unclassified), tier and the central-window Ld, Lh and L. D12's s04
+estimator (s04_estimate.estimate, unchanged) then gives the within-trial m on the multi-season groups.
+L_C for a cell is the mean 0014 predicted loss of its stress seasons: Ld for drought, Lh for heat, L
+for hot_dry (as D12 s04_estimate_0014.lpred); the control-arm check uses each season's Ld. Runs:
+  OUT                   main: date-stable seasons only
+  OUT/sens_central      every season at its central window
+  OUT/sens_reported_range  grid over the full reported planting range (no onset narrowing), stable only
+  OUT/sens_no94         main, without the recovered_94 seasons
+cell_stability.csv uses the +/-1 SE classes (class_se_cooler, class_se_warmer) at the central window.
+
 Inputs (d12_era_all, read only): site_seasons.csv, climate/, site_tmax_offsets_0010.csv,
-site_tmin_offsets_0027.csv (D12 step 3b on the all-ERA sites, no download), season_tiers.csv (the
-0009 classes, for the change count). Output: d12_era_all/0014/season_classes_0014.csv.
-Run:  python3 -I e03_0014_era_classify.py   (git on PATH)
+site_tmin_offsets_0027.csv (D12 step 3b on the all-ERA sites, no download), comparisons.csv,
+0009/season_tiers.csv (the 0009 classes of e03_era_classify_estimate.py, for the change count only).
+Outputs: d12_era_all/0014/season_classes_0014.csv, 0014/season_classes_0014_reported_range.csv and the
+s04 outputs in each run folder.
+Run:  python3 -I e03_0014_era_classify.py [estimates]   (git on PATH; "estimates" skips the re-class)
 """
 
 import io
@@ -133,7 +146,7 @@ def one_window(clim, r, t, dr, hr, p, e, ox, on):
     return res
 
 
-def classify_all(s, thr, rows, offs):
+def classify_all(s, thr, rows, offs, narrow=True):
     recs = []
     for r in s.itertuples():
         clim = pd.read_csv(E.CLIMATE / f"{r.lat:.4f}_{r.lon:.4f}.csv", parse_dates=["date"]).set_index("date")
@@ -143,7 +156,7 @@ def classify_all(s, thr, rows, offs):
         ox, sx, on, sn = offs[(r.lat, r.lon)]
         lo, hi = r.plant_lo, r.plant_hi
         ons = None
-        if (hi - lo).days >= E.ONSET_MIN_RANGE:
+        if narrow and (hi - lo).days >= E.ONSET_MIN_RANGE:
             ons = E3.onset(clim["rain_chirps3"], lo, hi)
             if ons is not None:
                 lo, hi = ons, min(ons + E.ONSET_SPREAD * DAY, hi)
@@ -191,7 +204,7 @@ def classify_all(s, thr, rows, offs):
 
 def classes_0009():
     """The 0009 class of each season in e03's main run (unstable seasons unclassified)."""
-    t = pd.read_csv(E.OUT / "season_tiers.csv")
+    t = pd.read_csv(E.OUT / "0009" / "season_tiers.csv")
     hc = t.apply(s04_estimate.hazard_class, axis=1, result_type="expand")
     t["class_0009"], t["tier_0009"] = hc[0], hc[1]
     bad = ~t["date_stable"].astype(bool) | t["rain_mm"].isna()
@@ -220,6 +233,10 @@ def main():
     res["band_set"] = S14.BANDS["name"]
     res["status"] = "Pending expert review"
     res.to_csv(OUT / "season_classes_0014.csv", index=False)
+    rr = classify_all(s, thr, rows, offs, narrow=False)
+    rr["loss_functions_commit"] = sha
+    rr["status"] = "Pending expert review"
+    rr.to_csv(OUT / "season_classes_0014_reported_range.csv", index=False)
 
     print("loss functions at", REF, sha[:7], "| seasons", len(res), "| date-stable", int(res["date_stable"].sum()))
     print("heat estimate:", res.groupby("crop")["heat_estimate"].first().to_dict())
@@ -233,8 +250,72 @@ def main():
     st = res[res["date_stable"]]
     print("drought-only vs main, central, date-stable seasons: class differs",
           int(st["class_central"].ne(st["class_drought_only"]).sum()))
+    print("reported range (no onset narrowing): date-stable", int(rr["date_stable"].sum()))
     return res
 
 
+STRESS = ("drought", "heat", "hot_dry")
+
+
+def hazard_tier(cls, tier):
+    """0014 class and tier as s04 reads them: unclassified -> "other"; normal and excess have tier none."""
+    hz = np.where(cls.isin(STRESS + ("normal", "excess")), cls, "other")
+    return hz, np.where(np.isin(hz, STRESS), tier, "none")
+
+
+def season_frame(c, variant="main", stable=True):
+    """Seasons with hazard, tier and the central-window Ld, Lh, L. variant: main, cooler or warmer (+/-1 SE).
+
+    stable=True: date-unstable seasons are "other" (unclassified), as in the main run.
+    """
+    cls, tier = {"main": ("class_central", "tier_central"), "cooler": ("class_se_cooler", "tier_se_cooler"),
+                 "warmer": ("class_se_warmer", "tier_se_warmer")}[variant]
+    cls, tier = c[cls].where(c["date_stable"] | (not stable), "unclassified"), c[tier]
+    t = c[["season_key", "rain_ratio", "rain_mm", "excess", "heat_assessed", "dd_above_valid_max",
+           "date_stable", "flips_1se"]].copy()
+    t["hazard"], t["tier"] = hazard_tier(cls, tier)
+    t["Ld"], t["Lh"], t["L"] = c["Ld_central"], c["Lh_central"], c["L_central"]
+    t["climate_flag"] = np.where(stable & ~c["date_stable"], "date_unstable", "")
+    return t
+
+
+def lpred(hz, s):
+    """L_C of a cell: mean 0014 predicted loss of its stress seasons (as D12 s04_estimate_0014.lpred)."""
+    col = {"drought": "Ld", "heat": "Lh", "hot_dry": "L"}.get(hz)
+    return float(s[col].mean()) if col else np.nan
+
+
+def run_s04(folder, c, p, stable=True):
+    """s04's estimator (D12, unchanged) on the 0014 classes, with L_C = lpred and the control check on Ld."""
+    folder.mkdir(parents=True, exist_ok=True)
+    t = season_frame(c, stable=stable)
+    t.to_csv(folder / "season_tiers.csv", index=False)
+    p.to_csv(folder / "paired_seasons.csv", index=False)
+    d = p.merge(t[["season_key", "hazard", "tier", "Ld", "Lh", "L", "rain_ratio", "rain_mm", "climate_flag"]],
+                on="season_key", how="left")
+    d["hazard"], d["tier"] = d["hazard"].fillna("other"), d["tier"].fillna("none")
+    d["climate_flag"] = d["climate_flag"].fillna("")
+    d.to_csv(folder / "paired_seasons_classified.csv", index=False)
+    s04_estimate.stability_table(p, {"main": t, "plus": season_frame(c, "cooler", stable),
+                                     "minus": season_frame(c, "warmer", stable)}, folder)
+    try:
+        s04_estimate.estimate(d, folder, "", lpred, lambda r: float(r.Ld), np.random.default_rng(C.SEED))
+    except KeyError as e:  # s04 indexes an empty frame when no group has 2 normal + 1 stress season
+        print(f"{folder.name}: no estimable comparison ({e})")
+
+
+def estimates():
+    c = pd.read_csv(OUT / "season_classes_0014.csv")
+    rr = pd.read_csv(OUT / "season_classes_0014_reported_range.csv")
+    p = E3.paired_seasons(set(c["season_key"]))
+    print("paired seasons (multi-season groups):", len(p), "| groups:", p["group_id"].nunique())
+    run_s04(E.OUT, c, p)
+    run_s04(E.OUT / "sens_central", c, p, stable=False)
+    run_s04(E.OUT / "sens_reported_range", rr, p)
+    run_s04(E.OUT / "sens_no94", c, p[~p["recovered_94"].astype(bool)])
+
+
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] != ["estimates"]:
+        main()
+    estimates()
