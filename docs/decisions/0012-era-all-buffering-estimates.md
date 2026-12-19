@@ -13,7 +13,7 @@ All points are Pending expert review.
 
 2. **No double counting.** ERA comparisons already in D12 (the ERA LTE package, matched on study code and site) are left out. This affects 12 C2.1 rows. Sadoré is not an ERA study.
 
-   **Amended 18 Dec 2026 (decision 0020, Pete: "Apply as proposed (Recommended)").** C2.1 is living cover only. The crosswalk moves ERA mulch codes `b27`, `b27.1`, `b27.2`, `b27.3` from C2.1 to C2.2; C2.1 keeps `b11*` and `b12*` (C2.1a `b11.1`, `b12.1`; C2.1b `b11.2`, `b11.3`, `b12.2`, `b12.3`; `config_era_all.C21_SUB_PRACTICE`, not yet used to split estimates). The C2.1 and C2.2 numbers under Results predate this and are rerun by A3; until the rerun is recorded here they are superseded for C2.1 and C2.2.
+   **Amended 18 Dec 2026 (decision 0020, Pete: "Apply as proposed (Recommended)").** C2.1 is living cover only. The crosswalk moves ERA mulch codes `b27`, `b27.1`, `b27.2`, `b27.3` from C2.1 to C2.2; C2.1 keeps `b11*` and `b12*` (C2.1a `b11.1`, `b12.1`; C2.1b `b11.2`, `b11.3`, `b12.2`, `b12.3`; `config_era_all.C21_SUB_PRACTICE`, not yet used to split estimates). The C2.1 and C2.2 numbers under Results predate this. A3 reran on 18 Dec 2026; the rerun is recorded under "Rerun on the decision 0020 crosswalk" below and supersedes the 3 Dec numbers for every practice. Green manure bundled with mulch or tillage counts under C2.2 only (Pete, 18 Dec 2026, "C2.2 only, flagged (Recommended)"; decision 0020 point 5).
 
 3. **Which seasons count.** Only date-stable seasons (0011, point 9) carry a hazard class in the main run. Stress classes are drought, heat and hot_dry (decision 0009), at the moderate, severe and extreme tiers. A normal season has stable "none" for drought and heat and no excess rain. The heat ±1 SE offset check from D12 is kept, and cells whose membership moves are flagged (`cell_stability.csv`).
 
@@ -111,6 +111,72 @@ Full run on 3 Dec 2026. All numbers are Pending expert review. Outputs are in `d
 - Livestock products with no CC4A group (poultry, pig, fish and others) are screened but sit in no cell.
 
 **Gaps for Stream B.** No drought threshold for cowpea or potato. No heat threshold for taro, banana or sesame. Rice drought L_C = 1.0 and the moderate-heat predictions (above) need a look.
+
+### Rerun on the decision 0020 crosswalk (18 Dec 2026)
+
+Pending expert review. This rerun is steps e01, e03 and e04 (single and all; main, `sens_central`, `sens_reported_range` and `sens_no94`), e05 (main) and e06 (rerun on 19 Dec 2026). Nothing was fetched: e02 and e03a were not rerun. The 3 Dec outputs are kept in `d12_era_all/_before_0020_2026-12-18/`.
+
+**What changed in the inputs.** Two things changed, not one.
+
+1. **The 0020 crosswalk.**
+   - Mulch codes `b27*` moved from C2.1 to C2.2.
+   - Green manure in a bundle with mulch or tillage counts under C2.2 only. About 104 rows, 54 groups and 10 studies are affected (A1's count). Their `practice_note` says so.
+2. **The thresholds pin.** Step 3 reads `data/crop_thresholds_inputs.csv` at cc4a-evidence `main`. That was `0344cc4` on 3 Dec and `a4936bd` on 18 Dec. In between, the sorghum heat tiers (32.5 / 34.75 / 37 °C) and the pearl millet heat tiers (36 / 39.5 / 43 °C, decision 0009, section 5) were released on 9 Dec. This moved 75 heat tiers, all sorghum (44) or pearl millet (31). 69 went to a lower tier (36 moderate to none), 5 became unclassified and 1 went from unclassified to none.
+   - Normal seasons: 235 to 267 (date-stable).
+   - Date-stable seasons: 736 to 732.
+   - Maize and every other crop are unchanged.
+
+**What did not change.** These tiers are still the 0009 cut-offs: drought by rain ratio, heat by day counts. They are not the 0014 loss bands. Re-tiering ERA on 0014 is a separate step and has not been done.
+
+**Comparisons (group × season rows / groups / studies).**
+- C2.1: 2,233 / 1,084 / 128 before, 747 / 387 / 41 after.
+- C2.2: 2,485 / 1,266 / 117 before, 3,971 / 1,963 / 186 after.
+
+**Within-trial `m`, main run: unchanged.** There are still 17 rows from 7 practice × trial combinations. Balaka C2.1 heat (−1.67) stays in C2.1, because its contrast is green manure.
+
+**`sens_central`.**
+- Embu maize drought (`m` 2.09) and Kachwekano sorghum drought (0.17) move from C2.1 to C2.2.
+- Bulindi C2.1 heat (−1.13) is gone.
+- Bulindi C2.2 heat goes from 0.09 to −0.04.
+- 35 estimable rows, down from 37.
+
+**Pooled, main run, single-season, maize.** 22 rows meet the study minimum, up from 16.
+
+| Practice × hazard (any tier) | 3 Dec: δ [95 % CI], studies stress vs normal | 18 Dec: δ [95 % CI], studies stress vs normal |
+|---|---|---|
+| C2.1 drought | −0.00 [−0.18, 0.18], 5 vs 28 | no cell (no stress study) |
+| C2.1 hot_dry | −0.07 [−0.65, 0.51], 3 vs 28 | no cell |
+| C2.1 heat | 0.05 [−0.10, 0.21], 15 vs 28 | 0.13 [−0.17, 0.43], 5 vs 15 |
+| C2.2 drought | −0.16 [−0.78, 0.45], 2 vs 20, not pooled | −0.05 [−0.31, 0.20], 6 vs 33 |
+| C2.2 heat | −0.09 [−0.27, 0.10], 16 vs 20 | −0.07 [−0.21, 0.07], 24 vs 33 |
+| C2.2 hot_dry | −0.56 [−1.04, −0.09], 6 vs 20 | −0.43 [−0.79, −0.07], 8 vs 33 |
+
+- C2.2 maize hot_dry is still the only maize row whose interval lies wholly below 0. Its implied `m` is −0.27.
+- In the `all` scope, C2.2 maize drought moves from −0.21 to −0.06, and the C2.1 maize drought cell is gone.
+
+**Coverage (main run).** There are 168 practice × commodity × hazard rows, down from 183. The cause is `data/applicability.csv` at main: C2.1 is not applicable to fruit and perennial tree crops (0020).
+
+| Hazard | measured | pooled | seasons_only | none |
+|---|---|---|---|---|
+| drought | 0 | 3 | 9 | 156 |
+| heat | 3 | 2 | 18 | 145 |
+| hot_dry | 1 | 1 | 9 | 157 |
+
+- Measured: C2.1, C2.2 and C3.2 maize heat; C2.2 maize hot_dry. These are as before.
+- Pooled:
+  - C2.2 maize drought;
+  - C2.2 rice drought;
+  - C3.2 maize drought;
+  - C2.2 pearl millet heat;
+  - C2.2 sorghum heat;
+  - C2.2 sorghum hot_dry.
+- C2.1 maize drought and C2.1 maize hot_dry are no longer pooled.
+
+**Search log (e06, rerun 19 Dec 2026).** `search_log_era.csv` has 124 rows (62 cells × 2 hazards), down from 126; the C2.1 applicability change removed one cell.
+- drought: 1 evidence, 9 partial, 52 searched_no_evidence (was 1 / 11 / 51).
+- heat: 3 evidence, 7 partial, 52 searched_no_evidence (was 3 / 8 / 52).
+
+**Not yet done.** The C2.1 estimates are not split into C2.1a and C2.1b. The green-manure share of the pooled C2.2 cells has no column yet. Both come with the split (Pete, 18 Dec 2026: "Split and re-estimate (Recommended)", "Add with the split (Recommended)").
 
 ## References
 
