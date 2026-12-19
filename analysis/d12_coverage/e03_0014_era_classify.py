@@ -29,9 +29,9 @@ commit recorded in `loss_functions_commit`:
   components reach 10 %, else the one that does, else the larger one, flagged class_by_larger).
   A heat-class season with rain above ccw_rain_high_mm is "excess".
 
-THE HEAT POINT (a method point, not settled here; Pete, "Drought now, heat later"): drought tiers are
-loss-defined for every crop on main, but heat under 0014 is ruled only for the D12 trials. This step
-uses each crop's own heat row on main where it has one and classes the other crops on drought only.
+Heat for crops with no heat row (Pete, 19 Dec 2026, via the orchestrator: "Drought only, marked
+(Recommended)"): those crops are classed on drought alone and carry heat_assessed = "no", so a
+"normal" label is not read as heat-free. Crops with a heat row carry heat_assessed = "yes".
 Sensitivity columns at the central window: class_drought_only (Ld alone, every crop) and the +/-1 SE
 offset check (both offsets moved together).
 
@@ -157,6 +157,7 @@ def classify_all(s, thr, rows, offs):
         out = {"season_key": r.season_key, "loss_row": key, "loss_row_proxy": key != r.crop,
                "heat_form": "" if hr is None else hr.form,
                "heat_estimate": hr is not None and hr.form in HEAT_FORMS,
+               "heat_assessed": "yes" if (hr is not None and hr.form in HEAT_FORMS) else "no",
                "heat_base_c": np.nan if hr is None else hr.metric_base_c,
                "ky": float(dr.param_central), "requirement_mm": t["ccw_rain_low_mm"],
                "plant_used_lo": lo.date(), "plant_used_hi": hi.date(), "plant_onset_narrowed": ons is not None,

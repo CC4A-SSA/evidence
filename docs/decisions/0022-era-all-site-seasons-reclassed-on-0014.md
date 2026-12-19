@@ -2,7 +2,10 @@
 
 **Status:** Draft, 19 Dec 2026. Pending expert review. Stream A3 wrote this for the orchestrator. Internal.
 
-Pete's ruling, 19 Dec 2026, relayed by the orchestrator: **"Re-class on 0014 first (Recommended)"**. The option read: re-class all 1,018 site-seasons by predicted loss, then share. Pete's earlier ruling on heat, also relayed: "Drought now, heat later". The orchestrator's instructions: drought tiers are loss-defined for every crop on main (`c343bb8`); heat under 0014 is ruled only for the D12 trials, so this record says how heat is classed for the all-ERA run and flags it as a method point (Open point 1). It does not settle it.
+Two rulings by Pete, relayed by the orchestrator:
+
+- 19 Dec 2026, on the re-class: **"Re-class on 0014 first (Recommended)"**. The option read: re-class all 1,018 site-seasons by predicted loss, then share. Pete's earlier ruling on heat, also relayed: "Drought now, heat later".
+- 19 Dec 2026, on heat for the ten crops with no heat loss function: **"Drought only, marked (Recommended)"**. The option read: as A3 ran it, those ten crops are classed on drought alone, and their seasons carry a "heat not assessed" mark so that a "normal" label is not read as heat-free. This stays consistent with decision 0014, and no old labels return. This closes the heat point (Open point 1).
 
 ## Context
 
@@ -17,7 +20,7 @@ A new step, `analysis/d12_coverage/e03_0014_era_classify.py`, classes every ERA 
 3. **Heat loss.** Each crop's own heat row at main:
    - `exp_dd`: Lh = 1 − exp(−k DD);
    - `exp_dd_two_slope` (groundnut): Lh = 1 − exp(−(k1 min(DD, 300) + k2 max(DD − 300, 0)));
-   - `none` or `deferred_*`: no heat estimate.
+   - `none` or `deferred_*`: no heat estimate. The season is classed on drought alone and carries `heat_assessed` = "no" (Pete, 19 Dec 2026: "Drought only, marked"). Seasons of crops with a heat row carry "yes".
 
    DD is single-sine degree days (Baskerville and Emin 1969) above the row's base, from CHIRTS-ERA5 (Verdin et al. 2020; Climate Hazards Center 2025). Tmax is corrected by its 0010 offset and Tmin by its 0027 offset. The degree-day basis for maize follows Lobell et al. (2011), and the nonlinear heat response follows Schlenker and Roberts (2009).
 
@@ -70,10 +73,11 @@ Pending expert review. There are 1,018 site-seasons, 706 of them date-stable.
 
 ## Open
 
-1. **Heat for the all-ERA run (method point, not settled).** The main run uses each crop's heat row on main, so six crops have a heat estimate: maize, sorghum, pearl millet, pigeon pea, rice and groundnut. The other ten ERA crops are classed on drought only. The options for Pete:
-   - (a) as run;
-   - (b) keep the 0009 day-count heat tier for crops with no heat row, beside the 0014 drought loss (this mixes a loss band with a day count);
-   - (c) drought only for every crop until heat under 0014 is ruled beyond D12 (`class_drought_only`; 153 date-stable seasons change).
+1. **Heat for the all-ERA run: closed 19 Dec 2026.** Six crops have a heat estimate: maize, sorghum, pearl millet, pigeon pea, rice and groundnut. The other ten (banana, cassava, common bean, cowpea, potato, sesame, soybean, sweet potato, taro, yam) are classed on drought only. Pete ruled "Drought only, marked (Recommended)", so their 177 seasons carry `heat_assessed` = "no". The other options were:
+   - keeping the 0009 day-count heat tier for these crops;
+   - drought only for every crop (`class_drought_only` stays as a sensitivity column; 153 date-stable seasons would change).
+
+   Of the 177 seasons, 93 are normal, 12 drought and 72 unclassified. Heat for these crops waits on their own heat functions.
 2. **Cowpea and potato** have no `ccw_rain_low_mm` at main, so 50 cowpea seasons are unclassified. In the 0009 run they had a heat class from day counts.
 3. **Estimates.** e04 to e06 (decision 0012) still run on the 0009 classes. Moving them to the 0014 classes needs a ruling, and it would change the pooled cells in 0012.
 4. **No Sahel flag.** The D12 Sahel-box flag for maize heat (0018) needs calendar cells, and ERA points have none. It is not applied here.
