@@ -8,7 +8,7 @@
 
 On 18 Dec 2026 Pete also ruled that the yield-benefit table carries a `basis` column ("Add it (Recommended)", Decision point 3), on the aggregation of hazard results ("Area-weighted mean (Recommended)", Decision point 8) and on cells that straddle an admin boundary ("Split by coverage (Recommended)", Decision point 9). He also ruled that C2.1 is living cover only and that mulch stays in C2.2 ("Two living sub-practices (Recommended)"); stream A1 makes that change in the tables, and the bundle rule in point 4 reads accordingly. Pete also accepted decision 0014 ("Accept and update table (Recommended)"), which settles Open point 5; stream B updates the 0014 record and its table.
 
-Everything else below is proposed and **Pending expert review**. The `basis` column is built; nothing else is. Open points 6 and 7 are still open; 1 to 5 are settled. It builds on evidence decisions 0004 (normal-season baseline), 0008 and 0012 (season classes for trials), 0014 (loss-defined tiers), hazard-pipeline decision 0005 (working grid), and the split in `cc4adapt/code/common/adaptation_split.R`.
+Everything else below is proposed and **Pending expert review**. The `basis` column is built; nothing else is. Open point 7 is still open; 1 to 5 are settled, and 6 is ruled in outline (draft decision 0021 holds the details). It builds on evidence decisions 0004 (normal-season baseline), 0008 and 0012 (season classes for trials), 0014 (loss-defined tiers), hazard-pipeline decision 0005 (working grid), and the split in `cc4adapt/code/common/adaptation_split.R`.
 
 ## Context
 
@@ -119,7 +119,7 @@ Question put to Pete on 18 Dec 2026: "A grid cell that straddles a boundary (GAU
 3. **Hazard decision 0005 mentioned a "0.05° MapSPAM 2020 grid". Resolved on 18 Dec 2026.** MapSPAM 2020 is on a 5 arc-minute grid. The hazard pipeline confirmed this and corrected its decision 0005 (cc4a-hazards, commit `fc84e56`). No action left here.
 4. **Admin assignment. Ruled on 18 Dec 2026:** split by coverage (Decision point 9).
 5. **Decision 0014 accepted on 18 Dec 2026** (Pete: "Accept and update table (Recommended)"). The 10 % floor that defines "normal" is now fixed with its bands; if the bands are changed later, the floor moves with them. Stream B makes the change to the 0014 record and its table; this record only follows it.
-6. **Cells where the gain is capped by attainable yield.** The cap uses GAEZ v4 (CC BY-NC-SA). Whether a cap is kept, and from which source, is not decided here.
+6. **Cells where the gain exceeds attainable yield.** Pete ruled on 18 Dec 2026: central run uncapped, cells flagged, a cap only as a sensitivity run ("Uncapped, flag, test cap (Recommended)"), and on 19 Dec 2026 that the flag is the 95th percentile of rainfed MapSPAM yield per crop and zone for every crop, with Gerber attainable yield only as the sensitivity cap for its ten crops ("Zone 95th for all crops (Recommended)"). GAEZ v4 (CC BY-NC-SA) is not used. Sources, test results and open points are in draft decision 0021, Pending expert review.
 7. **Does `(1 − E[L])` apply to a pooled gain?** The factor of point 4 is written for a normal-season gain. A pooled effect mixes normal and stress seasons, so applying the factor to it may or may not be right. Put to Pete on 18 Dec 2026; he asked for more research, with the adaptation streams. Not ruled; the adaptation streams are researching it. Pending expert review.
 
 ## References
