@@ -158,13 +158,20 @@ def paired_seasons(have_keys):
     m["lte_id"] = m["Code"]
     m["trial_id"] = "ERA-" + m["Code"] + "-" + m["site"].astype(str)
     m["practice_note"] = "ERA 2026.1 " + m["bundle"].fillna("").map(lambda b: f"bundle with {b}" if b else "single practice")
-    gm = m["practice_id"].eq("C2.2") & m["bundle"].fillna("").str.split("-").map(
-        lambda cs: any(c.split(".")[0] in ("b11", "b12") for c in cs))
+    gm = m["gm_bundle"].fillna(False).astype(bool)  # set in e01 from the ERA codes (decision 0020 point 5)
     m.loc[gm, "practice_note"] += "; " + E.C22_GREEN_MANURE_NOTE
     m["treatment"], m["control"] = m["T_descrip"], m["C_descrip"]
     m["season_label"] = m["season"]
     m["yield_t"], m["yield_c"] = m["treatment_yield"], m["control_yield"]
-    return m
+    return with_c21_split(m)
+
+
+def with_c21_split(m):
+    """Add C2.1a / C2.1b copies of C2.1 rows (practice_id = sub-practice, group_id suffixed), decision 0020."""
+    sp = m[m["practice_id"].eq("C2.1") & m["sub_practice"].isin(E.C21_SPLIT)].copy()
+    sp["practice_id"] = sp["sub_practice"]
+    sp["group_id"] = sp["group_id"] + "-" + sp["sub_practice"]
+    return pd.concat([m, sp], ignore_index=True)
 
 
 def run_s04(folder, t, p):

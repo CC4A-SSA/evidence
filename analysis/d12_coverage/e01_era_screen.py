@@ -79,13 +79,27 @@ def d12_exclusions():
     return {(a, b) for a, b in zip(lte["Code"], lte["Site.ID"])}
 
 
+def sub_practice(codes):
+    """C2.1 sub-practice from the row's green-manure codes (decision 0020, config_era_all.C21_SUB_PRACTICE):
+    C2.1a, C2.1b, "both" when a comparison carries codes of each, or "unclear" for a C2.1 code outside
+    C21_SUB_PRACTICE (the register's levels; A1, 19 Dec 2026). Pending expert review."""
+    subs = {E.C21_SUB_PRACTICE.get(c, "unclear") for c in codes & E.PRACTICE_CODES["C2.1"]}
+    if "unclear" in subs:
+        return "unclear"
+    return "both" if len(subs) > 1 else subs.pop()
+
+
 def screen(d, dataset):
     rows = []
     for i, r in enumerate(d.itertuples(index=False)):
         hit, codes = practices(getattr(r, "plist"))
         for p in hit:
-            rows.append((i, p, sorted(codes - E.PRACTICE_CODES[p])))
-    s = pd.DataFrame(rows, columns=["row", "practice_id", "other_codes"])
+            # gm_bundle: a C2.2 row whose contrast also carries green manure (b11*, b12*), counted under C2.2
+            # only (decision 0020 point 5; Pete, 18 Dec 2026, "C2.2 only, flagged (Recommended)").
+            rows.append((i, p, sorted(codes - E.PRACTICE_CODES[p]),
+                         sub_practice(codes) if p == "C2.1" else "",
+                         p == "C2.2" and bool(codes & E.PRACTICE_CODES["C2.1"])))
+    s = pd.DataFrame(rows, columns=["row", "practice_id", "other_codes", "sub_practice", "gm_bundle"])
     s = s.join(d.reset_index(drop=True), on="row")
     s["dataset"] = dataset
     s["bundle"] = s["other_codes"].map(lambda v: "-".join(v))
@@ -246,7 +260,7 @@ def main():
              "cycle_implausible", "cycle_default", "cycle_reported_days", "myear_after_planting",
              "multi_year_average", "date_year_conflict", "pre1981"]
     keep = ["dataset", "Index", "Code", "Country", "Site.ID", "Latitude", "Longitude", "practice_id", "bundle",
-            "PrName", "Product", "commodity", "M.Year", *DATES, "plant_lo", "plant_hi", "h_lo", "h_hi",
+            "sub_practice", "gm_bundle", "PrName", "Product", "commodity", "M.Year", *DATES, "plant_lo", "plant_hi", "h_lo", "h_hi",
             "c25", "c50", "c75", "Rep", "MeanT", "MeanC", "yi", "T.Descrip", "C.Descrip", "plist", "base.list",
             *flags, "irrigated_no_drought", "reason", "usable"]
     E.OUT.mkdir(parents=True, exist_ok=True)
@@ -266,7 +280,7 @@ def main():
     g = u.groupby(["group_id", "season"]).agg(
         Code=("Code", "first"), Country=("Country", "first"), site=("Site.ID", "first"), lat=("lat", "first"),
         lon=("lon", "first"), practice_id=("practice_id", "first"), bundle=("bundle", "first"),
-        commodity=("commodity", "first"), plant_lo=("plant_lo", "min"), plant_hi=("plant_hi", "max"),
+        sub_practice=("sub_practice", "first"), gm_bundle=("gm_bundle", "first"), commodity=("commodity", "first"), plant_lo=("plant_lo", "min"), plant_hi=("plant_hi", "max"),
         h_lo=("h_lo", "min"), h_hi=("h_hi", "max"), n_imputed=("harvest_imputed", "sum"),
         c25=("c25", "first"), c50=("c50", "first"), c75=("c75", "first"),
         date_source=("date_source", lambda v: "+".join(sorted(set(v)))),

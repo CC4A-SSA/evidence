@@ -176,7 +176,40 @@ Pending expert review. This rerun is steps e01, e03 and e04 (single and all; mai
 - drought: 1 evidence, 9 partial, 52 searched_no_evidence (was 1 / 11 / 51).
 - heat: 3 evidence, 7 partial, 52 searched_no_evidence (was 3 / 8 / 52).
 
-**Not yet done.** The C2.1 estimates are not split into C2.1a and C2.1b. The green-manure share of the pooled C2.2 cells has no column yet. Both come with the split (Pete, 18 Dec 2026: "Split and re-estimate (Recommended)", "Add with the split (Recommended)").
+**Not yet done at that point.** The C2.1 split and the green-manure column were added on 19 Dec 2026; see the next section.
+
+### C2.1 split and green-manure flag (19 Dec 2026)
+
+Pending expert review. Pete, 18 Dec 2026: "Split and re-estimate (Recommended)" and "Add with the split (Recommended)". The sub-practice names follow the register (A1, 19 Dec 2026). Steps e01, e03 and e04 (single and all; main, `sens_central`, `sens_reported_range`, `sens_no94`), e05 and e06 were rerun. Nothing was fetched. The 18 Dec outputs are kept in `d12_era_all/_before_c21split_2026-12-19/`.
+
+**What was added.**
+- `sub_practice` (e01): C2.1a for off-season rotation (`b11.1`, `b12.1`); C2.1b for in-season relay or undersown cover (`b11.2`, `b11.3`, `b12.2`, `b12.3`); "both" when a C2.1 row has codes from each; "unclear" for a C2.1 code outside the register map. It is blank on non-C2.1 rows.
+- `gm_bundle` (e01): a C2.2 row that also carries a C2.1 code (green manure counted under C2.2, decision 0020). The `practice_note` text is now derived from this flag. It flags the same 148 comparison rows as the old note rule.
+- In e03 and e04, C2.1 rows with sub-practice C2.1a or C2.1b are copied once more under that id. The C2.1 rows themselves stay, so C2.1 totals are unchanged.
+- e04 adds `gm_bundle_share`: the share of rows in the cell flagged `gm_bundle`, with the same denominator as `bundle_share`.
+
+**Rows by sub-practice.** C2.1a: 350 comparison rows, 251 groups, 26 studies. C2.1b: 397 rows, 136 groups, 17 studies. No row is "both" or "unclear".
+
+**Nothing else moved.** All 116 earlier pooled rows (single), the trial estimates, the coverage table (504 rows) and the search log (124 rows) are identical to 18 Dec. e05 and e06 select on exact practice ids, so C2.1a and C2.1b do not enter coverage or the search log.
+
+**Within-trial `m`.** The one C2.1 trial estimate (Balaka maize heat, `m` −1.67, main and `sens_central`) is C2.1b.
+
+**Pooled, main run, maize heat (any tier).** Only maize heat meets the study minimum for either sub-practice.
+
+| Cell | single: δ [95 % CI], studies stress vs normal | all: δ [95 % CI], studies stress vs normal |
+|---|---|---|
+| C2.1 (both) | 0.13 [−0.17, 0.43], 5 vs 15 | 0.07 [−0.11, 0.24], 9 vs 19 |
+| C2.1a | 0.19 [−0.36, 0.74], 3 vs 9 | 0.14 [−0.13, 0.41], 5 vs 11 |
+| C2.1b | 0.10 [−0.38, 0.58], 2 vs 6, not pooled | 0.02 [−0.23, 0.26], 4 vs 9 |
+
+- No interval excludes 0. The split does not show a difference between the two sub-practices.
+- Sorghum and pearl millet cells exist for C2.1a and C2.1b but have one or two studies each and are not pooled.
+
+**Green-manure share of the pooled C2.2 cells (any tier, single / all).**
+- Maize drought 0.08 / 0.08.
+- Maize heat 0.06 / 0.05.
+- Maize hot_dry 0.09 / 0.07.
+- Rice, sorghum and pearl millet cells: 0.
 
 ## References
 

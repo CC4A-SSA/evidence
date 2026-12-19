@@ -130,6 +130,11 @@ def main(scope="single", run=""):
     d["w"] = d["reps"].fillna(2).clip(lower=1) / 2
     d.to_csv(folder / f"pooled_input_{scope}.csv", index=False)
 
+    # C2.1a / C2.1b rows beside C2.1 (decision 0020); "both" comparisons stay in C2.1 only.
+    sp = d[d["practice_id"].eq("C2.1") & d["sub_practice"].isin(E.C21_SPLIT)].copy()
+    sp["practice_id"] = sp["sub_practice"]
+    d = pd.concat([d, sp], ignore_index=True)
+
     rows = []
     for (pid, crop), cg in d.groupby(["practice_id", "commodity"]):
         for hz, lev in LEVELS.items():
@@ -176,6 +181,7 @@ def main(scope="single", run=""):
                         "m_implied_low": implied_m(lo, lc), "m_implied_high": implied_m(hi, lc),
                         "pooled": bool(ok and n_st >= E.POOL_MIN_STUDIES), "model": "wls_study_fixed_effects_cr1",
                         "bundle_share": float((sw["bundle"].fillna("") != "").mean()),
+                        "gm_bundle_share": float(sw["gm_bundle"].fillna(False).astype(bool).mean()),
                     })
                     continue
                 if spec == "any":
@@ -211,6 +217,7 @@ def main(scope="single", run=""):
                         "pooled": bool(pooled), "model": "reml_study_random_intercept",
                         "tau2_study": tau2, "sigma2_resid": s2,
                         "bundle_share": float((sub["bundle"].fillna("") != "").mean()),
+                        "gm_bundle_share": float(sub["gm_bundle"].fillna(False).astype(bool).mean()),
                     })
     out = pd.DataFrame(rows)
     out.to_csv(folder / f"pooled_estimates_{scope}.csv", index=False)

@@ -62,10 +62,12 @@ PRACTICE_CODES = {
 }
 
 # C2.1 sub-practices (decision 0020): ERA green manure "in time" is off-season rotation cover (C2.1a);
-# relay and "in space" green manure are in-season cover (C2.1b). Recorded here; the estimates are not
-# yet split by sub-practice.
+# relay and "in space" green manure are in-season cover (C2.1b). Pete, 18 Dec 2026, "Split and re-estimate
+# (Recommended)": e03 and e04 add C2.1a and C2.1b rows (practice_id = the sub-practice) beside the C2.1 rows;
+# comparisons carrying both kinds ("both") count only under C2.1. Pending expert review.
 C21_SUB_PRACTICE = {"b11.1": "C2.1a", "b12.1": "C2.1a",
                     "b11.2": "C2.1b", "b11.3": "C2.1b", "b12.2": "C2.1b", "b12.3": "C2.1b"}
+C21_SPLIT = ("C2.1a", "C2.1b")
 TILLAGE = {"b38", "b39"}
 # Green manure (b11*, b12*) bundled with mulch or tillage counts under C2.2 only (e01 practices()).
 # Pete, 18 Dec 2026, "C2.2 only, flagged (Recommended)": the living-cover part cannot be separated from
