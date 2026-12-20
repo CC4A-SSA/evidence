@@ -24,6 +24,7 @@ Decision 0013 (9 Dec 2026): the maize-based heat rule may not be used for crops 
 ## Forms in build.py added by this stream
 
 - `exp_dd_two_slope` (15 Dec 2026, groundnut): `exp_dd` with a steeper second rate above a break (columns `metric_break`, `param2_*`).
+- `vpd_threshold` (21 Dec 2026, arabica coffee): two lines in growing-season mean VPD meeting at a threshold, VPD held at `valid_metric_max` (Kath et al. 2022; `analysis/arabica_heat/`, decision 0017 amendment of 21 Dec 2026).
 
 ## Forms not yet in build.py
 

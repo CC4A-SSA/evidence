@@ -1,6 +1,6 @@
 # 0017 Heat and drought tiers for perennial and multi-year crops
 
-**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). Amended 16 Dec (coffee heat), 17 Dec 2026 (sugarcane heat tiers, "Same rule (Recommended)") and 18 Dec 2026 (sugarcane crop-years above the valid range, "Same as other crops (Recommended)"). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
+**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). Amended 16 Dec (coffee heat), 17 Dec 2026 (sugarcane heat tiers, "Same rule (Recommended)") 18 Dec 2026 (sugarcane crop-years above the valid range, "Same as other crops (Recommended)") and 21 Dec 2026 (arabica heat function offered, flagged: "Offer now, flagged"). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
 
 ## Rulings (Pete, 16 Dec 2026)
 
@@ -183,10 +183,40 @@ The question card put this as "the highest tier the function reaches, flagged as
 
 The hazard pipeline already flags these crop-years as above the maximum and keeps their degree days. Its perennials stage tiers them by the same edges, with no tier cut at 2,200.
 
+## Amendment, 21 Dec 2026: arabica heat function offered, flagged
+
+Pending expert review.
+
+**Ruling.** The orchestrator put a card to Pete: "Arabica heat function is built (Kath VPD threshold, TerraClimate level + pipeline change). It holds at 6 of 7 sites up to +2 °C; not Mbimba. Loss at +2 °C: 0.11 (Lyamungu) to 0.39 (Jimma). Offer it to the loss tables now?" The option note he saw: "Goes into the loss tables for 6 sites up to +2 °C, marked 'Pending expert review', lower bound beyond +2 °C, nothing for Mbimba." His answer, 21 Dec 2026: "Offer now, flagged". This supersedes the amendment of 16 Dec 2026 ("Wait for models") for arabica heat only. Robusta heat stays `deferred_perennial`.
+
+**Where it comes from.** The crop-model session built it as the empirical variant Pete chose on 20 Dec 2026 (cc4a-crop-models decision 0002, commit 44d7bab). It is a field relationship applied at site weather, not a crop model. Kath et al. (2022) fitted a threshold of 0.82 kPa in growing-season mean VPD to national FAO yields. The slopes were read by eye from Fig. 2 of the authors' preprint; the published text was not read. The site VPD level is TerraClimate v1.1 (Abatzoglou et al. 2018), the product the threshold was fitted on, and the change under warming comes from the pipeline (corrected CHIRTS-ERA5 with a NASA POWER dewpoint), at constant relative humidity.
+
+**What was entered.**
+
+- `data/loss_functions.csv`, `coffee_arabica` heat: form `vpd_threshold`, a new form. Relative yield = 1 − 1.1 × (VPD − 0.82) below 0.82 kPa and 1 − 4.6 × (VPD − 0.82) from 0.82 to 0.94 kPa, against the yield at the threshold. VPD above 0.94 kPa, where the paper's data end, is held at 0.94. Low, central and high are equal: the slopes are figure readings with no stated range (good to perhaps ±20 %). Basis own, confidence low, Pending expert review.
+- `data/definitions.csv`: the `vpd_threshold` level of `loss_form`. `build.py` evaluates the form in `loss_at`, checks its break and second slope as for `exp_dd_two_slope`, and never falls back to the general heat bands, which are in degree days.
+- Evidence E-2016 (Kath et al. 2022, source S-KATH2022) and E-2017 (the crop-model session's application at six sites, source S-CC4A-MDEC0002). Sources S-KATH2022, S-ABATZOGLOU2018 and S-CC4A-MDEC0002, with licence rows for the two published ones.
+- The offer rows, copied unchanged: `analysis/arabica_heat/heat_offer_rows.csv`, with a README.
+
+**Sites and losses.** Six sites: Jimma, Awada, Ruiru, Buginyanya, Rubona and Lyamungu. Loss at +1 / +2 °C, against today's mean yield: Jimma 20 / 39 %, Awada 12 / 29 %, Ruiru 6 / 18 %, Buginyanya 8 / 21 %, Rubona 7 / 20 %, Lyamungu 5 / 11 %. Nothing for Mbimba: its baseline is above 0.94 kPa in 83 % of seasons.
+
+**Range.**
+
+- Ruled: valid up to +2 °C at all six sites. Beyond +2 °C the loss is a lower bound.
+- The crop-model session's offer file marks +3 °C valid at Ruiru, Buginyanya, Rubona and Lyamungu, where under a third of seasons pass 0.94 kPa. That is its judgement and is not ruled. The file is kept as it is; the loss row states the ruled range.
+
+**Caveats.** Empirical, not a crop model. Slopes read from the preprint figure. Threshold fitted on TerraClimate v1.0, level here from v1.1, so Jimma (0.814 kPa) counts as on the threshold. A national, production-weighted curve applied at single points. Uganda and Rwanda are not in the paper; their sites use the calendar year.
+
+**Not done.**
+
+- No heat tiers yet. Coffee has no heat thresholds or tier bands, so the row has no `hazard_loss` rows and `build.py --check` lists it under `loss_functions_without_tier_rows`. Loss-defined tiers (option 2) need the pipeline's VPD per season at each coffee cell, and are a separate ruling.
+- Arabica drought is not offered. Its row stays `deferred_perennial`, with the interim percentile drought tiers.
+
 ## References
 
 All DOIs checked on Crossref on 16 Dec 2026; title and first author matched. "Read" is what stream B or its research agents read. Works already in the evidence register are cited by their E-number in the tables above and are not repeated here unless used beyond that.
 
+- Abatzoglou JT, Dobrowski SZ, Parks SA, Hegewisch KC (2018). TerraClimate, a high-resolution global dataset of monthly climate and climatic water balance from 1958–2015. *Scientific Data* 5: 170191. <https://doi.org/10.1038/sdata.2017.191> Checked on Crossref on 21 Dec 2026; licence CC BY 4.0. Used for the 21 Dec amendment (TerraClimate v1.1 data, CC BY 4.0, Zenodo doi:10.5281/zenodo.23961197). Read: via cc4a-crop-models decision 0002.
 - Abdulai I, Vaast P, Hoffmann MP, Asare R, Jassogne L, Van Asten P and others (2017, issue 2018). Cocoa agroforestry is less resilient to sub-optimal and extreme climate than cocoa in full sun. *Global Change Biology* 24: 273–286. <https://doi.org/10.1111/gcb.13885> Read: abstract.
 - Albright AL, Berkoh-Oforiwaa R, Huybers P (2026). Rainfall extremes drive cocoa yield losses across the tropics. *PNAS* 123: e2606123123. <https://doi.org/10.1073/pnas.2606123123> Read: via cc4a-hazards 0014 (full text there).
 - Ali FM (1969). Effects of rainfall on yield of cocoa in Ghana. *Experimental Agriculture* 5: 209–213. <https://doi.org/10.1017/S0014479700004452> Read: abstract.
@@ -199,7 +229,7 @@ All DOIs checked on Crossref on 16 Dec 2026; title and first author matched. "Re
 - Esparza G, DeJong TM, Weinbaum SA, Klein I (2001). Effects of irrigation deprivation during the harvest period on yield determinants in mature almond trees. *Tree Physiology* 21: 1073–1079. <https://doi.org/10.1093/treephys/21.14.1073> Read: abstract.
 - Fereres E, Soriano MA (2006, issue 2007). Deficit irrigation for reducing agricultural water use. *Journal of Experimental Botany* 58: 147–159. <https://doi.org/10.1093/jxb/erl165> Read: abstract.
 - Kath J, Byrareddy VM, Craparo A, Nguyen-Huy T, Mushtaq S, Cao L and others (2020). Not so robust: robusta coffee production is highly sensitive to temperature. *Global Change Biology* 26: 3677–3688. <https://doi.org/10.1111/gcb.15097> Read: abstract.
-- Kath J, Craparo A, Fong Y, Byrareddy V, Davis AP, King R and others (2022). Vapour pressure deficit determines critical thresholds for global coffee production under climate change. *Nature Food* 3: 871–880. <https://doi.org/10.1038/s43016-022-00614-8> Read: abstract; preprint via cc4a-hazards.
+- Kath J, Craparo A, Fong Y, Byrareddy V, Davis AP, King R and others (2022). Vapour pressure deficit determines critical thresholds for global coffee production under climate change. *Nature Food* 3: 871–880. <https://doi.org/10.1038/s43016-022-00614-8> Read: abstract; preprint via cc4a-hazards. Checked again on Crossref on 21 Dec 2026 (authors, title, volume 3, issue 10, pages 871–880). For the 21 Dec amendment: Supplementary Information and the authors' preprint read by the crop-model session (cc4a-crop-models decision 0002); the published main text was not read.
 - Lan L, Mushtaq S, Wang Q, Barlis A, Deniau A, Byrareddy VM and others (2024). Are Vietnamese coffee farmers willing to pay for weather index insurance? *International Journal of Disaster Risk Reduction* 100: 104185. <https://doi.org/10.1016/j.ijdrr.2023.104185> Read: abstract.
 - Morel AC, Demissie S, Gonfa T, Mehrabi Z, Rifai S, Hirons MA and others (2024). Landscape and management influences on smallholder agroforestry yields show shifts during a climate shock. *Agriculture, Ecosystems & Environment* 366: 108930. <https://doi.org/10.1016/j.agee.2024.108930> Read: abstract.
 - Nixon DJ, Burgess PJ, Sanga BNK, Carr MKV (2001). A comparison of the responses of mature and young clonal tea to drought. *Experimental Agriculture* 37: 391–402. <https://doi.org/10.1017/S001447970100309X> Read: abstract.
