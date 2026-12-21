@@ -1,6 +1,6 @@
 # 0017 Heat and drought tiers for perennial and multi-year crops
 
-**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). Amended 16 Dec (coffee heat), 17 Dec 2026 (sugarcane heat tiers, "Same rule (Recommended)") 18 Dec 2026 (sugarcane crop-years above the valid range, "Same as other crops (Recommended)") and 21 Dec 2026 (arabica heat function offered, flagged: "Offer now, flagged"). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
+**Status:** Accepted as working defaults, 16 Dec 2026 (Pete's rulings below, typed in the orchestrator session and relayed by it). Amended 16 Dec (coffee heat), 17 Dec 2026 (sugarcane heat tiers, "Same rule (Recommended)") 18 Dec 2026 (sugarcane crop-years above the valid range, "Same as other crops (Recommended)") and 21 Dec 2026 (arabica heat function offered, flagged: "Offer now, flagged"; its valid range then set by a VPD rule: "Adopt VPD rule, flagged (Recommended)"). **Pending expert review.** Proposed the same day by stream B, after Pete asked: "set thresholds - this may require more research on how to set them for a perennial crop and an overal strategy for such crops include coffee, tea, cocoa".
 
 ## Rulings (Pete, 16 Dec 2026)
 
@@ -189,7 +189,7 @@ Pending expert review.
 
 **Ruling.** The orchestrator put a card to Pete: "Arabica heat function is built (Kath VPD threshold, TerraClimate level + pipeline change). It holds at 6 of 7 sites up to +2 °C; not Mbimba. Loss at +2 °C: 0.11 (Lyamungu) to 0.39 (Jimma). Offer it to the loss tables now?" The option note he saw: "Goes into the loss tables for 6 sites up to +2 °C, marked 'Pending expert review', lower bound beyond +2 °C, nothing for Mbimba." His answer, 21 Dec 2026: "Offer now, flagged". This supersedes the amendment of 16 Dec 2026 ("Wait for models") for arabica heat only. Robusta heat stays `deferred_perennial`.
 
-**Where it comes from.** The crop-model session built it as the empirical variant Pete chose on 20 Dec 2026 (cc4a-crop-models decision 0002, commit 44d7bab). It is a field relationship applied at site weather, not a crop model. Kath et al. (2022) fitted a threshold of 0.82 kPa in growing-season mean VPD to national FAO yields. The slopes were read by eye from Fig. 2 of the authors' preprint; the published text was not read. The site VPD level is TerraClimate v1.1 (Abatzoglou et al. 2018), the product the threshold was fitted on, and the change under warming comes from the pipeline (corrected CHIRTS-ERA5 with a NASA POWER dewpoint), at constant relative humidity.
+**Where it comes from.** The crop-model session built it as the empirical variant Pete chose on 20 Dec 2026 (cc4a-crop-models decision 0002, commit 44d7bab; range updated at 0be3724). It is a field relationship applied at site weather, not a crop model. Kath et al. (2022) fitted a threshold of 0.82 kPa in growing-season mean VPD to national FAO yields. The slopes were read by eye from Fig. 2 of the authors' preprint; the published text was not read. The site VPD level is TerraClimate v1.1 (Abatzoglou et al. 2018), the product the threshold was fitted on, and the change under warming comes from the pipeline (corrected CHIRTS-ERA5 with a NASA POWER dewpoint), at constant relative humidity.
 
 **What was entered.**
 
@@ -200,10 +200,7 @@ Pending expert review.
 
 **Sites and losses.** Six sites: Jimma, Awada, Ruiru, Buginyanya, Rubona and Lyamungu. Loss at +1 / +2 °C, against today's mean yield: Jimma 20 / 39 %, Awada 12 / 29 %, Ruiru 6 / 18 %, Buginyanya 8 / 21 %, Rubona 7 / 20 %, Lyamungu 5 / 11 %. Nothing for Mbimba: its baseline is above 0.94 kPa in 83 % of seasons.
 
-**Range.**
-
-- Ruled: valid up to +2 °C at all six sites. Beyond +2 °C the loss is a lower bound.
-- The crop-model session's offer file marks +3 °C valid at Ruiru, Buginyanya, Rubona and Lyamungu, where under a third of seasons pass 0.94 kPa. That is its judgement and is not ruled. The file is kept as it is; the loss row states the ruled range.
+**Range.** First ruled as valid up to +2 °C at all six sites, with a lower bound beyond. Replaced the same day by the VPD rule; see the next amendment.
 
 **Caveats.** Empirical, not a crop model. Slopes read from the preprint figure. Threshold fitted on TerraClimate v1.0, level here from v1.1, so Jimma (0.814 kPa) counts as on the threshold. A national, production-weighted curve applied at single points. Uganda and Rwanda are not in the paper; their sites use the calendar year.
 
@@ -211,6 +208,24 @@ Pending expert review.
 
 - No heat tiers yet. Coffee has no heat thresholds or tier bands, so the row has no `hazard_loss` rows and `build.py --check` lists it under `loss_functions_without_tier_rows`. Loss-defined tiers (option 2) need the pipeline's VPD per season at each coffee cell, and are a separate ruling.
 - Arabica drought is not offered. Its row stays `deferred_perennial`, with the interim percentile drought tiers.
+
+## Amendment, 21 Dec 2026: arabica heat valid range set by a VPD rule
+
+Pending expert review.
+
+**Ruling.** After the function was entered, the orchestrator put a card to Pete: "M's VPD rule ("valid while under a third of seasons exceed 0.94 kPa") matches the judged ranges at 4 sites; Jimma comes out +1.5 °C (one season short of +2), Lyamungu +5 °C, Mbimba out. Mappable once H's AgERA5 VPD exists. Use it as the arabica valid range?" The option note he saw: "One rule that maps across Africa; 'Pending expert review'. Table moves from +2 °C to per-place limits once gridded VPD exists; until then site rows follow the rule." His answer, 21 Dec 2026: "Adopt VPD rule, flagged (Recommended)". This replaces the +2 °C range of the amendment above and settles the crop-model session's +3 °C judgement at four sites.
+
+**The rule**, as the crop-model session words it (cc4a-crop-models decision 0002, commit 0be3724): valid while under a third of growing seasons (this and last season averaged, 1991–2020) have VPD above 0.94 kPa, where the paper's data end; beyond that a lower bound (VPD held at 0.94 kPa). The crop-model session tested five rules fixed before looking; this one (its R1) gives the ranges it had judged by hand at four sites.
+
+**At the six sites:** Jimma +1.5 °C (at +2 °C exactly 10 of 30 seasons pass 0.94 kPa, a third, not under it), Awada +2, Ruiru, Buginyanya and Rubona +3, Lyamungu +5. Mbimba is out under every rule tested.
+
+**What changed.**
+
+- `data/loss_functions.csv`, `coffee_arabica` heat: `valid_basis` states the rule, the ruling and the site limits; the note's range sentence now points to the rule. Form, parameters and `valid_metric_max` (0.94 kPa) are unchanged.
+- Evidence E-2017: the finding states the rule and the site limits; the locator and source S-CC4A-MDEC0002 point to commit 0be3724.
+- `analysis/arabica_heat/heat_offer_rows.csv`: replaced by the commit 0be3724 copy. Still 48 rows, no Mbimba, losses identical. Against the +2 °C hold, Jimma +2 °C becomes a lower bound, and Lyamungu +3 to +5 °C become valid.
+
+**Later.** Once the pipeline's gridded VPD exists, the same rule gives a limit for each place instead of each site. The VPD it maps should be on the same footing as the delta method used here.
 
 ## References
 

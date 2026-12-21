@@ -4,7 +4,7 @@ Pending expert review.
 
 ## Provenance
 
-- `heat_offer_rows.csv` is a byte-for-byte copy of `runs/arabica/heat_offer_rows.csv` in the repository cc4a-crop-models, commit 44d7bab (20 Dec 2026). SHA-256 c13a191737d8b36c524544e0d4442b592cd0c95b7c2219358926a837bf391b47.
+- `heat_offer_rows.csv` is a byte-for-byte copy of `runs/arabica/heat_offer_rows.csv` in the repository cc4a-crop-models, commit 0be3724 (21 Dec 2026). SHA-256 e5907381af600aefbbcb01d8d6545de79e1559d552f9ce563491a6a89b07851c. It replaces the copy from commit 44d7bab: the losses are unchanged, `valid_to_dT` now follows the VPD rule, three `range_flag` values change, and the rule heads every row's `note`.
 - It was written by `scripts/arabica_heat_empirical.py` in that repository. The method and the ruling are in its `docs/decisions/0002-arabica-empirical-heat.md`.
 - The file is kept as fetched, so it has LF line endings, not the CRLF of this repository's other CSV files. Do not edit it here.
 - In the tables it feeds the `coffee_arabica` heat row of `data/loss_functions.csv` (evidence E-2016 and E-2017; sources S-KATH2022 and S-CC4A-MDEC0002). See decision 0017, amendment of 21 Dec 2026.
@@ -29,10 +29,12 @@ Pending expert review.
 
 The function: relative yield = 1 − 1.1 × (VPD − 0.82) below 0.82 kPa, and 1 − 4.6 × (VPD − 0.82) from 0.82 to 0.94 kPa, against the yield at the threshold. VPD above 0.94 kPa is held at 0.94, so the loss is a lower bound there.
 
-## Ruled range and the file's range_flag
+## Valid range: the VPD rule
 
-- **Ruled range (Pete, 21 Dec 2026, "Offer now, flagged"):** valid up to +2 °C at all six sites. Beyond +2 °C the loss is a lower bound.
-- **The file's `range_flag`** marks +3 °C `valid` at four sites: Ruiru, Buginyanya, Rubona and Lyamungu (under a third of seasons pass 0.94 kPa there). That is the crop-model session's judgement and is not ruled. The file is kept as it is; the loss table states the ruled range.
+- **Rule (Pete, 21 Dec 2026, "Adopt VPD rule, flagged (Recommended)"):** valid while under a third of growing seasons (this and last season averaged, 1991–2020) have VPD above 0.94 kPa, where the Kath et al. 2022 data end. Beyond that the loss is a lower bound (VPD held at 0.94 kPa). Pending expert review.
+- **At the six sites:** Jimma +1.5 °C, Awada +2, Ruiru, Buginyanya and Rubona +3, Lyamungu +5. The file's `valid_to_dT` and `range_flag` follow the rule.
+- **History:** the first ruling the same day ("Offer now, flagged") held the range at +2 °C at all six sites. The rule replaces it. Against that hold, Jimma +2 °C becomes a lower bound and Lyamungu +3 to +5 °C become valid.
+- **Later:** once gridded VPD exists (the hazard pipeline's AgERA5 VPD), the same rule gives a limit for each place. Until then the site rows follow it.
 
 ## Inputs, licences and attribution
 
