@@ -84,3 +84,30 @@ sub_practice,C2.1b,,,"In-season living cover, relay-sown or undersown: a cover s
 sub_practice,both,,,A pooled source that covers both C2.1 sub-practices and does not report them apart. Decision 0020.
 sub_practice,unclear,,,The source does not say whether the cover was grown off-season or in-season. Decision 0020.
 sub_practice,excluded,,,Kept in the register as a search record but outside C2.1 (living cover): for example a harvested intercrop or rotation. Not used in any C2.1 table row. Decision 0020.
+tte_outcome,yield,,,The normal-season yield benefit of the practice.
+tte_outcome,adaptation,,,"The benefit against a hazard (drought, heat): the share of the hazard loss removed, or its mechanism proxy."
+tte_hazard,n/a,,,A yield row: no hazard.
+tte_hazard,drought,,,An adaptation row for drought (water scarcity for rice).
+tte_hazard,heat,,,An adaptation row for heat.
+tte_hazard,both,,,An adaptation row whose evidence covers drought and heat together.
+tte_form,flat,,,Full effect from the first season.
+tte_form,step_lag,,,"No effect, or a penalty, for the lag years, then the effect."
+tte_form,linear,,,"A steady rise with years over the range observed, with no plateau reached."
+tte_form,ramp,,,A rise from onset to a plateau at maturity.
+tte_form,rise_then_decay,,,An effect that peaks and then fades without a repeat application.
+tte_form,decline,,,"Neutral at first, then a falling effect or a growing penalty (for example as shade thickens)."
+tte_form,none,,,No effect at any age observed.
+tte_form,unknown,,,No form is supported by the evidence read.
+tte_state,penalty,,,Below the without-practice yield or outcome.
+tte_state,none,,,No effect.
+tte_state,partial,,,Some of the mature effect.
+tte_state,full,,,The mature effect.
+tte_state,unknown,,,No source read gives the state at this age.
+multiplier_basis,table_value,,,"The multiplier scales the current yield_benefit value, which may itself be an early-years value."
+multiplier_basis,mature_effect,,,The multiplier scales the mature effect of the practice.
+evidence_kind,measured,,,The outcome itself was followed over years since adoption.
+evidence_kind,proxy_mechanism,,,"A mechanism (infiltration, water saving, cooling, shade, dry-season feed) was followed over years; the outcome was not."
+evidence_kind,inference,,,Reasoned from related evidence; nothing was followed over years.
+shared_profile,yes,,,Yield and adaptation follow the same time profile on the evidence read.
+shared_profile,no,,,They differ in timing or direction.
+shared_profile,unknown,,,The evidence cannot tell.

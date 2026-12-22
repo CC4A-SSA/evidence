@@ -135,3 +135,26 @@ search_log,notes,text,no,,"Title/abstract includes, papers extracted, why papers
 source_licences,source_id,text,yes,sources,"Source, as in sources. One row per source whose licence has been checked. Key: source_id."
 source_licences,licence,text,yes,,"Licence as printed or deposited, lower case with hyphens (cc-by, cc-by-nc, cc-by-nc-nd, cc-by-nd, closed). A licence with nd means no verbatim quote from the source may appear in finding or note (ND rule, Pete, 5 Dec 2026)."
 source_licences,licence_evidence,text,no,,"Where the licence was read: Crossref deposit, PDF licence line, publisher page, with date."
+time_to_effect,practice_id,text,yes,practice register ID,"Practice, as in the practice register (e.g. C2.2)."
+time_to_effect,commodity_group,text,yes,commodity list,general (every group the practice applies to) or one commodity group where the time evidence is specific to it. The group must have applies = yes or conditional in applicability.
+time_to_effect,outcome,text,yes,tte_outcome,yield (the normal-season yield benefit) or adaptation (the benefit against drought or heat). Kept apart: the two need not share a time profile.
+time_to_effect,hazard,text,yes,tte_hazard,"n/a for yield rows; drought, heat or both for adaptation rows."
+time_to_effect,time_origin,text,yes,,"What year 0 is for the row: planting, first season, first application, start of management."
+time_to_effect,form,text,yes,tte_form,"Shape of the benefit against years since adoption, as the evidence supports it. See definitions."
+time_to_effect,lag_years_low,number,no,,"Fewest years before any benefit, across the sources. Empty when unknown."
+time_to_effect,lag_years_high,number,no,,"Most years before any benefit, across the sources. Empty when unknown."
+time_to_effect,maturity_years_low,number,no,,Fewest years to the full effect. Empty when no plateau was reached or it is unknown.
+time_to_effect,maturity_years_high,number,no,,Most years to the full effect. Empty when no plateau was reached or it is unknown.
+time_to_effect,state_y3_4,text,yes,tte_state,"The benefit 3 to 4 years after adoption (2030 for adoption in 2026-27), against the mature effect."
+time_to_effect,state_y8_9,text,yes,tte_state,"The benefit 8 to 9 years after adoption (2035), against the mature effect."
+time_to_effect,multiplier_y3_4,number,no,,"Share of the effect at 3 to 4 years, on the basis in multiplier_basis. Only where a source gives numbers; empty otherwise."
+time_to_effect,multiplier_y8_9,number,no,,"Share of the effect at 8 to 9 years, on the basis in multiplier_basis. Only where a source gives numbers; empty otherwise."
+time_to_effect,multiplier_basis,text,no,multiplier_basis,What the multipliers scale: table_value (the current yield_benefit value) or mature_effect. Required when a multiplier is given.
+time_to_effect,evidence_kind,text,yes,evidence_kind,"measured (the outcome followed over years), proxy_mechanism (a mechanism followed over years, such as infiltration or shade) or inference."
+time_to_effect,shared_profile,text,yes,shared_profile,"Whether yield and adaptation follow the same time profile for this practice, on the evidence read: yes, no or unknown."
+time_to_effect,early_tradeoff,text,no,,Costs or penalties in the first years.
+time_to_effect,persistence,text,no,,"Whether the benefit holds, decays or needs maintenance or repeat application."
+time_to_effect,tf_ids,list,yes,,"Rows of the time-to-effectiveness review (TF-nnnn, time_findings.csv in the Time to effectiveness evidence folder), separated by |."
+time_to_effect,evidence_ids,list,no,evidence register,"Rows of the evidence register the row rests on, separated by |. Empty when the time evidence is not yet in the register."
+time_to_effect,confidence,text,yes,confidence,"low, medium or high. See definitions."
+time_to_effect,note,text,yes,,Starts 'Pending expert review.' Limits and context a user of the row should know.

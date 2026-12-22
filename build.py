@@ -30,9 +30,10 @@ TABLES = os.path.join(HERE, "tables")
 
 COPIED = ["yield_benefit", "hazard_mitigation", "applicability", "evidence_register", "sources",
           "deep_dive_log", "definitions", "commodities", "practices_in_scope", "loss_functions",
-          "search_log", "source_licences"]
+          "search_log", "source_licences", "time_to_effect"]
 CHECKED = ["yield_benefit", "hazard_mitigation", "hazard_loss", "applicability", "evidence_register",
-           "sources", "crop_thresholds", "deep_dive_log", "loss_functions", "search_log", "source_licences"]
+           "sources", "crop_thresholds", "deep_dive_log", "loss_functions", "search_log", "source_licences",
+           "time_to_effect"]
 KEYS = {"yield_benefit": ["practice_id", "sub_practice", "commodity"],
         "hazard_mitigation": ["practice_id", "sub_practice", "commodity", "hazard", "stress_level"],
         "hazard_loss": ["commodity", "hazard", "stress_level"],
@@ -42,7 +43,8 @@ KEYS = {"yield_benefit": ["practice_id", "sub_practice", "commodity"],
         "sources": ["source_id"],
         "crop_thresholds": ["commodity"],
         "search_log": ["search_id", "practice_id", "commodity", "hazard", "source"],
-        "source_licences": ["source_id"]}
+        "source_licences": ["source_id"],
+        "time_to_effect": ["practice_id", "commodity_group", "outcome"]}
 
 
 def read(folder, name):
@@ -412,6 +414,24 @@ def check(folder):
                 errs.append(f"{name} row {i}: sub_practice {sp!r} is set on a {r['practice_id'] or 'blank'} row (C2.1 only)")
             if name != "evidence_register" and sp in ("excluded", "unclear"):
                 errs.append(f"{name} row {i}: sub_practice {sp!r} is for evidence rows only")
+
+    # time_to_effect (session [T], Pete's standing go of 23 Dec 2026): the group is general or one the practice
+    # applies to; yield rows have no hazard and adaptation rows have one; a multiplier needs its basis; every
+    # row is Pending expert review.
+    applies = {(r["practice_id"], r["commodity_group"]): r["applies"] for r in t["applicability"]}
+    for i, r in enumerate(t["time_to_effect"], 2):
+        g = r["commodity_group"]
+        if g != "general" and applies.get((r["practice_id"], g)) not in ("yes", "conditional"):
+            errs.append(f"time_to_effect row {i}: {r['practice_id']} does not apply to {g}")
+        if (r["outcome"] == "yield") != (r["hazard"] == "n/a"):
+            errs.append(f"time_to_effect row {i}: hazard {r['hazard']!r} does not fit outcome {r['outcome']!r}")
+        if (r["multiplier_y3_4"] or r["multiplier_y8_9"]) and not r["multiplier_basis"]:
+            errs.append(f"time_to_effect row {i}: a multiplier is given without multiplier_basis")
+        if not r["note"].startswith("Pending expert review"):
+            errs.append(f"time_to_effect row {i}: note does not start 'Pending expert review'")
+        for lo, hi in (("lag_years_low", "lag_years_high"), ("maturity_years_low", "maturity_years_high")):
+            if r[lo] and r[hi] and float(r[lo]) > float(r[hi]):
+                errs.append(f"time_to_effect row {i}: {lo} is above {hi}")
 
     num = lambda v: float(v) if v != "" else None
     for r in t["yield_benefit"]:
