@@ -176,6 +176,38 @@ Pete, typed in the orchestrator session and relayed by it on 16 Dec 2026: "Add t
 - **Heat with drought:** the rainfed rate is about four times the irrigated one (k about 0.0005), and the product rule understates the combined loss by up to 0.10 at +6 °C. Not applied: the table has no drought-season heat slope for cane.
 - **Drought:** ky 1.2 kept; Canegro gives 1.10 (sites 1.06–1.35; E-2015).
 
+## Amendment, 23 Dec 2026: soybean and lentil heat rows (gap fill)
+
+Stream B, at the orchestrator's gap-fill dispatch of 23 Dec 2026. **Not a ruling by Pete.** Both rows are Pending expert review, confidence low, and wait for his word through the orchestrator. They replace `deferred_evidence` placeholders.
+
+**Soybean heat** (`exp_dd`, base 30 °C, whole cycle; evidence E-2018, E-0694, E-0695, E-0583, E-0586).
+- k central 0.0058 per degree day, from Schlenker and Roberts (2009). This is US county yields 1950–2005, with sine-type exposure summed March–August. The value was read from Fig. 1B; the coefficient table is in the SI, which was not read.
+- Low 0.004: the figure reading less about 0.002, the half-width of the polynomial model's band.
+- High 0.01: 1.7 × central, the drought multiplier of the maize rule. African soybean is rain-fed, and hot-dry seasons cut soybean more than heat alone (E-0593, E-0587).
+- Cross-checks:
+  - Schauberger et al. (2017): about −1.4 % per day above 30 °C, the same order at 2–3 degree days per hot day;
+  - Zhao et al. (2026): a data-driven threshold of 33.7 ± 3.9 °C;
+  - US warming plots, +2.7 to +3.5 °C season-long: −19 to −31 %.
+- **Method choice: base 30 °C, not soybean's 28 °C moderate threshold.** The slope belongs to its own base.
+- **Method choice: loss-defined heat tiers.** Soybean has heat thresholds but no season bands at base 30 °C, so its tiers are loss-defined (decision 0014), as for sugarcane heat. The edges are 18.2, 49.6 and 119.5 degree days, at 10, 25 and 50 % loss. Three `hazard_loss_rule` rows were added.
+- No valid range: the sample's largest degree-day sums are not in the main text.
+
+**Lentil heat** (`exp_dd`, base 32 °C, window 0.5–0.9 of the cycle; evidence E-0696, E-0697, E-2005).
+- **Method choice: conversion from degree-hours.** Delahunty et al. (2018) found 0.13 % per degree-hour above 32 °C (genotypes 0.10–0.16), with heat at early pod filling. In the log form at the largest dose (347 degree-hours, 45 % loss), this gives k = 0.0017 per degree-hour. Sine degree days integrate hourly temperatures, so one degree day is 24 degree-hours, and k = 0.041 per degree day (low 0.030, high 0.056).
+- **Method choice: window.** 0.5–0.9 of the cycle, as for sorghum and pigeon pea, to hold flowering and pod filling, where the heat was applied.
+- Valid to 14.5 degree days, the largest dose tested.
+- Caveat: these were short pulses in pots, so the rate may overstate season-long heat. At a constant 38/28 °C it reaches, within about a week, the 46 % that Bhandari et al. (2020) found for sustained 38/28 °C from flowering.
+- Lentil has no heat thresholds in `crop_thresholds`, so it gets no tier rows (listed in the check summary).
+
+**Cells not filled, and why** (same dispatch):
+- **Cocoa drought.** The evidence (E-0560, E-0563–E-0566, E-0568) spans a ky-like ratio of about 0.13 to 1.7. Brazil's national yield fell 31 % on 53 % less rain (about 0.6). Two problems prevent filling it:
+  - decision 0017 (Pete, 16 Dec 2026) sets perennial drought to percentile tiers, with the loss not estimated, until crop-model runs;
+  - the perennial drought metric (lagged soil-water deficit) is not defined in the pipeline.
+  A proposed row is in stream B's note for the orchestrator.
+- **Arabica coffee drought.** The crop-model session's sweep is in progress (cc4a-crop-models decision 0001, update of 21 Dec 2026), and Pete kept arabica drought out of the 21 Dec offer.
+- **Robusta coffee drought.** One data point (Venancio et al., E-0567): a mostly irrigated area, in a season that was also the hottest. Not enough for a slope.
+- **Potato heat.** The only slope (E-0620, −14.8 % per °C) is on seasonal mean temperature above 16.5 °C, from Swiss Alpine trials. That threshold lies below the mean of most SSA potato zones, so every present season would count as a heat loss; the metric is also not the pipeline's degree days. The other two rows are 14-day or polyhouse heating trials.
+
 ## Open
 
 - Whether "cereals perhaps" (point 2 of the ruling) is a firm yes for the 6 cereals or a provisional one. This record treats it as provisional: they keep the general rule until their own rows are reviewed.
@@ -194,4 +226,8 @@ Pete, typed in the orchestrator session and relayed by it on 16 Dec 2026: "Add t
 - Vara Prasad PV, Boote KJ, Allen LH, Thomas JMG (2003). Super-optimal temperatures are detrimental to peanut (*Arachis hypogaea* L.) reproductive processes and yield at both ambient and elevated carbon dioxide. *Global Change Biology* 9(12): 1775-1787. <https://doi.org/10.1046/j.1365-2486.2003.00708.x>
 - Zhao C, Liu B, Piao S, Wang X, Lobell DB, Huang Y, et al. (2017). Temperature increase reduces global yields of major crops in four independent estimates. *Proceedings of the National Academy of Sciences* 114(35): 9326-9331. <https://doi.org/10.1073/pnas.1701762114>
 
-All DOIs checked against Crossref on 9 Dec 2026 (Yu et al. 2020 on 10 Dec 2026). The crop scan F-numbers refer to `crop_response_evidence.csv` in OneDrive `Technical Development/Adaptation & Production Benefits/Crop loss response evidence/`.
+- Bhandari K, Sita K, Sehgal A, Bhardwaj A, Gaur P, Kumar S, et al. (2020). Differential heat sensitivity of two cool-season legumes, chickpea and lentil, at the reproductive stage, is associated with responses in pollen function, photosynthetic ability and oxidative damage. *Journal of Agronomy and Crop Science* 206: 734-758. <https://doi.org/10.1111/jac.12433> (23 Dec amendment)
+- Delahunty A, Nuttall J, Nicolas M, Brand J (2018). Response of lentil to high temperature under variable water supply and carbon dioxide enrichment. *Crop & Pasture Science* 69: 1103-1112. <https://doi.org/10.1071/CP18004> (23 Dec amendment)
+- Schauberger B, Archontoulis S, Arneth A, Balkovic J, Ciais P, Deryng D, et al. (2017). Consistent negative response of US crops to high temperatures in observations and crop models. *Nature Communications* 8: 13931. <https://doi.org/10.1038/ncomms13931> (23 Dec amendment)
+- Zhao Q, Wang C, Wang X, Rezaei EE, Müller C, Wang E, et al. (2026). Temperature thresholds of extreme heat-induced yield loss in maize and soybean reveal geographic heterogeneity across the Northern Hemisphere. *Nature Food* 7: 194-205. <https://doi.org/10.1038/s43016-026-01298-0> (23 Dec amendment; matched on title and authors, content read via the register abstract only)
+All DOIs checked against Crossref on 9 Dec 2026 (Yu et al. 2020 on 10 Dec 2026; the four added for the 23 Dec amendment on 23 Dec 2026). The crop scan F-numbers refer to `crop_response_evidence.csv` in OneDrive `Technical Development/Adaptation & Production Benefits/Crop loss response evidence/`.
