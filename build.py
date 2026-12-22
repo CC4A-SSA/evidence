@@ -62,7 +62,7 @@ def levels(definitions, variable):
 
 
 # ------------------------------------------------------------------ derived tables
-def loss_at(form, param, x, param2=None, brk=None, vmax=None):
+def loss_at(form, param, x, param2=None, brk=None, vmax=None, base=None):
     """Percent yield loss for one season's hazard value x under a loss function (decision 0002).
 
     vpd_threshold (arabica heat, Kath et al. 2022; Pete, 21 Dec 2026, "Offer now, flagged"): x is the
@@ -88,8 +88,13 @@ def loss_at(form, param, x, param2=None, brk=None, vmax=None):
         return min(100.0, max(0.0, param * x * 100))
     if form == "none":
         return 0.0
-    if form in ("exposure_days", "piecewise"):
-        # Defined in decision 0005 but need a second parameter or a window mean; no row uses them yet.
+    if form == "piecewise":         # x = window mean temperature (C); base = metric_base_c, the break (decision 0005)
+        # first used for common bean heat, 23 Dec 2026 (decision 0013 amendment of that date)
+        if base is None:
+            raise SystemExit("loss_functions: a piecewise row needs metric_base_c (the break point)")
+        return min(100.0, max(0.0, param * (x - base) * 100))
+    if form == "exposure_days":
+        # Defined in decision 0005 but needs a parameter per bin; no row uses it yet.
         raise SystemExit(f"loss_functions: form {form!r} is defined but build.py does not evaluate it yet")
     raise SystemExit(f"loss_functions: no rule for form {form!r}")
 
@@ -214,6 +219,7 @@ def hazard_loss(functions, bands, heat_moderate=None, edges=None, band_set="B2",
         qc, ql, qh = (float(f[k]) if f.get(k, "") != "" else None for k in ("param2_central", "param2_low", "param2_high"))
         brk = float(f["metric_break"]) if f.get("metric_break", "") != "" else None
         vmax = float(f["valid_metric_max"]) if f.get("valid_metric_max", "") != "" else None
+        mbase = float(f["metric_base_c"]) if f.get("metric_base_c", "") != "" else None
         for b in tiers:
             lo, hi, at = float(b["band_low"]), float(b["band_high"]), float(b["central_at"])
             x_low, x_high = (hi, (lo + hi) / 2) if f["form"] == "ky_shortfall" else (lo, hi)
@@ -221,8 +227,8 @@ def hazard_loss(functions, bands, heat_moderate=None, edges=None, band_set="B2",
             note = b["note"] if f["commodity"] == "general" else f["note"]
             g = lambda x: f"{x:g}"
             rows.append([f["commodity"], f["hazard"], b["stress_level"], g(x_low), g(at), g(x_high),
-                         round(loss_at(f["form"], pc, at, qc, brk, vmax)), round(loss_at(f["form"], pl, x_low, ql, brk, vmax)),
-                         round(loss_at(f["form"], ph, x_high, qh, brk, vmax)),
+                         round(loss_at(f["form"], pc, at, qc, brk, vmax, mbase)), round(loss_at(f["form"], pl, x_low, ql, brk, vmax, mbase)),
+                         round(loss_at(f["form"], ph, x_high, qh, brk, vmax, mbase)),
                          ev, tier_confidence(f["confidence"], b.get("confidence", "")),
                          band_set if loss_defined or "loss-defined" in b["unit"] else "0001", note])
     return rows

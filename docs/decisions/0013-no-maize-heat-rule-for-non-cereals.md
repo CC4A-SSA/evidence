@@ -206,7 +206,32 @@ Stream B, at the orchestrator's gap-fill dispatch of 23 Dec 2026. **Not a ruling
   A proposed row is in stream B's note for the orchestrator.
 - **Arabica coffee drought.** The crop-model session's sweep is in progress (cc4a-crop-models decision 0001, update of 21 Dec 2026), and Pete kept arabica drought out of the 21 Dec offer.
 - **Robusta coffee drought.** One data point (Venancio et al., E-0567): a mostly irrigated area, in a season that was also the hottest. Not enough for a slope.
-- **Potato heat.** The only slope (E-0620, −14.8 % per °C) is on seasonal mean temperature above 16.5 °C, from Swiss Alpine trials. That threshold lies below the mean of most SSA potato zones, so every present season would count as a heat loss; the metric is also not the pipeline's degree days. The other two rows are 14-day or polyhouse heating trials.
+- **Potato heat.** The only slope (E-0620, −14.8 % per °C) is on seasonal mean temperature above 16.5 °C, from Swiss Alpine trials; the reason is restated in the later amendment of the same day. The other two rows are 14-day or polyhouse heating trials.
+
+## Amendment, 23 Dec 2026 (later): heat functions for the A3 crops (gap fill)
+
+Pete gave a standing go on 23 Dec 2026, relayed by the orchestrator. His pick, "Yes, standing go", answered the card "Give all streams a standing go to commit gap-fill work locally, never pushing?". The orchestrator then asked for heat functions, where the evidence allows, for common bean, cowpea, cassava, potato, sweet potato, sugarcane and banana. Their heat mitigation cells (stream A3) wait on a loss function. The go covers committing locally. It is not a ruling on these values, which stay Pending expert review.
+
+**Common bean heat, entered** (form `piecewise`, evidence E-0693, E-0585).
+- Metric: the mean of daily mean temperature over the whole cycle. Loss is 0.111 × (T − 23 °C), from 0 to 100 %.
+  - Central: Boote et al. (2005), from the abstract. In season-long chambers, dry bean yielded most at a 23 °C mean and nothing at 32 °C. A straight line between them gives 11.1 % per °C.
+  - Low 0.053 and high 0.123: Vargas et al. (2021). Irrigated field trials in Colombia, with Andean lines of the type grown in East Africa, lost 37 % at a site 3–7 °C hotter.
+  - Valid to 32 °C.
+- **Method choice: a season-mean form, not degree days.** The evidence is on mean temperature. The 23 °C break counted in hourly sine degree days would charge losses to cool highland seasons whose mean is below 23 °C.
+  - `piecewise` was already defined in decision 0005; `build.py` now evaluates it.
+  - The pipeline must compute bean window mean temperature, which it does not yet do.
+- **Method choice: loss-defined tiers** (decision 0014). The edges are 23.9, 25.25 and 27.5 °C, at 10, 25 and 50 % loss.
+- The 23 °C break is the chamber optimum, not bean's 26 °C moderate threshold in `crop_thresholds`.
+
+**Already have a heat function** (no change):
+- **Cassava:** form `none`, a deliberate zero, basis own (E-0500, E-0516). In Africa the evidence shows no heat loss at present temperatures. A3 should read it as "loss zero, so nothing to mitigate", not as a missing function.
+- **Sugarcane:** `exp_dd` from the crop-model runs (Pete, 16 Dec 2026). Loss-defined tiers since 17–18 Dec.
+
+**Not entered, and why:**
+- **Cowpea.** The only cowpea-specific heat row is E-2009, Nigerian state yields with mixed signs and no usable size. A proxy from another legume would be a proxy rule, which needs Pete's yes (Open, below).
+- **Sweet potato.** E-2002 gives only an optimum, 22.4–23.1 °C mean over the first 60 days; the curve coefficients were not seen. E-0623, from Zambia, confounds heat with half the rain and low soil P. Neither gives a slope.
+- **Potato.** The only slope is −14.8 % per °C of seasonal mean above 16.5 °C (E-0620), from Swiss Alpine variety trials. That break lies inside the optimum range of the Concern Worldwide guide (15.5–19 °C), so it would charge losses to seasons the crop guide calls optimal, and there is no tropical or African slope. The other two rows (E-0621, E-0624) are short heating trials. This corrects the reason given in the amendment above: the issue is the Alpine threshold, not the mean of SSA potato zones.
+- **Banana.** It is `deferred_perennial`, and the register has no banana heat row.
 
 ## Open
 
@@ -230,4 +255,6 @@ Stream B, at the orchestrator's gap-fill dispatch of 23 Dec 2026. **Not a ruling
 - Delahunty A, Nuttall J, Nicolas M, Brand J (2018). Response of lentil to high temperature under variable water supply and carbon dioxide enrichment. *Crop & Pasture Science* 69: 1103-1112. <https://doi.org/10.1071/CP18004> (23 Dec amendment)
 - Schauberger B, Archontoulis S, Arneth A, Balkovic J, Ciais P, Deryng D, et al. (2017). Consistent negative response of US crops to high temperatures in observations and crop models. *Nature Communications* 8: 13931. <https://doi.org/10.1038/ncomms13931> (23 Dec amendment)
 - Zhao Q, Wang C, Wang X, Rezaei EE, Müller C, Wang E, et al. (2026). Temperature thresholds of extreme heat-induced yield loss in maize and soybean reveal geographic heterogeneity across the Northern Hemisphere. *Nature Food* 7: 194-205. <https://doi.org/10.1038/s43016-026-01298-0> (23 Dec amendment; matched on title and authors, content read via the register abstract only)
-All DOIs checked against Crossref on 9 Dec 2026 (Yu et al. 2020 on 10 Dec 2026; the four added for the 23 Dec amendment on 23 Dec 2026). The crop scan F-numbers refer to `crop_response_evidence.csv` in OneDrive `Technical Development/Adaptation & Production Benefits/Crop loss response evidence/`.
+- Boote KJ, Allen LH, Prasad PVV, Baker JT, Gesch RW, Snyder AM, et al. (2005). Elevated temperature and CO2 impacts on pollination, reproductive growth, and yield of several globally important crops. *Journal of Agricultural Meteorology* 60(5): 469-474. <https://doi.org/10.2480/agrmet.469> (23 Dec amendment, later; abstract only)
+- Vargas Y, Mayor-Duran VM, Buendia HF, Ruiz-Guzman H, Raatz B (2021). Physiological and genetic characterization of heat stress effects in a common bean RIL population. *PLOS ONE* 16(4): e0249859. <https://doi.org/10.1371/journal.pone.0249859> (23 Dec amendment, later)
+All DOIs checked against Crossref on 9 Dec 2026 (Yu et al. 2020 on 10 Dec 2026; the six added on 23 Dec 2026 on that date). The crop scan F-numbers refer to `crop_response_evidence.csv` in OneDrive `Technical Development/Adaptation & Production Benefits/Crop loss response evidence/`.
