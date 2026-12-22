@@ -1,6 +1,6 @@
 # 0022 All ERA site-seasons re-classed by predicted loss (decision 0014)
 
-**Status:** Draft, 19 Dec 2026; estimates moved onto these classes 20 Dec 2026. Pending expert review. Stream A3 wrote this for the orchestrator. Internal.
+**Status:** Draft, 19 Dec 2026; estimates moved onto these classes 20 Dec 2026; rerun with the soybean, lentil and common bean heat rows 23 Dec 2026. Pending expert review. Stream A3 wrote this for the orchestrator. Internal.
 
 Two rulings by Pete, relayed by the orchestrator:
 
@@ -78,6 +78,8 @@ Pending expert review. There are 1,018 site-seasons, 706 of them date-stable.
    - drought only for every crop (`class_drought_only` stays as a sensitivity column; 153 date-stable seasons would change).
 
    Of the 177 seasons, 93 are normal, 12 drought and 72 unclassified. Heat for these crops waits on their own heat functions.
+
+   **23 Dec 2026:** Stream B added heat rows for soybean (`exp_dd`), lentil (`exp_dd`) and common bean (`piecewise`, window mean temperature) at main `dbb3bfe`. The re-class was rerun at that commit. Soybean and common bean seasons now carry `heat_assessed` = "yes"; ERA has no usable lentil season. Seasons with `heat_assessed` = "no" drop from 177 to 111, and date-stable seasons from 706 to 697. 14 seasons change class or tier, all soybean or common bean. The effect on the estimates is in decision 0012, section "New heat rows for soybean, lentil and common bean". Cowpea, cassava, potato, sweet potato, sugar cane and banana still have no heat function (decision 0013).
 2. **Cowpea and potato** have no `ccw_rain_low_mm` at main, so 50 cowpea seasons are unclassified. In the 0009 run they had a heat class from day counts.
 3. **Estimates: closed 20 Dec 2026.** Pete ruled "Move to 0014 classes (Recommended)" (19 Dec 2026, relayed by the orchestrator). The within-trial `m` and e04 to e06 now run on these classes, with the 0014 predicted loss as L_C. Decision 0012, section "On the 0014 classes", records what changed. The 0009 tiers are kept in `d12_era_all/0009/` for the `class_0009` comparison only. A second 0014 run without onset narrowing (`0014/season_classes_0014_reported_range.csv`, 604 date-stable seasons) backs the reported-range sensitivity.
 4. **No Sahel flag.** The D12 Sahel-box flag for maize heat (0018) needs calendar cells, and ERA points have none. It is not applied here.

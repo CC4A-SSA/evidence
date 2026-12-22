@@ -19,10 +19,14 @@ commit recorded in `loss_functions_commit`:
   row's metric_base_c from CHIRTS-ERA5 Tmax less its 0010 offset and Tmin less its 0027 offset.
     exp_dd            Lh = 1 - exp(-k DD)
     exp_dd_two_slope  Lh = 1 - exp(-(k1 min(DD, break) + k2 max(DD - break, 0)))
+    piecewise         Lh = p (T - metric_base_c), clipped 0-1, T = window mean of the daily mean
+                      temperature ((Tmin + Tmax) / 2, both corrected) (common bean, decision 0013 amendment
+                      of 23 Dec 2026; as build.py). For these rows dd_central holds T, not degree days.
     none, deferred_*  no heat estimate: the season is classed on drought only (heat_estimate False)
   Window: days from sowing where the row gives them (maize: 0 to min(150 days, cycle)); a fraction of
-  the trial's own cycle in whole dekads where it gives fractions (sorghum and pigeon pea 0.5-0.9,
-  pearl millet and groundnut 0-1); rice 95 days after sowing for 55 days (0007, as D12 step 3).
+  the trial's own cycle in whole dekads where it gives fractions (sorghum, pigeon pea and lentil
+  0.5-0.9; pearl millet, groundnut, soybean and common bean 0-1); rice 95 days after sowing for 55 days
+  (0007, as D12 step 3).
 - combined L = 1 - (1 - Ld)(1 - Lh); tier by band set B2 (none < 10 %, moderate < 25 %,
   severe < 50 %, extreme from 50 %). A crop with no ccw_rain_low_mm at the commit (cowpea, potato) is
   "unclassified" unless irrigated. Class as D12 s03_classify_0014.classify (hot_dry when both
@@ -73,7 +77,7 @@ import s04_estimate  # noqa: E402
 REF = "main"
 LOSS_ROW = {"taro": "other_roots"}  # ERA crops with no row of their own: the group row (flagged loss_row_proxy)
 RICE_HEAT_WINDOW = S14.RICE_HEAT_WINDOW  # (95, 55): rice row has no window (0007)
-HEAT_FORMS = ("exp_dd", "exp_dd_two_slope")
+HEAT_FORMS = ("exp_dd", "exp_dd_two_slope", "piecewise")
 DAY = pd.Timedelta(days=1)
 OUT = E.OUT / "0014"
 
@@ -110,6 +114,8 @@ def heat_window(crop, row, p, e):
 
 
 def heat_loss(row, dd, k_shift=None):
+    if row.form == "piecewise":  # dd = window mean temperature (C)
+        return float(np.clip(float(row.param_central) * (dd - float(row.metric_base_c)), 0, 1))
     if row.form == "exp_dd":
         return 1 - math.exp(-float(row.param_central) * dd)
     brk = float(row.metric_break)
@@ -134,7 +140,10 @@ def one_window(clim, r, t, dr, hr, p, e, ox, on):
         hw = clim.loc[a:b]
         tx, tn = hw["tmax_chirts"] - ox, hw["tmin_chirts"] - on
         if len(hw) and not (tx.isna().all() or tn.isna().all()):
-            dd = float(np.nansum(S14.sine_dd(tn.to_numpy(), tx.to_numpy(), float(hr.metric_base_c))))
+            if hr.form == "piecewise":
+                dd = float(np.nanmean((tx + tn).to_numpy() / 2))
+            else:
+                dd = float(np.nansum(S14.sine_dd(tn.to_numpy(), tx.to_numpy(), float(hr.metric_base_c))))
             lh = heat_loss(hr, dd)
             res.update({"dd": dd, "heat_from": a.date(), "heat_to": b.date(), "heat_days": len(hw),
                         "heat_basis": basis})

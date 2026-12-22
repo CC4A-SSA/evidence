@@ -28,7 +28,7 @@ import config as C  # noqa: E402
 import config_era_all as E  # noqa: E402
 
 SEARCH_ID = "SL-A3-ERA-2026.1"
-RUN_DATE = "2026-12-20"  # rerun on the 0014 classes (decision 0022)
+RUN_DATE = "2026-12-23"  # rerun on the 0014 classes (decision 0022)
 LIVESTOCK = {"Cattle (Meat)": "cattle", "Cattle (Milk)": "cattle", "Sheep (Meat)": "sheep_goats",
              "Sheep (Wool)": "sheep_goats", "Goat (Meat)": "sheep_goats", "Goat (Milk)": "sheep_goats",
              "Camel (Milk)": "camels", "Camel (Meat)": "camels"}

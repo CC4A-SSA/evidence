@@ -278,6 +278,31 @@ In plain terms:
 
 No `hazard_mitigation`, `yield_benefit` or `evidence_register` row cites these estimates, so no other table changes.
 
+### New heat rows for soybean, lentil and common bean (23 Dec 2026)
+
+Pending expert review. This is the orchestrator's heat gap-fill dispatch of 23 Dec 2026. Stream B added heat loss rows at main `dbb3bfe` (decision 0013 amendment of 23 Dec 2026):
+- soybean: `exp_dd`, base 30 °C, whole cycle;
+- lentil: `exp_dd`, base 32 °C, 0.5–0.9 of the cycle;
+- common bean: `piecewise` on the window mean of the daily mean temperature, base 23 °C, whole cycle.
+
+`e03_0014_era_classify.py` now evaluates `piecewise` as `build.py` does: Lh = p (T − 23), clipped 0–1. For bean, T is the mean of (Tmin + Tmax) / 2 over the cycle, using the same 0010 and 0027 corrections. The 0014 re-class, s04, e04 to e06 were rerun. Nothing was fetched. The 20 Dec outputs are kept in `d12_era_all/_before_heatgap_2026-12-23/`.
+
+**What changed**
+- **Seasons.** Only soybean and common bean seasons move; ERA has no usable lentil season. 14 seasons change class or tier:
+  - soybean: normal → heat 3, drought → hot_dry 2, normal → unclassified 5 (no longer date-stable);
+  - common bean: normal → unclassified 4.
+  - Date-stable seasons: 706 → 697. Seasons with `heat_assessed` = no: 177 → 111.
+- **Estimates.** No other cell moves; all other pooled rows and trial m are identical.
+  - **C2.2 soybean heat is new.**
+    - Single scope (main): 1 study with a heat season vs 5 normal, so it is not pooled. δ −0.52 [−1.57, 0.54].
+    - All scope: 3 vs 6 studies, pooled. δ −0.47 [−0.93, −0.01], implied m −1.18 (L_C 0.24).
+    - Holds in `sens_central` and `sens_no94`. In `sens_reported_range` it drops to 2 studies and the interval spans 0.
+  - C2.2 soybean hot_dry: 2 vs 6 studies, not pooled. The C2.2 soybean drought cell is gone, because its 2 drought seasons are now hot_dry.
+  - Common bean: no heat-stress season, so no estimate in any C or G cell.
+- **Not used as a value.** The rule for a main result is the single scope (see Results). C2.2 soybean heat meets the minimum only in the `all` sensitivity, and there it rests on 3 studies at one site group (IITA Ibadan, two trials). No `hazard_mitigation` row is added.
+- **Coverage.** 3 of 504 rows change status: C2.2 soybean drought, seasons only → none; heat and hot_dry, none → seasons only.
+- **Search log.** Outcomes are unchanged (heat 2 / 5 / 55). The notes of two rows change: C2.2 legume heat now has 45 stress seasons at the central window, 32 date-stable; C2.3 legume heat has 10, none date-stable. All 124 `SL-A3-ERA-2026.1` rows carry the run date 2026-12-23.
+
 ## References
 
 Crossref-checked on 3 Dec 2026 (Adams 1997 and Cameron & Miller 2015 rechecked; A1 first checked them for 0008).
