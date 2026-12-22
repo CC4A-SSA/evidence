@@ -5,6 +5,8 @@
 - 18 Dec 2026, on what C2.1 covers: **"Two living sub-practices (Recommended)"**. The option read: an off-season rotation cover and an in-season relay or undersown cover; mulch stays in C2.2.
 - 18 Dec 2026, on A1's proposal for the existing rows: **"Apply as proposed (Recommended)"**. The option read: "two mulch rows and the 4 mulch trials move to C2.2; the harvested-intercrop row is dropped; the Gampela trial is kept and flagged; new decision record with checked references; the trial and ERA runs are rerun; one local A1 commit, no push."
 
+On 21 Dec 2026 Pete ruled that C2.1 stays one practice outward, with the two sub-practices kept inside the evidence tables only (**"One row, split internal"**, point 9).
+
 Every classification below is Pending expert review. The practice register in `cc4adapt` is not changed by this record (see Open).
 
 ## Context
@@ -60,12 +62,17 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
    - **Ruling:** Pete, 18 Dec 2026: **"No Sileshi maize row (Recommended)"**. The option read: maize uses the general row (−4 %, pooled); Sileshi stays in the register as applicability evidence (two new register rows); a maize row waits for an SSA source with a fertilised comparator.
    - **What it does:** no C2.1 maize row in `yield_benefit.csv`. Two applicability rows are added to the register: E-1192 (green manure 0.8 against full fertiliser 2.3 t/ha over the same unfertilised control) and E-1193 (median 0.6 and mode about 0.3 against the mean of 0.8 t/ha; publication bias noted). Pending expert review.
 
+9. **One register row; the split stays internal (ruled 21 Dec 2026).** A1's draft for the practice register (shared notes, `2026-12-18 C2.1 register rename draft and TNC note - stream A1.md`) had proposed C2.1a and C2.1b as two new L4 rows under C2.1.
+   - **Pete's question** (via the orchestrator, 21 Dec 2026): "why are we suggesting two different practices? does this align with nature-base? why are we making our life more complicatied?"
+   - **Ruling:** Pete, 21 Dec 2026: **"One row, split internal"**.
+   - **What it does:** C2.1 stays one practice and one register row, living cover as in point 1. The rotation (C2.1a) and relay (C2.1b) split is kept only inside the evidence tables, in the `sub_practice` column (point 3), so that evidence the sources separate is not averaged. No new practice codes go outward: not to the register, TNC, the crosswalk or the map layers. The register draft and the note to TNC now ask for one row. Pending expert review.
+
 ## Why
 
 - The register's own definition is living cover "between or within" seasons, and it already excludes residue retention. The two sub-practices make "between" and "within" explicit; nothing new is added to the practice.
 - Rotational and relay green manures do not respond alike. In Sileshi et al. (2008), green manure legumes grown as rotational fallows gave a higher maize response than relay intercrops (register E-0754). Pooling the two would average effects that the evidence separates, and the geospatial team credits only the rotation case.
 - Cover-crop syntheses treat cover crops as living crops with their own effects on nitrogen, soil water and the next crop (Abdalla et al. 2019; Garba et al. 2022, for drylands). Mulching is assessed among conservation agriculture practices (Bayala et al. 2012), which is the tillage-and-residue practice C2.2.
-- Keeping `practice_id` at C2.1 avoids breaking the 12-practice key across streams; the sub-practice is a column, not a new ID.
+- Keeping `practice_id` at C2.1 avoids breaking the 12-practice key across streams; the sub-practice is a column, not a new ID, and it is not a register row (point 9).
 - Moving mulch, rather than dropping it, keeps evidence that C2.2 can use. The flag on brought-in mulch without a tillage contrast lets the C2.2 reviewer decide whether it counts.
 
 ## Consequences
@@ -80,7 +87,7 @@ The word "soil cover" in the register's name, and an Alliance data sheet that li
 
 ## Open
 
-- **Practice register:** rename row 8 to "Cover crops and green manures (living cover)", add C2.1a and C2.1b as L4 rows and write the exclusions in full. This is `cc4adapt`, not this repository; it needs Pete's go and, per the register's status line, TNC's agreement. Until then `practices_in_scope.csv` keeps the name "Cover crops / soil cover".
+- **Practice register:** rename row 8 to "Cover crops and green manures (living cover)" and write the exclusions in full, as one row with no L4 sub-practice rows (point 9). This is `cc4adapt`, not this repository; it needs TNC's agreement, per the register's status line. Until then `practices_in_scope.csv` keeps the name "Cover crops / soil cover".
 - **C2.1 evidence, maize rows:** a C2.1 maize yield row needs a sub-Saharan African source whose comparator is fertilised or medium-input maize, not unfertilised maize (point 8). Until then maize uses the general C2.1a row (−4 %, pooled). The Zeekoegat vetch trial (E-1191, fertilised arms) is one study and confounded with maize density.
 - **ERA estimates by sub-practice:** not split yet.
 - **Flag on single-season ERA rows:** the green-manure bundle is visible only in `bundle`; a dedicated column was not added (point 5).
