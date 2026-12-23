@@ -1,6 +1,6 @@
 # 0025 Time to effect: horizons, states and multiplier bases
 
-**Status:** Draft, 23 Dec 2026. Pending expert review. Session [T] wrote this for the orchestrator's gap-fill dispatch of 23 Dec 2026. It records the method behind `data/time_to_effect.csv` (commit 6b9c915, merged as dbb3bfe). Updated 23 Dec 2026 with six rulings by Pete, relayed by [O]: the labelled assumed ramp (Open 2, point 9), the adoption year (Open 1, point 1), one row for C3.1 (T3, point 10), the C3.3 time origin (T4, point 12), rotational grazing only for G1.2 (T6, point 13) and one fading application for C2.3 and C4.1 (Open 6, point 14). The age of each table value (Open 3) is now recorded as data (point 11). Open 4 (T7) and Open 5 still need a ruling.
+**Status:** Draft, 23 Dec 2026. Pending expert review. Session [T] wrote this for the orchestrator's gap-fill dispatch of 23 Dec 2026. It records the method behind `data/time_to_effect.csv` (commit 6b9c915, merged as dbb3bfe). Updated 23 Dec 2026 with seven rulings by Pete, relayed by [O]: the labelled assumed ramp (Open 2, point 9), the adoption year (Open 1, point 1), one row for C3.1 (T3, point 10), the C3.3 time origin (T4, point 12), rotational grazing only for G1.2 (T6, point 13) one fading application for C2.3 and C4.1 (Open 6, point 14) and TNC tree growth curves as a labelled proxy (T7, point 15). The age of each table value (Open 3) is now recorded as data (point 11). Open 5 still needs a ruling.
 
 ## Context
 
@@ -112,6 +112,10 @@ The [T] review compiled what the literature says about benefit against years sin
     - C2.3: full at 3 years, nil at 10. The gain rose to year 3 or 4 in single trials (Major et al. 2010) and was larger at 3 years or more than in year 1 (Ye et al. 2020). Of 14 trials of 5 to 10 years, 10 show a falling benefit (Yang et al. 2025). It faded by season 5 on an acid Indonesian soil (Cornelissen et al. 2018) but held for 10 years at a high rate in Kenya (Kätterer et al. 2019). Nil at 10 years sits between these. Values: full at 3 to 4 years, 0.21 at 8 to 9 years.
     - C4.1: full in the first season, nil at 5 years. At 10 t/ha of rock flour the gain was gone within about 2.5 years; at 50 t/ha it held through season 5 (Oppong Danso et al. 2025). In Denmark there was no residual effect in years 2 and 3 (Gunnarsen et al. 2023). No trial follows one application past about 2.5 years, so nil at 5 years leans long for low rates. Values: 0.30 at 3 to 4 years, 0 at 8 to 9 years.
     - The adaptation rows of both practices take the same shape as their yield rows.
+15. **TNC tree growth curves as a labelled proxy for canopy growth.** Pete ruled on 23 Dec 2026 (question T7) that when TNC's tree growth curves arrive, they may stand in for canopy growth in the tree practices: C3.1, C3.2, C3.3 and G2.1.
+    - Until the curves arrive, the ages to full effect from the literature (point 9) stay as they are.
+    - When they are used, each value they set is marked as TNC-derived and as a proxy, apart from both the evidence and the literature-based assumptions.
+    - TNC-derived values follow the consortium agreement. This repository is public, so they are kept out of it, and out of anything else public, until the licence is cleared. Until then they live in internal files only.
 
 ## Consequences
 
@@ -124,11 +128,11 @@ The [T] review compiled what the literature says about benefit against years sin
 1. **Adoption year.** Ruled by Pete on 23 Dec 2026: 2026–27, as drafted. See Decision point 1.
 2. **How the calculation uses `unknown` and `partial` without a multiplier.** Ruled by Pete on 23 Dec 2026: a labelled assumed ramp. See Decision point 9. The assumed shapes and ages themselves are Pending expert review.
 3. **Age behind each table value (question T5).** Done as data, 23 Dec 2026: see Decision point 11. Whether the C3.2 +110 % is a mature value is still not known, since the sources do not state its age.
-4. **Questions T3, T4, T6 and T7** (with [O]) block values:
+4. **Questions T3, T4, T6 and T7** (with [O]). All four are closed:
    - T3: closed 23 Dec 2026, one row (Decision point 10).
    - T4: closed 23 Dec 2026, from shade-tree planting (Decision point 12).
    - T6: closed 23 Dec 2026, rotational grazing only (Decision point 13).
-   - T7: TNC tree growth curves as a labelled proxy for crown size.
+   - T7: closed 23 Dec 2026, yes as a labelled proxy, kept out of public outputs until the licence is cleared (Decision point 15).
 5. **Stream C's second read of Rusinamhodzi et al. (2011), Fig. 3** (16 Dec 2026). It moves the no-till class means down by 0.07 t/ha. It is not applied, pending Pete. It does not change any multiplier here.
 6. **One application or repeated, for C2.3 and C4.1.** Ruled by Pete on 23 Dec 2026: one application, fading. See Decision point 14.
 
