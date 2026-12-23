@@ -6,7 +6,7 @@
 |---|---|
 | Rainfall | CHIRPS v3.0 daily, the "rnl" version (five-day totals split into days with ERA5) |
 | Maximum and minimum temperature | CHIRTS-ERA5 daily, with the station correction below |
-| Solar radiation, humidity, wind | NASA POWER, or another stated source. Only because the two products above do not hold them. |
+| Solar radiation, humidity, wind | AgERA5 version 2.0 (Copernicus Climate Data Store, Boogaard et al. 2020; CC BY 4.0): 24-hour mean vapour pressure for humidity, daily solar radiation, 24-hour mean 10 m wind speed (cc4a-hazards decision 0035, accepted 21 Dec 2026; Pete, 23 Dec 2026: "Yes, change to AgERA5 (Recommended)"). Only because the two products above do not hold them. |
 
 No other source is used for rainfall or temperature.
 
