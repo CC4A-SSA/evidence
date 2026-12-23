@@ -72,7 +72,7 @@ The heat cells of `hazard_mitigation` that have no trial evidence. These are the
 
 | Cell | Result |
 |---|---|
-| C2.2 legume | Run 3 has groundnut and pigeon pea. Moderate: groundnut, Sahel m 0.22 and Kenya 0.26, so the row takes 0.22, level low. Severe: groundnut Sahel 0.14 and pigeon pea Kenya 0.48, so the row takes 0.14, level low. No extreme result |
+| C2.2 legume | Run 3 plus the legume rerun of 23 Dec 2026 (stream B's soybean and common bean rows; `offset_run3.py` and `offset_run3_bean.py`). Moderate, m at 0.5 °C: common bean Sahel 0.13, common bean Kenya 0.17, groundnut Sahel 0.22, soybean Sahel 0.23, soybean Kenya 0.24, groundnut Kenya 0.26, so the row takes 0.13, level low (was 0.22, low). Severe: common bean Sahel 0.07, common bean Kenya 0.08, groundnut Sahel 0.14, soybean Sahel 0.15, soybean Kenya 0.18, pigeon pea Kenya 0.48, so the row takes 0.07, level none (was 0.14, low). Common bean's row is in window mean temperature, so 0.5 °C off Tmax is 0.25 °C off its metric. Lentil has no calendar season in the hazard stores: no run. No extreme row |
 | C2.2 rice (conditional: upland or rainfed rice only) | Moderate: Sahel 0.13 (loss band), level low. Severe: Sahel 0.07 and Kenya 0.24 (T2), so the row takes 0.07, level none |
 | C2.2 root_tuber, oilseed, fruit, other_crop | No heat function for any crop in the group: ΔT 0 / 0.5 / 2 °C waits (point 5) |
 | C2.2 sugar_crop | Sugarcane has a heat function but no tier rows and no run: ΔT waits |

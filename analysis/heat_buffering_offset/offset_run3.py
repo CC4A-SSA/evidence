@@ -72,6 +72,8 @@ CROPS = {
     "pearl_millet": ("pmil", (0.0, 1.0), "own"),
     "groundnut": ("grou", (0.0, 1.0), "heat"),
     "rice": ("rice", "heat", "heat"),
+    # Soybean row of stream B, 23 Dec 2026: whole cycle, base 30 C, B's bands (decision 0026 legume rerun).
+    "soybean": ("soyb", (0.0, 1.0), "own"),
 }
 
 
