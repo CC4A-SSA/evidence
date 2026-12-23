@@ -1,6 +1,6 @@
 # 0026 Mechanism evidence to a heat mitigation value
 
-**Status:** Draft, 23 Dec 2026. Pending expert review. Stream A2 wrote this for the orchestrator's heat-mechanism dispatch of 23 Dec 2026. Stream A1 cites it for the C1.x, C3.x and livestock cells.
+**Status:** Draft, 23 Dec 2026. Pending expert review. Stream A2 wrote this for the orchestrator's heat-mechanism dispatch of 23 Dec 2026. Stream A1 cites it for the C1.x, C3.x and livestock cells. On 23 Dec 2026 stream A2 added the section "Crop-model check of the cells still open", on Pete's rulings "Crop-model simulation" and "A" (no heat credit, model findings documented here).
 
 **Ruling it rests on:** Pete, 23 Dec 2026, relayed by the orchestrator. On the card "How should we fill the 44 heat mitigation cells that no trials cover?" he picked **"Mechanism evidence"**. The alternative was to leave those cells at no credit. The rule of 25 Nov 2026 still holds: mechanism evidence is used only for cells with no yield evidence in any stream.
 
@@ -98,6 +98,273 @@ What would change this:
 - **Rice:** a field measurement of canopy or panicle temperature under DSR or SRI against transplanted rice in the heat window.
 - **Livestock:** a livestock heat loss function from stream B, so that a THI or animal-response route could be written (point 6).
 
+## Crop-model check of the cells still open (23 Dec 2026)
+
+Everything in this section is Pending expert review. It adds no `hazard_mitigation` row and changes no value. Its purpose is to record why the cells below stay at no heat credit, and what that rests on.
+
+### Rulings
+
+Pete, 23 Dec 2026, on two cards in the orchestrator session, relayed by the orchestrator:
+
+1. Card: "The 40 heat cells still lack evidence after the ERA, B and mechanism routes. Leave them at no credit, or ask the crop-model session to simulate them?" Pete: **"Crop-model simulation"**. Deadline: mid-January 2027.
+2. Card: "The crop models give zero heat benefit for cover and biochar, a drought-only benefit for cane trash, and a negative value for rice DSR/SRI. How should these go into the mitigation table?" Pete: **"A - but we need to well document the emthdos and decisions extremely well"**. Option A as the orchestrator read it:
+   - all these cells stay at no heat credit;
+   - the model findings go into this record as the basis;
+   - cane trash is not credited as heat, because its benefit is drought;
+   - the negative rice value is recorded and flagged Pending expert review, but is not applied as a penalty.
+
+The runs were made by the crop-model session [M] in the private repository `cc4a-crop-models` (decision 0003 there, commit 87f25e4; tables `runs/heatgap_m_table.csv` and `runs/heatgap_m_points.csv`). That repository is not public, so the method is set out in full below.
+
+### 1. The count: 42 cells, not 40
+
+A3's list had 44 heat cells with no trial evidence (36 `yes`, 8 `conditional`). The A2 application above filled 2 of them, C2.2 legume and C2.2 rice, as 4 rows (moderate and severe for each). That leaves **42 cells**. The card's "40" appears to have subtracted the 4 rows rather than the 2 cells. The A1 application found no mechanism row for C1.2 rice or the livestock cells, so all 42 were still open.
+
+[M] sorted the 42 by whether a crop model can represent them.
+
+**A. A model can run them now: 10 cells.** Each has a crop with a heat loss function in `data/loss_functions.csv` (so there is a heat tier for m to attach to, point 5) and a model that can represent the practice.
+
+| Cell | Crops run | Outcome |
+|---|---|---|
+| C1.2 rice (DSR, SRI) | rice | Run: negative m |
+| C2.1 legume (living cover) | groundnut, soybean, common bean | Run: zero |
+| C2.1 rice (conditional) | rice | Not run (section 5) |
+| C2.1 sugar_crop | sugarcane | Not run (section 5) |
+| C2.2 sugar_crop (trash blanket) | sugarcane | Run: rain-fed only, drought |
+| C2.3 cereal (biochar) | maize | Run: zero |
+| C2.3 legume (biochar) | groundnut, soybean, common bean | Run: zero |
+| C2.3 rice (conditional) | rice | Run: zero |
+| C2.3 sugar_crop (biochar) | sugarcane | Run: zero under rain; one irrigated site is an artefact |
+| C2.3 perennial_tree_crop (conditional) | arabica coffee | Not run (section 5) |
+
+Seven of the ten were run; three were not.
+
+**B. A model exists, but the crop has no heat loss function: 10 cells.** Not started.
+
+| Cells | Crops a model could cover | Crops no model covers |
+|---|---|---|
+| C2.1, C2.2, C2.3 root_tuber | potato, taro | cassava and yam (their heat row is `none`, so there is no heat loss to reduce); sweet potato (no model) |
+| C2.1, C2.3 fibre | cotton | |
+| C2.1, C2.3 vegetable | tomato | onion (no model) |
+| C2.1, C2.2, C2.3 oilseed | sunflower | sesame (no model) |
+
+To run these cells, each crop first needs a heat loss function derived from a model sweep and checked against field data, as was done for groundnut. A new loss row is stream B's table and needs Pete's ruling, so [M] did not start it. [M] estimates 1–2 days per crop.
+
+**C. No crop model can represent them: 22 cells.**
+
+- **Livestock, 6 cells:** G1.1 and G1.2 for cattle, sheep_goats and camels (camels conditional). There is no animal model in the toolset and no livestock heat loss function.
+- **C4.1 enhanced rock weathering, 11 cells** (9 `yes`, plus rice and perennial_tree_crop `conditional`). Neither DSSAT nor DynACof simulates silicate weathering. Neither has any route from silicon, calcium or magnesium supply to heat tolerance. Entering it as a change in soil properties would invent the effect.
+- **C2.2 and C2.3 fruit, 2 cells.** Banana has no DSSAT model, and its heat row is deferred.
+- **C2.1, C2.2 and C2.3 other_crop, 3 cells.** The group has no crop to run, and tobacco has no model.
+
+10 + 10 + 22 = 42.
+
+### 2. Method
+
+**Models.** DSSAT 4.8.2, Linux build from the `ag-cube-cm` repository of the CGIAR Climate Data Hub, commit 2a34217 (Jones et al. 2003; Hoogenboom et al. 2019).
+
+| Crop | Model | Cultivar |
+|---|---|---|
+| Rice | CERES-Rice (RICER048; Ritchie et al. 1998) | IB0015 IR 64, heat-sterility threshold THOT 28 °C. The cultivar file has no African-fitted rice entry |
+| Maize | CERES-Maize (MZCER048; Ritchie et al. 1998) | Site-fitted entries from the cultivar file: H614 (Kitale), H512 (Embu), Katumani Composite (Katumani, Kiboko), Oba Super 2 (Samaru, Numan), Obatanpa (Nyankpala), Sotubaka (Sotuba) |
+| Groundnut | CROPGRO-Peanut (Boote et al. 1998) | GH0001 Chinese, a 90-day Spanish type fitted to trials in northern Ghana (Naab et al. 2004) |
+| Soybean | CROPGRO-Soybean | 990007, the cultivar file's generic maturity group 7, a low-latitude group. The file has no African-fitted entry |
+| Common bean | CROPGRO-Drybean | IB0014 Canadian Wonder, a red-kidney bush bean long grown in East Africa |
+| Sugarcane | Canegro (Jones and Singels 2018) | NCo376, 12-month ratoons started on 15 October |
+
+The rice, soybean and common bean cultivars were added for these runs and are Pending expert review. DynACof (arabica) was not run (section 5).
+
+**Sites.**
+- Field crops: 12 sites.
+  - Kenya: Embu, Katumani, Kiboko, Kitale.
+  - Senegal: Bambey, Nioro du Rip, Richard-Toll.
+  - Mali: Sotuba.
+  - Niger: Maradi.
+  - Nigeria: Numan, Samaru.
+  - Ghana: Nyankpala.
+- Maize ran only at the 8 sites with a fitted cultivar.
+- Sugarcane: 7 sites. Chiredzi (Zimbabwe), La Mercy (South Africa), Kenana (Sudan), Metahara (Ethiopia), Nchalo (Malawi), Numan (Nigeria) and Richard-Toll (Senegal).
+- Kenyan sites have two seasons where the calendar gives two.
+
+**Weather.**
+- Field crops: the CC4A hazard pipeline's site export.
+  - Rain: CHIRPS v3 (CHIRPS method: Funk et al. 2015).
+  - Daily Tmax and Tmin: CHIRTS-ERA5, each corrected by its own site offset (cc4a-hazards decision 0027).
+  - Radiation: NASA POWER.
+- Sugarcane: the hazard session's corrected extract for its 7 sites.
+- No new data were downloaded.
+
+**Soils.**
+- Field crops: ISRIC SoilGrids 2.0 profiles at each site (Poggio et al. 2021).
+- Sugarcane: the generic DSSAT profile IB00000005, which holds 139 mm of plant-available water.
+
+**Seasons.**
+- Sowing is on the pipeline's rainfall-onset date each year, with its sowing delay.
+- Rice is transplanted, or sown, on that same day.
+- These are paired runs: practice and control share the same sowing dates, so a calendar error affects both arms alike.
+
+**Warming.** Daily Tmax and Tmin are both raised by 0, 1, 2, 3, 4 and 5 °C.
+
+**Water.**
+- **Irrigated:**
+  - Field crops: automatic irrigation refills the top 40 cm whenever it falls below 80 % of available water.
+  - Sugarcane: refills the top 60 cm at 70 %.
+  - Rice: has its own schedule, given with the practices below.
+- **Rain-fed:** 100 % of observed rainfall.
+
+**Years.** 40 crops per site and season, sown 1984 to 2023.
+
+**Nitrogen.** Not simulated: the crop is never short of nitrogen, as in all earlier CC4A sweeps.
+
+**How each practice was represented.** Each practice run is paired with a control run that differs only in the practice.
+
+| Cell | Practice run | Control run |
+|---|---|---|
+| C1.2 rice, DSR | Dry seed drilled at 100 plants/m², no puddling. Irrigated: a 50 mm flood every 7 days from day 14 after sowing (after establishment on stored water) to day 150; the pond drains and the soil dries between floods | Puddled, transplanted rice: 21-day seedlings, 3 per hill, 25 hills/m². Irrigated: kept flooded at 50 mm from transplanting |
+| C1.2 rice, SRI | Puddled; 10-day seedlings, 1 per hill, 16 hills/m² (25 × 25 cm). Irrigated: a 50 mm flood every 7 days from transplanting to day 150, drying between floods | As above |
+| C2.1 legume, living cover | 3 t/ha of legume-cover residue on the surface at the start. Under rain, the soil starts at its lower limit 30 days before sowing, because the cover has used the stored water. The cover's own growth is not simulated | No residue. Under rain, the soil starts at a quarter of available water 30 days before sowing |
+| C2.2 sugar_crop, trash blanket | 10 t/ha of trash left on the surface at the start of each ratoon | No residue (trash removed or burnt) |
+| C2.3 cereal, legume, rice, sugar_crop, biochar | Soil-water properties of the top 20 cm changed by the pooled means of the meta-analysis of Edeh et al. (2020): drained upper limit +20.4 %, lower limit +16.7 %, saturation +9.1 %, bulk density −0.8 %. A layer partly inside 20 cm gets the share that is inside | Unchanged soil |
+
+Rice water applies to every rice run, both control and practice:
+- bunds are 100 mm high and percolation is 2 mm/day;
+- rain-fed rice has the same bunds and puddling, with no water added;
+- the 7-day flood cycle approximates "safe" alternate wetting and drying, in which a field is reflooded when the water falls about 15 cm below the surface (Carrijo et al. 2017);
+- DSSAT can hold a constant pond only on a puddled field, so DSR could not use the control's water method.
+
+The SRI elements follow Thakur et al. (2010), and the DSR contrast follows Kumar and Ladha (2011). The 25 × 25 cm SRI spacing is the usual one (Stoop et al. 2002; that DOI was checked but the abstract was not read).
+
+Cover crop and trash amounts:
+- **Cover crop:** 3 t/ha is at the low end of legume covers in East Africa, so it is the cautious choice for m. Mucuna gave 8–12 t/ha in Uganda (Kaizzi et al. 2004); Crotalaria gave 1–3 t/ha in Tanzania (Baijukya et al. 2005; the abstract does not say dry matter). A concurrent living mulch cannot be run, because DSSAT has no intercropping.
+- **Sugarcane trash:** 10 t/ha is mid-range. Fresh trash holds 7–12 t/ha of dry matter (Robertson and Thorburn 2007). Carvalho et al. (2017) find most of the benefit of keeping straw when at least 7 t/ha stays. Olivier and Singels (2015) measured a 26 % cut in crop water use under a residue layer in South Africa.
+
+Biochar is represented through soil water only; DSSAT has no biochar chemistry. Organic carbon is left unchanged, which does not matter with nitrogen switched off. Razzaghi et al. (2020) found much larger water-holding gains in coarse soils (field capacity +51 %, wilting point +47 %) and little in fine soils. That texture contrast is a sensitivity test that has not been run.
+
+**m.** Calculated for each crop, site, season, water level and warming x from +1 to +5 °C:
+
+- Y(x) is the mean yield over the 40 years, counting failed crops as zero.
+- The heat loss is L(x) = 1 − Y(x) / Y(0). It is computed separately for the practice and the control, each against its own +0 °C run. A yield gain from the practice that is the same at every temperature therefore does not count as heat mitigation.
+- m(x) = 1 − L_practice(x) / L_control(x). This is point 4's definition, with model yields in place of a loss function.
+
+**Loss bands.**
+- Each point is placed in a tier by its control loss, using the bands of decision 0014: moderate 10–25 %, severe 25–50 %, extreme 50 % or more.
+- Points with a control loss under 10 % carry no m.
+- A crop's m for a tier is the median over its points in that band. The tables also give the range, the number of points and the number of sites.
+- 1,500 points give 70 crop × practice × water × band rows.
+
+**Group-cell rule.** A CC4A group cell takes the lowest crop median, as point 4 does for mechanism rows. C1.2 has two practices, so it takes the lower of DSR and SRI.
+
+**Run record.**
+- 18 sets, 223 site jobs, every one exit 0, on 23 Dec 2026.
+- Before the full runs, [M] checked at one site that each practice acts in the model:
+  - 10 t/ha of mulch cut maize soil evaporation at Nyankpala from 219 to 102 mm;
+  - the biochar soil text parsed, and the layer changes were applied as intended;
+  - all three rice systems ran at Sotuba.
+
+### 3. Results
+
+**Group cells.** Each value is the lowest crop median, to 2 decimals, from `runs/heatgap_m_table.csv`. Each cell gives moderate / severe / extreme. "–" means there are no points in that band.
+
+| Cell | Irrigated | Rain-fed 100 % |
+|---|---|---|
+| C1.2 rice (DSR, SRI) | −0.16 / −0.14 / −0.08 | −0.16 / −0.14 / 0.00 |
+| C2.1 legume (cover) | −0.01 / 0.00 / 0.00 | −0.01 / 0.01 / −0.01 |
+| C2.2 sugar_crop (trash) | 0.06 / −0.07 / – | 0.13 / 0.10 / 0.01 |
+| C2.3 cereal (biochar) | 0.00 / 0.00 / 0.00 | −0.01 / 0.00 / 0.00 |
+| C2.3 legume (biochar) | 0.00 / 0.00 / 0.00 | 0.00 / 0.00 / 0.00 |
+| C2.3 rice (biochar) | 0.00 / 0.00 / 0.00 | 0.01 / 0.01 / 0.00 |
+| C2.3 sugar_crop (biochar) | 0.60 / 0.39 / – | 0.00 / 0.01 / 0.00 |
+
+[M]'s summary gives C2.1 legume rain-fed moderate as −0.02. The table's value is −0.015 (soybean), which this record rounds to −0.01.
+
+**By crop.** Each value is the median m, with the number of sites in brackets.
+
+| Cell | Crop, practice | Irrigated: moderate / severe / extreme | Rain-fed 100 %: moderate / severe / extreme |
+|---|---|---|---|
+| C1.2 | rice, DSR | −0.12 (11) / −0.12 (11) / −0.08 (8) | 0.15 (10) / −0.04 (10) / 0.00 (9) |
+| C1.2 | rice, SRI | −0.16 (11) / −0.14 (11) / −0.08 (8) | −0.16 (10) / −0.14 (10) / 0.00 (9) |
+| C2.1 | common bean, cover | −0.01 (10) / 0.00 (9) / 0.00 (8) | 0.02 (10) / 0.02 (9) / 0.01 (8) |
+| C2.1 | groundnut, cover | 0.00 (11) / 0.01 (7) / 0.00 (2) | 0.03 (8) / 0.01 (6) / −0.01 (4) |
+| C2.1 | soybean, cover | 0.03 (7) / 0.00 (5) / 0.00 (1) | −0.01 (7) / 0.02 (5) / −0.01 (3) |
+| C2.2 | sugarcane, trash blanket | 0.06 (1) / −0.07 (1) / – | 0.13 (6) / 0.10 (6) / 0.01 (2) |
+| C2.3 | common bean, biochar | 0.00 (10) / 0.00 (9) / 0.00 (8) | 0.00 (10) / 0.00 (9) / 0.00 (8) |
+| C2.3 | groundnut, biochar | 0.00 (11) / 0.01 (7) / 0.00 (2) | 0.01 (8) / 0.01 (6) / 0.00 (4) |
+| C2.3 | maize, biochar | 0.00 (8) / 0.00 (8) / 0.00 (3) | −0.01 (6) / 0.00 (6) / 0.00 (3) |
+| C2.3 | rice, biochar | 0.00 (11) / 0.00 (11) / 0.00 (8) | 0.01 (10) / 0.01 (10) / 0.00 (9) |
+| C2.3 | soybean, biochar | 0.00 (7) / 0.00 (5) / 0.00 (1) | 0.01 (7) / 0.01 (5) / 0.00 (3) |
+| C2.3 | sugarcane, biochar | 0.60 (1) / 0.39 (1) / – | 0.00 (6) / 0.01 (6) / 0.00 (2) |
+
+Further detail from the table:
+- **C1.2 rice:** in the irrigated runs both practices also yield less than the control at +0 °C (DSR −5 to −12 %, SRI −12 to −19 %). m does not count that difference, because each arm's loss is measured against its own +0 °C yield.
+- **C1.2 rice, DSR rain-fed moderate:** the only positive rice value (0.15). Its points range from −0.13 to 2.37, so the median is not stable.
+- **C2.2 sugarcane trash, rain-fed:** trash raises yield at +0 °C by 31 % (moderate points) and 43 % (severe points). With irrigation, the gain is 1 %.
+- **Thin bands:** a band with 1 or 2 sites does not give a robust median. These are both sugarcane irrigated bands, and the extreme bands of soybean, groundnut and sugarcane.
+
+### 4. What the models cannot show
+
+DSSAT and DynACof give the crop the same air temperature with and without the practice. Neither model has a canopy energy balance that a mulch, a cover or a soil change could cool. So a model m can arise only through:
+
+- **soil water:** more water, so less drought stress in hot years;
+- **soil temperature at emergence;**
+- **crop timing:** a different season length moves flowering into hotter or cooler days;
+- **CERES-Rice only:** floodwater temperature, which sets the growing-point temperature early in the season.
+
+**A zero m from these runs therefore means the practice gave no heat benefit through water, nitrogen or timing.** It is not evidence that the practice gives no canopy cooling. The canopy-cooling route is the one points 1–4 of this record use, and the models cannot test it. Where a cell later gets a measured canopy or air temperature change (point 1), that evidence takes precedence over the model zero.
+
+Two further consequences:
+
+1. **Irrigated m is expected to be near zero** for the soil practices, because water does not limit the crop there. The irrigated column is the cleaner heat-only reading.
+2. **Rain-fed m overlaps drought mitigation.** Part of it is the practice's drought effect, showing in hot years.
+
+### 5. Decisions and reasons
+
+1. **C2.1 living cover (legume) and C2.3 biochar (cereal, legume, rice, sugar_crop): no heat credit.**
+   - Every crop median lies between −0.02 and +0.03, except the one sugarcane irrigated site, which is covered in point 2.
+   - That is zero on the `mitigation_potential` scale: the nearest bin is none.
+   - The reason is the one in section 4: these practices have no route to the crop's heat loss in the models other than water. At the Edeh et al. (2020) biochar sizes, and with a 3 t/ha cover residue, the extra water is too small to matter.
+   - No row is written, because a none row would claim a result for the canopy-cooling route that was not tested. The cells stay at no credit, and this section records why.
+2. **C2.3 sugar_crop biochar, irrigated 0.60 / 0.39: not used.**
+   - It comes from one site, Numan, with 2 points and 1 point.
+   - Automatic irrigation refills only the top 60 cm, which leaves the cane short of water in hot years there. Biochar's extra storage fills that gap.
+   - This is a water artefact of the irrigation rule, not a heat effect. Under rain at 6 sites the value is 0.00 / 0.01.
+3. **C2.2 sugar_crop trash blanket, rain-fed 0.13 / 0.10: not credited as heat.**
+   - The benefit appears only under rain: the irrigated values are 0.06 and −0.07, from one site.
+   - The trash raises yield at +0 °C by 31–43 %, so its m is the practice's drought mitigation, showing in hot years. Trash cuts soil evaporation, and Olivier and Singels (2015) measured a 26 % cut in crop water use.
+   - **Double-counting:** credit this as heat and as drought, and the same saved water counts twice. Under the loss rule, each hazard's m acts on its own loss, and the two losses are then combined (decision 0016 point 4; 0002 point 7). Compound heat-and-drought is not a separate hazard (decision 0010).
+   - So the rain-fed value is drought evidence. It belongs to the C2.2 sugar_crop drought cell if that cell is ever filled from models. That needs its own ruling, and no drought row is written here.
+   - The C2.2 sugar_crop heat cell stays at no credit.
+4. **C1.2 rice, DSR and SRI, −0.16 / −0.14: recorded, flagged Pending expert review, not applied as a penalty.**
+   - *What the models show:* both practices lose more yield to heat than flooded transplanted rice, at 8 to 11 sites. The irrigated and rain-fed values agree for moderate and severe.
+   - *Physical reason given by [M]:* two routes, which these runs cannot separate.
+     - In CERES-Rice the growing point sits below the floodwater early in the season, and its temperature follows the water. A continuous flood keeps it cooler than the drying soil under alternate wetting and drying.
+     - The practices change timing: younger single seedlings in SRI, no transplanting shock in DSR. That can move flowering onto hotter days.
+     - Both are model mechanisms, not field evidence.
+   - *Why it is not applied:*
+     - Applied, −0.16 would bin to harm_low (−0.125 to −0.375; decision 0016).
+     - Decision 0016's build check requires a harm level to rest on a with/without field comparison under the hazard, and model output is not that.
+     - Point 7 of this record already bars a harm rating on mechanism evidence alone.
+     - The cultivar is IR 64, which is not fitted to African sites.
+     - The field evidence is mixed. In Senegal, night-time meristem temperature was lower without ponded water, which points the other way (Stuerz et al. 2014a, b; no magnitude in the abstracts). A pot trial found alternate wetting and drying cooled panicles by 0.6–1.8 °C under high temperature (Gao et al. 2025, practice C1.1).
+   - *What would be needed to confirm it or set it aside:*
+     - Model diagnostics that separate the two routes: rerun with flowering dates matched between practice and control, and compare growing-point temperatures.
+     - Field measurement of panicle or meristem temperature and spikelet sterility under DSR or SRI against puddled transplanted rice in a hot season, at African sites.
+     - An African-fitted rice cultivar.
+     - ERA trials of C1.2 with a heat season under decision 0012. A3 found none on 23 Dec 2026.
+   - The C1.2 rice heat cell stays at no credit, with no harm level.
+5. **Block B (10 cells) and block C (22 cells):** no credit.
+   - Block B waits on model-derived heat loss functions. That is stream B's table and a ruling for Pete.
+   - Block C has no model route.
+
+### 6. Not run, and why
+
+- **C2.1 rice (conditional: upland or rain-fed rice only).**
+  - The rice runs are lowland, bunded rice, which is not the condition of this cell.
+  - No cover set was built for rice.
+  - C2.3 rice was run in the same lowland set. Its rain-fed column is the closer reading, but bunded rain-fed rice is still not upland rice.
+- **C2.1 sugar_crop.** A cover crop fits only between cane cycles, once in 5 to 6 ratoon years. In a ratoon-by-ratoon run its effect is too small to measure, so no set was run.
+- **C2.3 perennial_tree_crop (conditional; arabica coffee).**
+  - Biochar in DynACof would enter as higher water holding in its soil layers. That needs the soil-water fix of `cc4a-crop-models` decision 0001, which the DynACof authors have not yet reviewed.
+  - It was not run, and stays at no credit until that review.
+
 ## Limits
 
 - **One ΔT on every day.** Cooling is likely larger on hot, dry days and smaller under cloud (0015).
@@ -125,3 +392,27 @@ What would change this:
 - Siebert S, Webber H, Zhao G, Ewert F (2017) Heat stress is overestimated in climate impact studies for irrigated agriculture. Environmental Research Letters 12:054023. https://doi.org/10.1088/1748-9326/aa702f
 
 E-1179 (Nie et al. 2010) and E-1180 (Zhang et al. 2014) are Chinese-language papers with OpenAlex records and no Crossref DOI. Their sources rows in `data/sources.csv` give the links.
+
+Crop-model section (DOIs checked against Crossref by stream A2, 23 Dec 2026; [M] read the abstracts, except Stoop et al. 2002):
+
+- Baijukya FP, de Ridder N, Giller KE (2005) Managing legume cover crops and their residues to enhance productivity of degraded soils in the humid tropics: a case study in Bukoba District, Tanzania. Nutrient Cycling in Agroecosystems 73:75–87. https://doi.org/10.1007/s10705-005-7262-0
+- Boote KJ, Jones JW, Hoogenboom G, Pickering NB (1998) The CROPGRO model for grain legumes. In: Tsuji GY, Hoogenboom G, Thornton PK (eds) Understanding Options for Agricultural Production. Systems Approaches for Sustainable Agricultural Development 7. Springer, Dordrecht, pp 99–128. https://doi.org/10.1007/978-94-017-3624-4_6
+- Carrijo DR, Lundy ME, Linquist BA (2017) Rice yields and water use under alternate wetting and drying irrigation: a meta-analysis. Field Crops Research 203:173–180. https://doi.org/10.1016/j.fcr.2016.12.002
+- Carvalho JLN, Nogueirol RC, Menandro LMS, Bordonal RO, Borges CD, Cantarella H, Franco HCJ (2017) Agronomic and environmental implications of sugarcane straw removal: a major review. GCB Bioenergy 9:1181–1195. https://doi.org/10.1111/gcbb.12410 (Crossref issue date 2016, online first)
+- Edeh IG, Mašek O, Buss W (2020) A meta-analysis on biochar's effects on soil water properties – new insights and future research challenges. Science of the Total Environment 714:136857. https://doi.org/10.1016/j.scitotenv.2020.136857
+- Funk C, Peterson P, Landsfeld M, et al. (2015) The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. Scientific Data 2:150066. https://doi.org/10.1038/sdata.2015.66 (the CHIRPS method; the runs use CHIRPS v3)
+- Hoogenboom G, Porter CH, Boote KJ, et al. (2019) The DSSAT crop modeling ecosystem. In: Boote KJ (ed) Advances in Crop Modelling for a Sustainable Agriculture. Burleigh Dodds Science Publishing, Cambridge, pp 173–216. https://doi.org/10.19103/AS.2019.0061.10
+- Jones JW, Hoogenboom G, Porter CH, et al. (2003) The DSSAT cropping system model. European Journal of Agronomy 18:235–265. https://doi.org/10.1016/S1161-0301(02)00107-7
+- Jones MR, Singels A (2018) Refining the Canegro model for improved simulation of climate change impacts on sugarcane. European Journal of Agronomy 100:76–86. https://doi.org/10.1016/j.eja.2017.12.009
+- Kaizzi KC, Ssali H, Vlek PLG (2004) The potential of velvet bean (Mucuna pruriens) and N fertilizers in maize production on contrasting soils and agro-ecological zones of East Uganda. Nutrient Cycling in Agroecosystems 68:59–72. https://doi.org/10.1023/B:FRES.0000012233.27360.60
+- Kumar V, Ladha JK (2011) Direct seeding of rice: recent developments and future research needs. Advances in Agronomy 111:297–413. https://doi.org/10.1016/B978-0-12-387689-8.00001-1
+- Naab JB, Singh P, Boote KJ, Jones JW, Marfo KO (2004) Using the CROPGRO-Peanut model to quantify yield gaps of peanut in the Guinean Savanna zone of Ghana. Agronomy Journal 96:1231–1242. https://doi.org/10.2134/agronj2004.1231
+- Olivier FC, Singels A (2015) Increasing water use efficiency of irrigated sugarcane production in South Africa through better agronomic practices. Field Crops Research 176:87–98. https://doi.org/10.1016/j.fcr.2015.02.010
+- Poggio L, de Sousa LM, Batjes NH, et al. (2021) SoilGrids 2.0: producing soil information for the globe with quantified spatial uncertainty. SOIL 7:217–240. https://doi.org/10.5194/soil-7-217-2021
+- Razzaghi F, Obour PB, Arthur E (2020) Does biochar improve soil water retention? A systematic review and meta-analysis. Geoderma 361:114055. https://doi.org/10.1016/j.geoderma.2019.114055
+- Ritchie JT, Singh U, Godwin DC, Bowen WT (1998) Cereal growth, development and yield. In: Tsuji GY, Hoogenboom G, Thornton PK (eds) Understanding Options for Agricultural Production. Systems Approaches for Sustainable Agricultural Development 7. Springer, Dordrecht, pp 79–98. https://doi.org/10.1007/978-94-017-3624-4_5
+- Robertson FA, Thorburn PJ (2007) Decomposition of sugarcane harvest residue in different climatic zones. Australian Journal of Soil Research 45:1–11. https://doi.org/10.1071/SR06079 (Crossref now lists the journal as Soil Research)
+- Stoop WA, Uphoff N, Kassam A (2002) A review of agricultural research issues raised by the system of rice intensification (SRI) from Madagascar: opportunities for improving farming systems for resource-poor farmers. Agricultural Systems 71:249–274. https://doi.org/10.1016/S0308-521X(01)00070-1 (DOI checked; abstract not read)
+- Thakur AK, Uphoff N, Antony E (2010) An assessment of physiological effects of system of rice intensification (SRI) practices compared with recommended rice cultivation practices in India. Experimental Agriculture 46:77–98. https://doi.org/10.1017/S0014479709990548 (Crossref issue date 2009, online first)
+
+The Stuerz et al. (2014a, b) and Gao et al. (2025) entries above, checked by stream A1, are also cited in this section.
