@@ -113,7 +113,7 @@ Pete, 23 Dec 2026, on two cards in the orchestrator session, relayed by the orch
    - cane trash is not credited as heat, because its benefit is drought;
    - the negative rice value is recorded and flagged Pending expert review, but is not applied as a penalty.
 
-The runs were made by the crop-model session [M] in the private repository `cc4a-crop-models` (decision 0003 there, commit 87f25e4; tables `runs/heatgap_m_table.csv` and `runs/heatgap_m_points.csv`). That repository is not public, so the method is set out in full below.
+The runs were made by the crop-model session [M] in the private repository `cc4a-crop-models` (decision 0003 there, commit 87f25e4; tables `runs/heatgap_m_table.csv` and `runs/heatgap_m_points.csv`). [M] rewrote decision 0003 in commit 6b2e2da the same day and added rice diagnostic runs (`runs/heatgap_rice_diag.csv`, `runs/heatgap_rice_diag_sites.csv`); the m table did not change. The rice reasoning below follows the rewrite (see "Correction, 23 Dec 2026" in section 4). That repository is not public, so the method is set out in full below.
 
 ### 1. The count: 42 cells, not 40
 
@@ -274,6 +274,8 @@ Biochar is represented through soil water only; DSSAT has no biochar chemistry. 
 | C2.3 rice (biochar) | 0.00 / 0.00 / 0.00 | 0.01 / 0.01 / 0.00 |
 | C2.3 sugar_crop (biochar) | 0.60 / 0.39 / – | 0.00 / 0.01 / 0.00 |
 
+**Read the irrigated column for rice.** Under rain, CERES-Rice holds bunded rice before heading for months at dry sites, so its timing is not plausible there (section 4, point 3). The rain-fed rice values (C1.2 and C2.3 rice) mix those stalled crops in and are shown for completeness only.
+
 [M]'s summary gives C2.1 legume rain-fed moderate as −0.02. The table's value is −0.015 (soybean), which this record rounds to −0.01.
 
 **By crop.** Each value is the median m, with the number of sites in brackets.
@@ -295,7 +297,7 @@ Biochar is represented through soil water only; DSSAT has no biochar chemistry. 
 
 Further detail from the table:
 - **C1.2 rice:** in the irrigated runs both practices also yield less than the control at +0 °C (DSR −5 to −12 %, SRI −12 to −19 %). m does not count that difference, because each arm's loss is measured against its own +0 °C yield.
-- **C1.2 rice, DSR rain-fed moderate:** the only positive rice value (0.15). Its points range from −0.13 to 2.37, so the median is not stable.
+- **C1.2 rice, DSR rain-fed moderate:** the only positive rice value (0.15). Its points range from −0.13 to 2.37, so the median is not stable, and it is a rain-fed rice value, which includes crops whose timing stalled at dry sites. Not used.
 - **C2.2 sugarcane trash, rain-fed:** trash raises yield at +0 °C by 31 % (moderate points) and 43 % (severe points). With irrigation, the gain is 1 %.
 - **Thin bands:** a band with 1 or 2 sites does not give a robust median. These are both sugarcane irrigated bands, and the extreme bands of soybean, groundnut and sugarcane.
 
@@ -306,14 +308,17 @@ DSSAT and DynACof give the crop the same air temperature with and without the pr
 - **soil water:** more water, so less drought stress in hot years;
 - **soil temperature at emergence;**
 - **crop timing:** a different season length moves flowering into hotter or cooler days;
-- **CERES-Rice only:** floodwater temperature, which sets the growing-point temperature early in the season.
+- **rice only:** the planting method and stand (seedling age, plants per hill, density), which change both the timing and the yield potential.
 
-**A zero m from these runs therefore means the practice gave no heat benefit through water, nitrogen or timing.** It is not evidence that the practice gives no canopy cooling. The canopy-cooling route is the one points 1–4 of this record use, and the models cannot test it. Where a cell later gets a measured canopy or air temperature change (point 1), that evidence takes precedence over the model zero.
+**A zero m from these runs therefore means the practice gave no heat benefit through water or timing** (nitrogen is not simulated, so it is not a route here). It is not evidence that the practice gives no canopy cooling. The canopy-cooling route is the one points 1–4 of this record use, and the models cannot test it. Where a cell later gets a measured canopy or air temperature change (point 1), that evidence takes precedence over the model zero.
 
 Two further consequences:
 
 1. **Irrigated m is expected to be near zero** for the soil practices, because water does not limit the crop there. The irrigated column is the cleaner heat-only reading.
 2. **Rain-fed m overlaps drought mitigation.** Part of it is the practice's drought effect, showing in hot years.
+3. **Rain-fed rice timing is not plausible at dry sites.** In CERES-Rice a bunded field with no standing water and short of water slows development before heading. Under rain this holds the crop for months. Mean days from planting to anthesis at +0 °C, rain-fed against irrigated: Richard-Toll 380 against 75; Katumani 236 and 263 against 107 and 117; Bambey 201 against 72; Embu 184 and 200 against 95 and 98; Kiboko 172 against 79; Maradi 150 against 76; Kitale 130 against 119; Sotuba, Samaru, Nyankpala and Numan 82–96 against 74–83. Only Sotuba, Samaru, Nyankpala, Numan and Kitale are plausible. A rain-fed rice run restricted to those five sites was not made. Every rice m in this section is therefore read from the irrigated runs.
+
+**Correction, 23 Dec 2026.** The first version of this section, committed the same day (13eae0d), listed a fourth route: "CERES-Rice only: floodwater temperature, which sets the growing-point temperature early in the season". It also gave that route as one physical reason for the negative rice m (section 5, point 4). Both came from the first version of [M]'s decision 0003. [M] then read the CERES-Rice source (DSSAT dssat-csm-os, tag v4.8.6.7; the runs used 4.8.2) and found no water-temperature variable in rice phenology or in the flood routines (`RI_Phenol.for`, `FLOODI.for`, `Flood_Chem.for`, `Flood_Irrig.for`). Before leaf 10, thermal time uses a soil temperature estimated from air temperature and radiation; after it, an hourly sine of air temperature. [M] withdrew the claim in the rewrite of 0003 (cc4a-crop-models 6b2e2da). The route and the reason are replaced here by planting and stand, from [M]'s diagnostic runs. No value changed. Pete's ruling on the rice cell (option A: recorded, flagged, not applied) is unchanged; only the stated reason is.
 
 ### 5. Decisions and reasons
 
@@ -333,20 +338,31 @@ Two further consequences:
    - So the rain-fed value is drought evidence. It belongs to the C2.2 sugar_crop drought cell if that cell is ever filled from models. That needs its own ruling, and no drought row is written here.
    - The C2.2 sugar_crop heat cell stays at no credit.
 4. **C1.2 rice, DSR and SRI, −0.16 / −0.14: recorded, flagged Pending expert review, not applied as a penalty.**
-   - *What the models show:* both practices lose more yield to heat than flooded transplanted rice, at 8 to 11 sites. The irrigated and rain-fed values agree for moderate and severe.
-   - *Physical reason given by [M]:* two routes, which these runs cannot separate.
-     - In CERES-Rice the growing point sits below the floodwater early in the season, and its temperature follows the water. A continuous flood keeps it cooler than the drying soil under alternate wetting and drying.
-     - The practices change timing: younger single seedlings in SRI, no transplanting shock in DSR. That can move flowering onto hotter days.
-     - Both are model mechanisms, not field evidence.
+   - *What the models show:* in the irrigated runs, both practices lose a larger share of yield to heat than flooded transplanted rice, at 8 to 11 sites (irrigated: SRI −0.16 / −0.14 / −0.08, DSR −0.12 / −0.12 / −0.08). The rain-fed values are not used (section 4, point 3).
+   - *Physical reason, from [M]'s diagnostic runs* (rewritten 0003, section 9; corrected 23 Dec 2026, see section 4). [M] ran four extra irrigated sets, each changing one thing: the control's planting with the practices' weekly floods, and SRI and DSR each kept under a constant flood. Pooled over 14 site-seasons and 40 years, heat loss at +3 °C:
+     - control 0.275, control planting with weekly floods 0.274;
+     - SRI 0.293, SRI kept flooded 0.293;
+     - DSR 0.278, DSR kept flooded 0.277.
+     - **The water regime makes no difference.** Each pair that differs only in water gives the same heat loss. In CERES-Rice, heat sterility (THOT, 28 °C for IR 64) is computed from air temperature around booting (0.75 × Tmax + 0.25 × Tmin, a 10 % loss of grain number per degree above THOT). Water management can change it only by moving the booting date.
+     - **The planting does it.** SRI's sparse stand of single 10-day seedlings starts from a yield about 13 % lower (8,090 against 9,301 kg/ha at +0 °C). It loses fewer kilograms to heat than the control at 10 of 14 site-seasons, but a larger share of its smaller yield at 10 of 14. Most of SRI's negative m is a smaller denominator, not a larger heat effect.
+     - DSR has no nursery. Sown on the control's transplanting day, it reaches anthesis about 14 days later in the field (101 against 87 days), and later in the calendar, which at most of these sites is hotter. The share of crop-years with a mean Tmax above 33 °C around anthesis rises from 0.22 to 0.28 at +0 °C. This part is partly an artefact of the run design: a farmer using DSR would usually sow earlier than the transplanting date. With a sowing calendar for each method, DSR's timing penalty could shrink or reverse.
+     - Neither is the field mechanism that points 1–4 of this record weigh: standing water and transpiration cooling the panicle, or drying at flowering raising sterility. The model has neither process.
+   - *Reality check (Pete's standing rule of 23 Dec 2026).* Irrigated control yield 9.3 t/ha at +0 °C: high for African farms, but a nitrogen-unlimited, fully irrigated IR 64 run gives potential yield, not farm yield, and m is a ratio of each arm to itself. Days to anthesis under irrigation, 87 (72–119 by site): plausible for IR 64. Heat loss at +3 °C, 27.5 %, about 9 % per degree: about three times the global mean rice response of about 3.2 % per degree (Zhao et al. 2017). The sites are hot, and the model's sterility rule is linear in air temperature with a threshold of 28 °C, so a steeper response is expected; it is flagged, not corrected. Rain-fed days to anthesis of 130–380 are not plausible and are excluded (section 4, point 3).
    - *Why it is not applied:*
      - Applied, −0.16 would bin to harm_low (−0.125 to −0.375; decision 0016).
      - Decision 0016's build check requires a harm level to rest on a with/without field comparison under the hazard, and model output is not that.
      - Point 7 of this record already bars a harm rating on mechanism evidence alone.
      - The cultivar is IR 64, which is not fitted to African sites.
-     - The field evidence is mixed. In Senegal, night-time meristem temperature was lower without ponded water, which points the other way (Stuerz et al. 2014a, b; no magnitude in the abstracts). A pot trial found alternate wetting and drying cooled panicles by 0.6–1.8 °C under high temperature (Gao et al. 2025, practice C1.1).
+     - The model result comes from stand and sowing date, which are run-design choices, not from a heat process the practice changes.
+     - The field evidence is mixed, and none of it tests DSR or SRI against transplanted rice under heat.
+       - Standing water can cool panicles in dry air: up to 6.8 °C below air temperature in flooded fields at 34.5 °C and 21 % humidity in New South Wales (Matsui et al. 2007), and up to 3.4 and 5.5 °C under 15 cm of ponding in Japanese paddies (Wang et al. 2015).
+       - In humid, still air the cooling fails: sunlit panicles in irrigated paddies were up to 4 °C above air at about 35 °C and 70 % humidity in central China (Tian et al. 2010).
+       - In Senegal, night-time meristem temperature was lower without ponded water (Stuerz et al. 2014a, b; no magnitude in the abstracts).
+       - In pots, the timing of drying matters. Alternate wetting and drying from heading under heat cut spikelet fertility (for example 64 % to 33 %; Okpala et al. 2025). Drying during tillering, before heat at panicle initiation, raised it (Gao et al. 2025, practice C1.1).
    - *What would be needed to confirm it or set it aside:*
-     - Model diagnostics that separate the two routes: rerun with flowering dates matched between practice and control, and compare growing-point temperatures.
-     - Field measurement of panicle or meristem temperature and spikelet sterility under DSR or SRI against puddled transplanted rice in a hot season, at African sites.
+     - Model runs with each method on its own usual local sowing date (a rice calendar per method), so that DSR is not penalised for a late sowing the design imposed.
+     - Multi-season field trials at hot African sites comparing DSR with puddled transplanting, and SRI with conventional transplanting, on each method's usual sowing date, recording booting and anthesis dates, spikelet fertility and panicle temperature. A larger relative loss in hot seasons for DSR or SRI would confirm the model's sign; an equal or smaller one, or panicle temperatures under DSR or alternate wetting and drying no higher than under flooding at booting and anthesis, would refute it.
+     - A field effect of water on sterility at the same flowering date, in either direction, would show the model misses a process.
      - An African-fitted rice cultivar.
      - ERA trials of C1.2 with a heat season under decision 0012. A3 found none on 23 Dec 2026.
    - The C1.2 rice heat cell stays at no credit, with no harm level.
@@ -359,7 +375,7 @@ Two further consequences:
 - **C2.1 rice (conditional: upland or rain-fed rice only).**
   - The rice runs are lowland, bunded rice, which is not the condition of this cell.
   - No cover set was built for rice.
-  - C2.3 rice was run in the same lowland set. Its rain-fed column is the closer reading, but bunded rain-fed rice is still not upland rice.
+  - C2.3 rice was run in the same lowland set. Upland rice is unbunded and rain-fed, but the rain-fed bunded runs have implausible timing at dry sites (section 4, point 3), so the irrigated column is the one read (0.00 / 0.00 / 0.00). Neither column represents upland rice.
 - **C2.1 sugar_crop.** A cover crop fits only between cane cycles, once in 5 to 6 ratoon years. In a ratoon-by-ratoon run its effect is too small to measure, so no set was run.
 - **C2.3 perennial_tree_crop (conditional; arabica coffee).**
   - Biochar in DynACof would enter as higher water holding in its soil layers. That needs the soil-water fix of `cc4a-crop-models` decision 0001, which the DynACof authors have not yet reviewed.
@@ -400,6 +416,11 @@ Crop-model section (DOIs checked against Crossref by stream A2, 23 Dec 2026; [M]
 - Carrijo DR, Lundy ME, Linquist BA (2017) Rice yields and water use under alternate wetting and drying irrigation: a meta-analysis. Field Crops Research 203:173–180. https://doi.org/10.1016/j.fcr.2016.12.002
 - Carvalho JLN, Nogueirol RC, Menandro LMS, Bordonal RO, Borges CD, Cantarella H, Franco HCJ (2017) Agronomic and environmental implications of sugarcane straw removal: a major review. GCB Bioenergy 9:1181–1195. https://doi.org/10.1111/gcbb.12410 (Crossref issue date 2016, online first)
 - Edeh IG, Mašek O, Buss W (2020) A meta-analysis on biochar's effects on soil water properties – new insights and future research challenges. Science of the Total Environment 714:136857. https://doi.org/10.1016/j.scitotenv.2020.136857
+- Matsui T, Kobayasi K, Yoshimoto M, Hasegawa T (2007) Stability of rice pollination in the field under hot and dry conditions in the Riverina region of New South Wales, Australia. Plant Production Science 10:57–63. https://doi.org/10.1626/pps.10.57 (abstract read by [M])
+- Okpala NE, Du B, Bimpong D, Amenyogbe MK, Aloryi KD, Liu Y, Yan P, Chen L (2025) The effect of alternate wetting and drying (AWD) on spikelet fertility, grain traits and the biosynthesis of 2-acetyl-1-pyrroline (2-AP) in rice grown under high temperature. BMC Plant Biology 25:1725. https://doi.org/10.1186/s12870-025-07694-1 (abstract and results read by [M])
+- Tian X, Matsui T, Li S, Yoshimoto M, Kobayasi K, Hasegawa T (2010) Heat-induced floret sterility of hybrid rice (Oryza sativa L.) cultivars under humid and low wind conditions in the field of Jianghan Basin, China. Plant Production Science 13:243–251. https://doi.org/10.1626/pps.13.243 (abstract read by [M])
+- Wang Y, Oue H, Limin SG, Laban S (2015) Effects of water ponding on decreasing leaf and panicle temperature in rice paddy fields. Jurnal Teknologi 76(15). https://doi.org/10.11113/jt.v76.5965 (abstract read by [M])
+- Zhao C, Liu B, Piao S, et al. (2017) Temperature increase reduces global yields of major crops in four independent estimates. Proceedings of the National Academy of Sciences 114:9326–9331. https://doi.org/10.1073/pnas.1701762114 (reality check; global rice response, about 3.2 % per °C)
 - Funk C, Peterson P, Landsfeld M, et al. (2015) The climate hazards infrared precipitation with stations—a new environmental record for monitoring extremes. Scientific Data 2:150066. https://doi.org/10.1038/sdata.2015.66 (the CHIRPS method; the runs use CHIRPS v3)
 - Hoogenboom G, Porter CH, Boote KJ, et al. (2019) The DSSAT crop modeling ecosystem. In: Boote KJ (ed) Advances in Crop Modelling for a Sustainable Agriculture. Burleigh Dodds Science Publishing, Cambridge, pp 173–216. https://doi.org/10.19103/AS.2019.0061.10
 - Jones JW, Hoogenboom G, Porter CH, et al. (2003) The DSSAT cropping system model. European Journal of Agronomy 18:235–265. https://doi.org/10.1016/S1161-0301(02)00107-7
