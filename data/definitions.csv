@@ -111,3 +111,6 @@ evidence_kind,inference,,,Reasoned from related evidence; nothing was followed o
 shared_profile,yes,,,Yield and adaptation follow the same time profile on the evidence read.
 shared_profile,no,,,They differ in timing or direction.
 shared_profile,unknown,,,The evidence cannot tell.
+tte_assumed_form,flat,,,Assumed: full effect from the first season and held while the practice continues.
+tte_assumed_form,linear_ramp,,,"Assumed: no effect until the lag, then a straight rise to the full effect, then held."
+tte_assumed_form,ramp_then_fade,,,"Assumed for one application: a straight rise to the full effect, then a straight fall to nil at assumed_years_to_nil."
