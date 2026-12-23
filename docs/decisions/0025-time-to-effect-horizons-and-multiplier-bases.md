@@ -133,7 +133,7 @@ The [T] review compiled what the literature says about benefit against years sin
    - T4: closed 23 Dec 2026, from shade-tree planting (Decision point 12).
    - T6: closed 23 Dec 2026, rotational grazing only (Decision point 13).
    - T7: closed 23 Dec 2026, yes as a labelled proxy, kept out of public outputs until the licence is cleared (Decision point 15).
-5. **Stream C's second read of Rusinamhodzi et al. (2011), Fig. 3** (16 Dec 2026). It moves the no-till class means down by 0.07 t/ha. It is not applied, pending Pete. It does not change any multiplier here.
+5. **Stream C's second read of Rusinamhodzi et al. (2011), Fig. 3** (16 Dec 2026). It moves the no-till class means down by 0.07 t/ha. Ruled by Pete on 23 Dec 2026, on the card "Apply stream C's second read of Rusinamhodzi 2011 Fig. 3?": "Apply second read". Applied in the register note of E-0787 (the second-read class means, 17 Dec figure rows YB-220 to YB-222); no table row held the first-read values. It does not change any multiplier here.
 6. **One application or repeated, for C2.3 and C4.1.** Ruled by Pete on 23 Dec 2026: one application, fading. See Decision point 14.
 
 ## References
