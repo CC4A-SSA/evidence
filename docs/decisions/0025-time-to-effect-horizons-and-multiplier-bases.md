@@ -1,6 +1,6 @@
 # 0025 Time to effect: horizons, states and multiplier bases
 
-**Status:** Draft, 23 Dec 2026. Pending expert review. Session [T] wrote this for the orchestrator's gap-fill dispatch of 23 Dec 2026. It records the method behind `data/time_to_effect.csv` (commit 6b9c915, merged as dbb3bfe). Updated 23 Dec 2026 with seven rulings by Pete, relayed by [O]: the labelled assumed ramp (Open 2, point 9), the adoption year (Open 1, point 1), one row for C3.1 (T3, point 10), the C3.3 time origin (T4, point 12), rotational grazing only for G1.2 (T6, point 13) one fading application for C2.3 and C4.1 (Open 6, point 14) and TNC tree growth curves as a labelled proxy (T7, point 15). The age of each table value (Open 3) is now recorded as data (point 11). Open 5 still needs a ruling.
+**Status:** Draft, 23 Dec 2026. Pending expert review. Session [T] wrote this for the orchestrator's gap-fill dispatch of 23 Dec 2026. It records the method behind `data/time_to_effect.csv` (commit 6b9c915, merged as dbb3bfe). Updated 23 Dec 2026 with eight rulings by Pete, relayed by [O]: the labelled assumed ramp (Open 2, point 9), the adoption year (Open 1, point 1), one row for C3.1 (T3, point 10), the C3.3 time origin (T4, point 12), rotational grazing only for G1.2 (T6, point 13) one fading application for C2.3 and C4.1 (Open 6, point 14) TNC tree growth curves as a labelled proxy (T7, point 15) and stream C's second figure read (Open 5). The age of each table value (Open 3) is now recorded as data (point 11). All open points are now ruled.
 
 ## Context
 
