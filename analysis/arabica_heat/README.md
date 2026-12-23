@@ -6,7 +6,7 @@ Pending expert review.
 
 - `heat_offer_rows.csv` is a byte-for-byte copy of `runs/arabica/heat_offer_rows.csv` in the repository cc4a-crop-models, commit 0be3724 (21 Dec 2026). SHA-256 e5907381af600aefbbcb01d8d6545de79e1559d552f9ce563491a6a89b07851c. It replaces the copy from commit 44d7bab: the losses are unchanged, `valid_to_dT` now follows the VPD rule, three `range_flag` values change, and the rule heads every row's `note`.
 - It was written by `scripts/arabica_heat_empirical.py` in that repository. The method and the ruling are in its `docs/decisions/0002-arabica-empirical-heat.md`.
-- The file is kept as fetched, so it has LF line endings, not the CRLF of this repository's other CSV files. Do not edit it here.
+- The file is kept as fetched, so it has LF line endings, not the CRLF of this repository's other CSV files. Do not edit it here. One exception: on 23 Dec 2026 a dated caveat was appended to the `note` of the Ruiru and Lyamungu rows (16 rows), with the csv module (decision 0017, amendment of that date). Nothing else changed.
 - In the tables it feeds the `coffee_arabica` heat row of `data/loss_functions.csv` (evidence E-2016 and E-2017; sources S-KATH2022 and S-CC4A-MDEC0002). See decision 0017, amendment of 21 Dec 2026.
 
 ## What the rows are
@@ -42,3 +42,12 @@ The function: relative yield = 1 − 1.1 × (VPD − 0.82) below 0.82 kPa, and 1
 - **TerraClimate v1.1**, CC BY 4.0. Cite Abatzoglou et al. (2018), *Scientific Data* 5: 170191, doi:10.1038/sdata.2017.191, and the v1.1 record (doi:10.5281/zenodo.23961197). The files also ask to acknowledge CHELSA, CRU TS and ERA5. Kath et al. used v1.0, so a site within a few hundredths of 0.82 kPa counts as on the threshold (Jimma, 0.814).
 - **Pipeline temperatures:** corrected CHIRTS-ERA5 Tmax and Tmin (cc4a-hazards offsets).
 - **Dewpoint:** NASA POWER, under the rule that POWER fills variables the pipeline lacks.
+
+## Caveat: Ruiru and Lyamungu (23 Dec 2026)
+
+Pete, 23 Dec 2026: "Yes, add caveat". The rows stay, with no number changed. The losses at Ruiru (Kenya) and Lyamungu (Tanzania) are likely underestimated, for two reasons:
+
+- **Scale.** The function was fitted on national growing-season VPD built with coffee mapping data. Kath et al. 2022 name MapSPAM in their Data availability statement, and E-2016 records the production weighting. Each site series, by contrast, is one TerraClimate grid cell at a research station. A station cell need not match the national coffee-area value the threshold was fitted on. Today's site values are Ruiru 0.703 kPa and Lyamungu 0.528 kPa, both well below the 0.82 kPa threshold.
+- **Tanzanian yield record.** Craparo et al. (2015) report yield losses of 137 ± 16.87 kg/ha per 1 °C rise in night-time temperature in the northern Tanzanian highlands (1961–2012). For the 5.1 % loss these rows give at Lyamungu at +1 °C to match that, yields would need to be about 2,700 kg/ha. That is several times the national-scale yield of about 640 kg/ha at the threshold in Kath et al. Fig. 2 (E-2016).
+
+The cause and size of the gap are under review. Pending expert review.

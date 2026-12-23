@@ -227,6 +227,22 @@ Pending expert review.
 
 **Later.** Once the pipeline's gridded VPD exists, the same rule gives a limit for each place instead of each site. The VPD it maps should be on the same footing as the delta method used here.
 
+## Amendment, 23 Dec 2026: caveat on the arabica rows at Ruiru and Lyamungu
+
+**Ruling.** Pete, 23 Dec 2026, relayed by the orchestrator. The card asked: "Public arabica rows for Ruiru and Lyamungu: add a caveat now?" The choices were to add a caveat or to pull both sites. He typed **"Yes, add caveat"**. The rows stay. No loss value, flag, confidence or status changes.
+
+**Caveat.** At Ruiru (Kenya) and Lyamungu (Tanzania) the losses in `analysis/arabica_heat/heat_offer_rows.csv` are likely underestimated. The cause and size are under review. Pending expert review. Two public reasons:
+
+1. **Scale.** The function was fitted on national growing-season VPD, built from TerraClimate with coffee mapping data and FAOSTAT national yields. Kath et al. (2022) name MapSPAM in their Data availability statement. E-2016, read from the Supplementary Information, records the weighting by coffee production. The paper's Methods are behind a paywall and were not read.
+
+   Each site series, by contrast, is one TerraClimate grid cell at a research station. A station cell need not match the national coffee-area value the threshold was fitted on. Today's site values are Ruiru 0.703 kPa and Lyamungu 0.528 kPa, both well below the 0.82 kPa threshold. So the rows show little or no loss there until large warming.
+2. **Tanzanian yield record.** Craparo et al. (2015) find that night-time temperature (Tmin) was the main climate driver of falling arabica yields in the northern Tanzanian highlands from 1961 to 2012. They report losses of 137 ± 16.87 kg/ha per 1 °C rise in Tmin. The rows give Lyamungu a 5.1 % loss at +1 °C. For that to equal 137 kg/ha, yields would need to be about 2,700 kg/ha. That is several times the national-scale yield of about 640 kg/ha at the threshold in Kath et al. Fig. 2 (E-2016). The Tanzanian record therefore implies much larger losses at Lyamungu than these rows.
+
+**Where the caveat is:**
+- the `note` of the 16 Ruiru and Lyamungu rows of `heat_offer_rows.csv`;
+- the arabica heat row of `data/loss_functions.csv`;
+- `analysis/arabica_heat/README.md`.
+
 ## References
 
 All DOIs checked on Crossref on 16 Dec 2026; title and first author matched. "Read" is what stream B or its research agents read. Works already in the evidence register are cited by their E-number in the tables above and are not repeated here unless used beyond that.
