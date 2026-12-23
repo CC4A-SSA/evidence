@@ -1,6 +1,6 @@
 # 0025 Time to effect: horizons, states and multiplier bases
 
-**Status:** Draft, 23 Dec 2026. Pending expert review. Session [T] wrote this for the orchestrator's gap-fill dispatch of 23 Dec 2026. It records the method behind `data/time_to_effect.csv` (commit 6b9c915, merged as dbb3bfe). Updated 23 Dec 2026 with three rulings by Pete, relayed by [O]: the labelled assumed ramp (Open 2, point 9), the adoption year (Open 1, point 1) one row for C3.1 (T3, point 10) the C3.3 time origin (T4, point 12) and rotational grazing only for G1.2 (T6, point 13). The age of each table value (Open 3) is now recorded as data (point 11). Open 4 (T7), 5 and 6 still need a ruling.
+**Status:** Draft, 23 Dec 2026. Pending expert review. Session [T] wrote this for the orchestrator's gap-fill dispatch of 23 Dec 2026. It records the method behind `data/time_to_effect.csv` (commit 6b9c915, merged as dbb3bfe). Updated 23 Dec 2026 with six rulings by Pete, relayed by [O]: the labelled assumed ramp (Open 2, point 9), the adoption year (Open 1, point 1), one row for C3.1 (T3, point 10), the C3.3 time origin (T4, point 12), rotational grazing only for G1.2 (T6, point 13) and one fading application for C2.3 and C4.1 (Open 6, point 14). The age of each table value (Open 3) is now recorded as data (point 11). Open 4 (T7) and Open 5 still need a ruling.
 
 ## Context
 
@@ -85,7 +85,7 @@ The [T] review compiled what the literature says about benefit against years sin
    | G1.2 general, adaptation | linear_ramp | 0 | 5 | | 0.70 | 1.00 | Odadi et al. 2017 |
    | G2.1 general, adaptation | linear_ramp | 2 | 10 | | 0.19 | 0.81 | McManus et al. 2026 |
 
-   - Some of these rest on a choice. C3.1 has one profile for the practice (point 10); it follows new trees and leans slow. G1.2 is rotational grazing only (point 13); its adaptation timing comes from planned grazing, and whether there is any benefit is a question for m. C2.3 and C4.1 are taken as one application; a repeat application would hold them at full.
+   - Some of these rest on a choice. C3.1 has one profile for the practice (point 10); it follows new trees and leans slow. G1.2 is rotational grazing only (point 13); its adaptation timing comes from planned grazing, and whether there is any benefit is a question for m. C2.3 and C4.1 are one application that fades (point 14).
    - The C2.3 and C4.1 rows fade rather than ramp. The ruling named a ramp; a fade is the same rule (a stated shape, labelled as assumed) applied to effects that peak and then wear off.
    - Penalty states (C3.3 yield and G2.1 yield at 8 to 9 years) are outside the ruling and have no number.
 10. **C3.1 stays one row.** Pete ruled on 23 Dec 2026 (question T3) to keep C3.1 as one row, not to split it into planted Faidherbia, FMNR and coppiced shrubs. The row carries one time profile. The systems differ (Faidherbia slow, coppiced shrubs flat from the first year, FMNR unknown); that split stays in the internal notes, as for C2.1. The assumed profile (lag 6 years, full at 20) follows new trees, so it leans slow for shrubs and perhaps for FMNR.
@@ -108,6 +108,10 @@ The [T] review compiled what the literature says about benefit against years sin
     - In the evidence register, E-0118, E-0899 and E-0900 (strategic rest, McDonald et al. 2019) and E-1060 (rest and stocking arms of a grazing-management meta-analysis) are not used in any G1.2 table value. The register rows themselves are left as they are.
     - G1.2 yield stays `none` at both horizons: rotation at the same stocking rate showed no benefit at 3, 6 or 24 years.
     - G1.2 adaptation timing now follows planned grazing in northern Kenya, with gains within 5 years (Odadi et al. 2017). The assumed ramp is full at 5 years, not 10 (point 9). A randomised Namibian programme found lower dry-season cover (Coppock et al. 2022), so the sign stays a question for m.
+14. **Biochar (C2.3) and rock weathering (C4.1): one application, fading.** Pete ruled on 23 Dec 2026 (Open 6) to model both as one application whose benefit fades, not as repeated application held at full. The assumed shapes in point 9 stay as they were; their bases now cite the persistence evidence, and every value stays labelled as assumed.
+    - C2.3: full at 3 years, nil at 10. The gain rose to year 3 or 4 in single trials (Major et al. 2010) and was larger at 3 years or more than in year 1 (Ye et al. 2020). Of 14 trials of 5 to 10 years, 10 show a falling benefit (Yang et al. 2025). It faded by season 5 on an acid Indonesian soil (Cornelissen et al. 2018) but held for 10 years at a high rate in Kenya (Kätterer et al. 2019). Nil at 10 years sits between these. Values: full at 3 to 4 years, 0.21 at 8 to 9 years.
+    - C4.1: full in the first season, nil at 5 years. At 10 t/ha of rock flour the gain was gone within about 2.5 years; at 50 t/ha it held through season 5 (Oppong Danso et al. 2025). In Denmark there was no residual effect in years 2 and 3 (Gunnarsen et al. 2023). No trial follows one application past about 2.5 years, so nil at 5 years leans long for low rates. Values: 0.30 at 3 to 4 years, 0 at 8 to 9 years.
+    - The adaptation rows of both practices take the same shape as their yield rows.
 
 ## Consequences
 
@@ -126,7 +130,7 @@ The [T] review compiled what the literature says about benefit against years sin
    - T6: closed 23 Dec 2026, rotational grazing only (Decision point 13).
    - T7: TNC tree growth curves as a labelled proxy for crown size.
 5. **Stream C's second read of Rusinamhodzi et al. (2011), Fig. 3** (16 Dec 2026). It moves the no-till class means down by 0.07 t/ha. It is not applied, pending Pete. It does not change any multiplier here.
-6. **One application or repeated, for C2.3 and C4.1.** The assumed values in point 9 fade because they follow one application. If CC4A assumes repeat application, these rows should be flat at full. Pete to rule.
+6. **One application or repeated, for C2.3 and C4.1.** Ruled by Pete on 23 Dec 2026: one application, fading. See Decision point 14.
 
 ## References
 
@@ -137,10 +141,13 @@ Checked against Crossref on 23 Dec 2026.
 - Basche AD, DeLonge MS (2019). Comparing infiltration rates in soils managed with conventional and alternative farming methods: a meta-analysis. *PLOS ONE* 14: e0215702. https://doi.org/10.1371/journal.pone.0215702
 - Coppock DL, Crowley L, Durham SL, Groves D, Jamison JC, Karlan D et al. (2022). Community-based rangeland management in Namibia improves resource governance but not environmental and economic outcomes. *Communications Earth & Environment* 3: 32. https://doi.org/10.1038/s43247-022-00361-5
 - Corbeels M, Naudin K, Whitbread AM, Kühne R, Letourmy P (2020). Limits of conservation agriculture to overcome low crop yields in sub-Saharan Africa. *Nature Food* 1: 447–454. https://doi.org/10.1038/s43016-020-0114-x
+- Cornelissen G, Jubaedah, Nurida NL, Hale SE, Martinsen V, Silvani L et al. (2018). Fading positive effect of biochar on crop yield and soil acidity during five growth seasons in an Indonesian Ultisol. *Science of the Total Environment* 634: 561–568. https://doi.org/10.1016/j.scitotenv.2018.03.380
+- Gunnarsen KC, Jensen LS, Rosing MT, Dietzen C (2023). Greenlandic glacial rock flour improves crop yield in organic agricultural production. *Nutrient Cycling in Agroecosystems* 126: 51–66. https://doi.org/10.1007/s10705-023-10274-0
 - Husson O, Tano BF, Saito K (2022). Designing low-input upland rice-based cropping systems with conservation agriculture for climate change adaptation: a six-year experiment in M’bé, Bouaké, Côte d’Ivoire. *Field Crops Research* 277: 108418. https://doi.org/10.1016/j.fcr.2021.108418
 - Jat RK, Sapkota TB, Singh RG, Jat ML, Kumar M, Gupta RK (2014). Seven years of conservation agriculture in a rice–wheat rotation of Eastern Gangetic Plains of South Asia: yield trends and economic profitability. *Field Crops Research* 164: 199–210. https://doi.org/10.1016/j.fcr.2014.04.015
 - Kätterer T, Roobroeck D, Andrén O, Kimutai G, Karltun E, Kirchmann H et al. (2019). Biochar addition persistently increased soil fertility and yields in maize-soybean rotations over 10 years in sub-humid regions of Kenya. *Field Crops Research* 235: 18–26. https://doi.org/10.1016/j.fcr.2019.02.015
 - Kouyaté Z, Franzluebbers K, Juo ASR, Hossner LR (2000). Tillage, crop residue, legume rotation, and green manure effects on sorghum and millet yields in the semiarid tropics of Mali. *Plant and Soil* 225: 141–151. https://doi.org/10.1023/a:1026589528352
+- Major J, Rondon M, Molina D, Riha SJ, Lehmann J (2010). Maize yield and nutrition during 4 years after biochar application to a Colombian savanna oxisol. *Plant and Soil* 333: 117–128. https://doi.org/10.1007/s11104-010-0327-0
 - McDonald SE, Lawrence R, Kendall L, Rader R (2019). Ecological, biophysical and production effects of incorporating rest into grazing regimes: a global meta-analysis. *Journal of Applied Ecology* 56: 2723–2731. https://doi.org/10.1111/1365-2664.13496
 - McManus C, Pimentel F, Junqueira VS, Balbino LC, Cordeiro LAM, Bernal F et al. (2026). Shade matters: heat stress alleviation in Gyr and Girolando cows through silvopastoral management in tropical conditions. *International Journal of Biometeorology* 70: 27. https://doi.org/10.1007/s00484-025-03063-7
 - Mekuria W, Veldkamp E (2012). Restoration of native vegetation following exclosure establishment on communal grazing lands in Tigray, Ethiopia. *Applied Vegetation Science* 15: 71–83. https://doi.org/10.1111/j.1654-109x.2011.01145.x
@@ -155,4 +162,5 @@ Checked against Crossref on 23 Dec 2026.
 - Verdoodt A, Mureithi SM, Ye L, Van Ranst E (2009). Chronosequence analysis of two enclosure management strategies in degraded rangeland of semi-arid Kenya. *Agriculture, Ecosystems & Environment* 129: 332–339. https://doi.org/10.1016/j.agee.2008.10.006
 - Wu XH, Wang W, Yin CM, Hou HJ, Xie KJ, Xie XL (2017). Water consumption, grain yield, and water productivity in response to field water management in double rice systems in China. *PLOS ONE* 12: e0189280. https://doi.org/10.1371/journal.pone.0189280
 - Yang J, Xia L, van Groenigen KJ, Zhao X, Ti C, Wang W et al. (2025). Sustained benefits of long-term biochar application for food security and climate change mitigation. *Proceedings of the National Academy of Sciences* 122: e2509237122. https://doi.org/10.1073/pnas.2509237122
+- Ye L, Camps-Arbestain M, Shen Q, Lehmann J, Singh B, Sabir M (2020). Biochar effects on crop yields with and without fertilizer: a meta-analysis of field studies using separate controls. *Soil Use and Management* 36: 2–18. https://doi.org/10.1111/sum.12546
 - Yengwe J, Amalia O, Lungu OI, De Neve S (2018). Quantifying nutrient deposition and yield levels of maize (*Zea mays*) under *Faidherbia albida* agroforestry system in Zambia. *European Journal of Agronomy* 99: 148–155. https://doi.org/10.1016/j.eja.2018.07.004
