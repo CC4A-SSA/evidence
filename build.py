@@ -432,6 +432,42 @@ def check(folder):
         for lo, hi in (("lag_years_low", "lag_years_high"), ("maturity_years_low", "maturity_years_high")):
             if r[lo] and r[hi] and float(r[lo]) > float(r[hi]):
                 errs.append(f"time_to_effect row {i}: {lo} is above {hi}")
+        # Labelled assumed ramp (decision 0025 point 9): an assumed multiplier exactly where the state is partial
+        # or unknown and no evidence multiplier exists; its shape is stated, it is labelled, and it matches the shape.
+        need = [h for h in ("y3_4", "y8_9") if r["state_" + h] in ("partial", "unknown") and not r["multiplier_" + h]]
+        have = [h for h in ("y3_4", "y8_9") if r["assumed_multiplier_" + h]]
+        if need != have:
+            errs.append(f"time_to_effect row {i}: assumed multipliers given for {have}, needed for {need}")
+        if have:
+            f, lag, full, nil = r["assumed_form"], r["assumed_lag_years"], r["assumed_years_to_full"], r["assumed_years_to_nil"]
+            if not (f and lag and full and r["multiplier_basis"] and r["assumed_basis"].startswith("Assumed, not evidence")):
+                errs.append(f"time_to_effect row {i}: an assumed multiplier needs assumed_form, assumed_lag_years, "
+                            f"assumed_years_to_full, multiplier_basis and an assumed_basis starting 'Assumed, not evidence'")
+            elif (f == "ramp_then_fade") != bool(nil) or float(lag) > float(full) or (nil and float(nil) <= float(full)):
+                errs.append(f"time_to_effect row {i}: assumed years do not fit assumed_form {f!r}")
+            else:
+                lag, full = float(lag), float(full)
+                for h, t_ in (("y3_4", 3.5), ("y8_9", 8.5)):
+                    if not r["assumed_multiplier_" + h]:
+                        continue
+                    m = 1.0 if f == "flat" or t_ >= full and f == "linear_ramp" else (
+                        max(0.0, (t_ - lag) / (full - lag)) if t_ < full else max(0.0, 1 - (t_ - full) / (float(nil) - full)))
+                    if abs(m - float(r["assumed_multiplier_" + h])) > 0.006:
+                        errs.append(f"time_to_effect row {i}: assumed_multiplier_{h} is not {m:.2f}, as its shape gives")
+        elif any(r[c] for c in ("assumed_form", "assumed_lag_years", "assumed_years_to_full", "assumed_years_to_nil", "assumed_basis")):
+            errs.append(f"time_to_effect row {i}: assumed shape given with no assumed multiplier")
+
+    # Age of each table value in years since adoption (decision 0025 point 11): both bounds or neither, low not
+    # above high, and 'Not stated' when there are none.
+    for name in ("yield_benefit", "hazard_mitigation"):
+        for i, r in enumerate(t[name], 2):
+            lo, hi = r["age_years_low"], r["age_years_high"]
+            if bool(lo) != bool(hi):
+                errs.append(f"{name} row {i}: give both age_years_low and age_years_high, or neither")
+            elif lo and float(lo) > float(hi):
+                errs.append(f"{name} row {i}: age_years_low is above age_years_high")
+            elif not lo and not r["age_basis"].startswith("Not stated"):
+                errs.append(f"{name} row {i}: no age given, so age_basis should start 'Not stated'")
 
     num = lambda v: float(v) if v != "" else None
     for r in t["yield_benefit"]:

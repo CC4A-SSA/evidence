@@ -9,6 +9,9 @@ yield_benefit,evidence_ids,list,yes,evidence register,"Rows of the evidence regi
 yield_benefit,confidence,text,yes,low | medium | high,"low, medium or high. See definitions."
 yield_benefit,note,text,no,,Anything a user of the value should know.
 yield_benefit,sub_practice,text,no,C2.1a | C2.1b | both | unclear | excluded,"For C2.1 (cover crops) only: the sub-practice the row rates, C2.1a off-season or C2.1b in-season, or both (decision 0020). Empty for every other practice."
+yield_benefit,age_years_low,number,no,,"Fewest years since adoption that the value refers to, where the sources say so (decision 0025 point 11). Empty when not stated."
+yield_benefit,age_years_high,number,no,,"Most years since adoption that the value refers to, where the sources say so. Empty when not stated."
+yield_benefit,age_basis,text,yes,,Where the age comes from. Starts 'Not stated' when the sources read do not give it.
 hazard_mitigation,practice_id,text,yes,practice register ID,Practice.
 hazard_mitigation,commodity,text,yes,commodity list,"A crop, a commodity group, or general."
 hazard_mitigation,hazard,text,yes,drought | heat,drought or heat.
@@ -20,6 +23,9 @@ hazard_mitigation,evidence_ids,list,yes,evidence register,Rows of the evidence r
 hazard_mitigation,confidence,text,yes,low | medium | high,"low, medium or high."
 hazard_mitigation,note,text,no,,"Anything a user should know. On a harm row (decision 0016) it must state the condition under which the practice adds to the loss, starting 'Condition:' (for AWD: a dry phase overlapping booting to flowering)."
 hazard_mitigation,sub_practice,text,no,C2.1a | C2.1b | both | unclear | excluded,"For C2.1 (cover crops) only: the sub-practice the row rates, C2.1a off-season or C2.1b in-season, or both (decision 0020). Empty for every other practice."
+hazard_mitigation,age_years_low,number,no,,"Fewest years since adoption that the rating or m value refers to, where the sources say so (decision 0025 point 11). Empty when not stated."
+hazard_mitigation,age_years_high,number,no,,"Most years since adoption that the rating or m value refers to, where the sources say so. Empty when not stated."
+hazard_mitigation,age_basis,text,yes,,Where the age comes from. Starts 'Not stated' when the sources read do not give it.
 hazard_loss,commodity,text,yes,commodity list,"Crop the loss applies to, or general for the maize-derived rule applied to all crops."
 hazard_loss,hazard,text,yes,drought | heat,drought or heat.
 hazard_loss,stress_level,text,yes,none | moderate | severe | extreme | no_estimate,"moderate, severe or extreme."
@@ -149,7 +155,14 @@ time_to_effect,state_y3_4,text,yes,penalty | none | partial | full | unknown,"Th
 time_to_effect,state_y8_9,text,yes,penalty | none | partial | full | unknown,"The benefit 8 to 9 years after adoption (2035), against the mature effect."
 time_to_effect,multiplier_y3_4,number,no,,"Share of the effect at 3 to 4 years, on the basis in multiplier_basis. Only where a source gives numbers; empty otherwise."
 time_to_effect,multiplier_y8_9,number,no,,"Share of the effect at 8 to 9 years, on the basis in multiplier_basis. Only where a source gives numbers; empty otherwise."
-time_to_effect,multiplier_basis,text,no,table_value | mature_effect,What the multipliers scale: table_value (the current yield_benefit value) or mature_effect. Required when a multiplier is given.
+time_to_effect,multiplier_basis,text,no,table_value | mature_effect,What the multipliers (from evidence or assumed) scale: table_value (the current yield_benefit value) or mature_effect. Required when any multiplier is given.
+time_to_effect,assumed_form,text,no,flat | linear_ramp | ramp_then_fade,"Assumed shape used where the evidence gives no number (Pete's ruling of 23 Dec 2026, decision 0025). Not evidence. Set when an assumed multiplier is given."
+time_to_effect,assumed_lag_years,number,no,,Assumed years with no effect before the build-up starts. Not evidence.
+time_to_effect,assumed_years_to_full,number,no,,Assumed years from the time origin to the full effect. Not evidence.
+time_to_effect,assumed_years_to_nil,number,no,,ramp_then_fade only: assumed years from the time origin until the effect of one application is gone. Not evidence.
+time_to_effect,assumed_multiplier_y3_4,number,no,,"Assumed share of the mature effect at 3.5 years, read off the assumed shape. Only where state_y3_4 is partial or unknown and multiplier_y3_4 is empty. Not evidence."
+time_to_effect,assumed_multiplier_y8_9,number,no,,"Assumed share of the mature effect at 8.5 years, read off the assumed shape. Only where state_y8_9 is partial or unknown and multiplier_y8_9 is empty. Not evidence."
+time_to_effect,assumed_basis,text,no,,"Starts 'Assumed, not evidence'. The ages and sources behind the assumed shape."
 time_to_effect,evidence_kind,text,yes,measured | proxy_mechanism | inference,"measured (the outcome followed over years), proxy_mechanism (a mechanism followed over years, such as infiltration or shade) or inference."
 time_to_effect,shared_profile,text,yes,yes | no | unknown,"Whether yield and adaptation follow the same time profile for this practice, on the evidence read: yes, no or unknown."
 time_to_effect,early_tradeoff,text,no,,Costs or penalties in the first years.
