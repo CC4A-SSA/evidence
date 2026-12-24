@@ -247,6 +247,7 @@ Pete, 24 Dec 2026, "Yes, labelled". The `deferred_evidence` heat rows of cotton,
 - The refusal of 23 Dec 2026 for cowpea and potato stands for field evidence: none was found that supports a slope. The new rows rest on the models alone.
 - The method, the sniff test and the conflicts are in decision 0028.
 - Later the same day cowpea went back to its `deferred_evidence` placeholder until a threshold-shaped refit (Pete, "Yes, hold and refit"; decision 0028).
+- Later still, the threshold refit replaced that placeholder: `piecewise` above 31.35 °C season mean, 0.36 per °C, against the 26–30 °C plateau yield, labelled model only (Pete, "Yes, option A"; decision 0028, E-2025).
 
 ## References
 

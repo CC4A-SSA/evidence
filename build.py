@@ -181,8 +181,9 @@ def untiered(f, heat_moderate):
 # Heat rows from crop models only, kept without tier bands until they are field-checked although the crop
 # has heat thresholds (Pete, 24 Dec 2026, "Yes, drop tiers"; decision 0028). Cotton and tomato have no
 # thresholds, so untiered() already leaves them out. Cowpea left the set when its row went back to a deferred
-# placeholder (Pete, 24 Dec 2026, "Yes, hold and refit").
-MODEL_ONLY_UNTIERED = {"potato"}
+# placeholder (Pete, 24 Dec 2026, "Yes, hold and refit") and came back with the threshold row (Pete, 24 Dec
+# 2026, "Yes, option A").
+MODEL_ONLY_UNTIERED = {"cowpea", "potato"}
 
 
 def hazard_loss(functions, bands, heat_moderate=None, edges=None, band_set="B2", extreme_at=None):

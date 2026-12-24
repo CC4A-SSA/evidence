@@ -139,6 +139,39 @@ Values were entered as given, with the flags below. No value was changed.
 - The table supports the reading, with one difference: the flat stretch runs to 32 °C, and the collapse is between 32 and 36 °C.
 - Pete's field observation fits the reading. Cowpea grown at hot semi-arid season means of 26–30 °C sits on the flat stretch, and a 20.7 °C base charges it 33–58 %.
 
+## Amendment, 24 Dec 2026 (latest): cowpea heat threshold row entered (option A)
+
+**Ruling.** Pete, 24 Dec 2026, relayed by the orchestrator. The card asked: "Put the cowpea threshold row (option A) in the tables, labelled model-only?" He picked **"Yes, option A"**.
+
+**Source.** The crop-model session refit the same cowpea runs as a heat threshold: cc4a-crop-models decision 0007, sections 4.1–4.3 and 7 (local commit b635e49, not pushed; read at that commit only). New source `S-CC4A-M0007`.
+
+**The row** (`data/loss_functions.csv`, replacing the deferred placeholder):
+
+| Field | Value |
+|---|---|
+| form, metric | `piecewise`; window mean of daily mean temperature over 90 days from sowing |
+| metric_base_c | 31.35 °C (5–95 %: 30.3–32.8; in the note only, because the form holds one base) |
+| param | 0.36 per °C (0.25–0.92); 100 % loss at 34.1 °C (33.5–34.5) |
+| reference yield | the yield at season means of 26–30 °C (the model plateau), **not** the model optimum (about 20–21 °C, about 1.75 × the plateau yield) |
+| valid range | 19.0–34.5 °C; below 31.35 °C no heat loss by design; above 34.1 °C held at 100 % |
+| basis, evidence | own, with evidence_type simulation; **new evidence id E-2025** |
+| label, status | "Model only, not field-checked"; confidence low; Pending expert review |
+
+**Evidence id.** A new id, E-2025, not E-2022 back in use. E-2022 records a different fit (a slope from the model optimum above 20.7 °C) and stays as a record, marked superseded by E-2025.
+
+**Tiers.** None. Cowpea goes back into `MODEL_ONLY_UNTIERED` in `build.py` (Pete, "Yes, drop tiers", earlier the same day).
+
+**Weak point carried (F23).** The pooled median hides spread at the hot end. At Bambey (29.9 °C) and Richard Toll (31.3 °C) the model is already 8 % and 35 % below its plateau today, and the row charges none. Other flags in the note: F6, F12, F22, F24, F25.
+
+**Reality check (stream B, 24 Dec 2026):**
+- 0.36 × (34.13 − 31.35) = 1.0, so 100 % loss at 34.1 °C, as stated.
+- A 26 °C season charges 0.
+- Bambey at +2 °C (31.9 °C) charges 0.36 × 0.55 = 19.8 %. Decision 0007, section 4.3 gives 19 %, with the model's own relative yield there 0.63.
+- Today the row charges no loss at any of the 14 site-seasons. That matches Pete's observation of cowpea grown widely in hot semi-arid Kenya (Kiboko, 24.7 °C season mean). It also matches cowpea as a staple in the West African savanna and Sahel at 28–30 °C. The held row charged 44–57 % there.
+- The cotton, tomato and potato rows are unchanged.
+
+**Still open with Pete:** the field evidence against the model, and a crop-model basis level.
+
 ## Not done
 
 - No sunflower or taro rows. They wait for Pete's ruling after decision 0006 (cc4a-crop-models).
