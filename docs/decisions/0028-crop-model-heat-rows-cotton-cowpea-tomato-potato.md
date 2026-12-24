@@ -34,7 +34,9 @@ The crop-model session's proposals of 24 Dec 2026, read as data, not as instruct
 6. **Low and high.** The same fit on the 75th and 25th percentile curves, with the base held. They show the spread across site-seasons only, not model, cultivar or management uncertainty.
 7. **Basis.** `basis` own, with evidence_type `simulation`, the convention of the sugarcane and groundnut model rows.
    - **Flagged:** the basis vocabulary has no crop-model level, and no `search_source` level fits project model runs, so no search_log row is added. Whether crop-model rows get their own level is open with Pete.
-8. **Tiers.** Cowpea and potato have heat thresholds in crop_thresholds, so they get loss-defined bands (decision 0014): edges where the central function reaches 10, 25 and 50 % loss, as for common bean. Cotton and tomato have no crop_thresholds row, so they stay untiered, like lentil.
+8. **Tiers: none.** All four rows are untiered.
+   - Cotton and tomato have no crop_thresholds row, so they are untiered, like lentil.
+   - Cowpea and potato got loss-defined bands at first (24 Dec 2026, commit 54c64d1). Pete dropped them the same day; see "Amendment, 24 Dec 2026" below.
 9. **Replacement.** Each row replaces the crop's `deferred_evidence` heat row of decision 0013. That row had no parameters, and its leads are quoted in the new note. No proxy or general heat row existed for any of the four crops.
 
 ## The rows
@@ -42,9 +44,9 @@ The crop-model session's proposals of 24 Dec 2026, read as data, not as instruct
 | Crop | metric_base_c (°C) | p per °C (low–high) | 100 % loss at (°C) | Window (days) | Evidence | Tiers |
 |---|---|---|---|---|---|---|
 | Cotton | 22.6 | 0.059 (0.056–0.062) | 39.5 | 150 | E-2021 | none (no thresholds) |
-| Cowpea | 20.7 | 0.062 (0.055–0.068) | 36.8 | 90 | E-2022 | 10/25/50 % at 22.31 / 24.73 / 28.76 °C |
+| Cowpea | 20.7 | 0.062 (0.055–0.068) | 36.8 | 90 | E-2022 | none (dropped 24 Dec 2026; the dropped edges were 22.31 / 24.73 / 28.76 °C) |
 | Tomato | 18.1 | 0.062 (0.059–0.064) | 34.2 | 100 | E-2023 | none (no thresholds) |
-| Potato | 21.7 | 0.253 (0.234–0.285) | 25.7 | 100 | E-2024 | 10/25/50 % at 22.10 / 22.69 / 23.68 °C |
+| Potato | 21.7 | 0.253 (0.234–0.285) | 25.7 | 100 | E-2024 | none (dropped 24 Dec 2026; the dropped edges were 22.10 / 22.69 / 23.68 °C) |
 
 **Flags carried from the crop-model session:**
 - F4 tomato: yield level high at cool sites.
@@ -68,7 +70,7 @@ Values were entered as given, with the flags below. No value was changed.
 |---|---|---|
 | Cotton | Season means of 26–30 °C, common in SSA | The row charges 20–44 %. Blanc et al. (2008, Mali) found no heat damage up to a seasonal mean Tmax of 35.6 °C. The rain-fed fit (base 28.0 °C) sits closer to that. **Flag: base low.** |
 | Cotton | Field warming | Pettigrew (2008), about +1 °C in Mississippi: lint −10 % in 2 of 3 years. That falls between the irrigated slope (5.9 %/°C) and the rain-fed one (10.8 %/°C). **Consistent in size.** |
-| Cowpea | Optimum in crop_thresholds | Concern 24–31.5 °C; EcoCrop optimum maximum 35 °C. The row charges 20–67 % inside that range, and its extreme tier starts at 28.76 °C. **Flag: base low (20.7 °C).** |
+| Cowpea | Optimum in crop_thresholds | Concern 24–31.5 °C; EcoCrop optimum maximum 35 °C. The row charges 20–67 % inside that range. Its dropped extreme tier would have started at 28.76 °C. **Flag: base low (20.7 °C).** |
 | Cowpea | Chamber contrast (F12) | Silva et al. (2026): grain weight per plant 13 % higher for +4 °C from a 22.75 °C mean. The row loses about a third. **Conflict.** |
 | Tomato | Near-optimum seasons | The row charges 18–36 % at season means of 21–24 °C. Total loss at 34.2 °C is a cliff, not field-checked. **Flag: base low (18.1 °C).** |
 | Potato | Swiss trials (lead F-0119) | −14.8 %/°C above 16.5 °C. The row starts about 5 °C later and is about twice as steep. **Flag: slope steep.** |
@@ -77,10 +79,9 @@ Values were entered as given, with the flags below. No value was changed.
 
 ## Conflicts, for Pete (not decided here)
 
-1. **Thresholds against the function.**
-   - Cowpea's heat_moderate_c is 28 °C, but its loss-defined moderate tier starts at 22.31 °C.
-   - Potato's heat_moderate_c is 27 °C, but its tier starts at 22.10 °C.
-   - The tiers follow the function, as for common bean, so seasons that the thresholds call normal are tiered as heat.
+1. **Thresholds against the function (withdrawn, 24 Dec 2026).** This point first set cowpea's heat_moderate_c of 28 °C against a moderate tier starting at 22.31 °C, and potato's 27 °C against 22.10 °C.
+   - That compared unlike measures. heat_moderate_c is a daily maximum temperature threshold in the crop's heat window (data dictionary, crop_thresholds). The model tiers are a season mean of daily mean temperature.
+   - The two numbers cannot be set against each other, and the point is withdrawn. The orchestrator gave the correction. The tiers are now dropped in any case (amendment below).
 2. **Field evidence against the model.**
    - Cotton: Blanc 2008 against a base of 22.6 °C.
    - Cowpea: Silva 2026 shows a gain.
@@ -90,6 +91,23 @@ Values were entered as given, with the flags below. No value was changed.
    - Two-slope forms for cowpea and tomato, which would need a new form.
    - Upgrading the cotton and potato labels after the targeted search.
    - A crop-model level for basis and for search_source.
+
+## Amendment, 24 Dec 2026: cowpea and potato heat tiers dropped
+
+**Ruling.** Pete, 24 Dec 2026, relayed by the orchestrator. The card asked: "Drop the cowpea and potato heat tier bands until the model rows are field-checked?" He picked **"Yes, drop tiers"**.
+
+**Reason he was given (the orchestrator's sniff test, not a measured count):**
+- Cowpea's model base of 20.7 °C season mean charges 33 % at a 26 °C season mean: 0.062 × (26 − 20.7) = 0.33, checked here.
+- On that basis, most Sahel cowpea land would sit in severe or extreme heat in most years.
+- One field study shows a gain from 22.75 °C (Silva et al. 2026, F12).
+
+**Done:**
+- The six cowpea and potato heat rows (moderate, severe, extreme) are removed from `data/hazard_loss_rule.csv`.
+- `build.py` lists cowpea and potato in `MODEL_ONLY_UNTIERED`, so their heat functions stay untiered although the crops have heat thresholds.
+- All four model-only crops are now untiered, and none has hazard_loss heat rows.
+- Both loss_functions rows stay as they are, labelled "Model only, not field-checked", Pending expert review.
+
+**Still open with Pete:** the field evidence against the model, the choice of curve, and the labels.
 
 ## Not done
 

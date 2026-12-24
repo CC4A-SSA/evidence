@@ -173,7 +173,15 @@ def untiered(f, heat_moderate):
     (sugarcane from 16 to 17 Dec 2026, until it got loss-defined bands of its own). The function is in the
     table and the pipeline can apply it to season degree days; it gets no hazard_loss tier rows until the crop
     has thresholds or its own bands. Listed in the check summary as a gap."""
+    if f["hazard"] == "heat" and f["commodity"] in MODEL_ONLY_UNTIERED:
+        return True
     return f["hazard"] == "heat" and f["commodity"] not in (heat_moderate or {})
+
+
+# Heat rows from crop models only, kept without tier bands until they are field-checked although the crop
+# has heat thresholds (Pete, 24 Dec 2026, "Yes, drop tiers"; decision 0028). Cotton and tomato have no
+# thresholds, so untiered() already leaves them out.
+MODEL_ONLY_UNTIERED = {"cowpea", "potato"}
 
 
 def hazard_loss(functions, bands, heat_moderate=None, edges=None, band_set="B2", extreme_at=None):
