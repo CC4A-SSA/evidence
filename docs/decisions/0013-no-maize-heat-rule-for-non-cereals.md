@@ -239,6 +239,14 @@ Pete gave a standing go on 23 Dec 2026, relayed by the orchestrator. His pick, "
 - The proxy rules for the 23 (which close crop, and how close is close enough). Stream B proposes them after the search; each needs Pete's yes.
 - The crop model set-up (which model, which crops, what output becomes `k`): a separate session, only for crops with nothing usable.
 
+## Amendment, 24 Dec 2026: model rows for cotton, cowpea, tomato and potato
+
+Pete, 24 Dec 2026, "Yes, labelled". The `deferred_evidence` heat rows of cotton, cowpea, tomato and potato are replaced by `piecewise` rows fitted on crop-model runs. Each is labelled "model only, not field-checked" and is Pending expert review.
+
+- The leads of the old rows are kept in the new notes.
+- The refusal of 23 Dec 2026 for cowpea and potato stands for field evidence: none was found that supports a slope. The new rows rest on the models alone.
+- The method, the sniff test and the conflicts are in decision 0028.
+
 ## References
 
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>

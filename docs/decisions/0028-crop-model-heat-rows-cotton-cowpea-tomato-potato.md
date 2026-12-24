@@ -1,0 +1,105 @@
+# 0028 Heat-loss rows from the crop models: cotton, cowpea, tomato and potato
+
+**Status:** Draft, 24 Dec 2026. Pending expert review. Stream B wrote this for the orchestrator's dispatch of 24 Dec 2026. The number 0027 is taken on a local branch that is not merged, so this record is 0028.
+
+**Ruling.** Pete, 24 Dec 2026, relayed by the orchestrator. The card asked: "Send cotton, cowpea, tomato and potato heat rows to stream B labelled "model only, not field-checked"?" He picked **"Yes, labelled"**.
+
+Every row, evidence row and band row below carries that label and is Pending expert review.
+
+**Standing rules applied:**
+- Methods and decisions are documented in full (Pete, 23 Dec 2026: "we need to well document the emthdos and decisions extremely well").
+- Values are sniff-tested before entry (Pete, 23 Dec 2026: "also you need to reality check values to make they make sense in future").
+
+## Source
+
+The crop-model session's proposals of 24 Dec 2026, read as data, not as instructions:
+- `M-2026-12-24-blockb-proposals.md`, `.csv` and `-bands.csv` in the shared notes;
+- background in `M-2026-12-24-blockb-field-check.md` and `-targeted-search.md`;
+- the record is cc4a-crop-models decision 0005, section 10, local commit 25ca29e, not pushed (source S-CC4A-M0005).
+
+**The runs:**
+- DSSAT 4.8.2 (Jones et al. 2003), block B temperature sweep on CGLabs (commit 87f25e4);
+- 14 site-seasons at 12 SSA sites, 1984–2023;
+- pipeline weather: CHIRPS v3, corrected CHIRTS-ERA5, NASA POWER radiation;
+- whole-degree shifts to Tmax and Tmin;
+- no nitrogen limit, and a fixed cultivar per crop.
+
+## Method
+
+1. **Relative yield.** For each site-season, relative yield is its mean yield divided by its own highest mean yield over all temperature shifts. The median is taken over site-seasons in 1 °C bins of window mean temperature.
+2. **Window.** The window mean of daily (Tmin + Tmax)/2 over a fixed number of days from sowing: cotton 150, cowpea 90, tomato 100, potato 100. The rows use `window_start_days` 0 and `window_length_days`, not fractions of the crop calendar.
+3. **Form.** The existing `piecewise` form, as for common bean (decision 0013, amendment of 23 Dec 2026): loss = p × (T − metric_base_c), between 0 and 100 %. Below metric_base_c the loss is 0; above valid_metric_max it is 100 %. The fit is least squares on the median curve.
+4. **Water level.** The rows are fitted on the irrigated runs, which isolate heat. The rain-fed fit at full rain is kept in each note for comparison.
+5. **Reference yield.** Loss is measured against the yield at the model optimum, not today's yield. The model's cold-side losses below the optimum are not part of a heat row.
+6. **Low and high.** The same fit on the 75th and 25th percentile curves, with the base held. They show the spread across site-seasons only, not model, cultivar or management uncertainty.
+7. **Basis.** `basis` own, with evidence_type `simulation`, the convention of the sugarcane and groundnut model rows.
+   - **Flagged:** the basis vocabulary has no crop-model level, and no `search_source` level fits project model runs, so no search_log row is added. Whether crop-model rows get their own level is open with Pete.
+8. **Tiers.** Cowpea and potato have heat thresholds in crop_thresholds, so they get loss-defined bands (decision 0014): edges where the central function reaches 10, 25 and 50 % loss, as for common bean. Cotton and tomato have no crop_thresholds row, so they stay untiered, like lentil.
+9. **Replacement.** Each row replaces the crop's `deferred_evidence` heat row of decision 0013. That row had no parameters, and its leads are quoted in the new note. No proxy or general heat row existed for any of the four crops.
+
+## The rows
+
+| Crop | metric_base_c (°C) | p per °C (low–high) | 100 % loss at (°C) | Window (days) | Evidence | Tiers |
+|---|---|---|---|---|---|---|
+| Cotton | 22.6 | 0.059 (0.056–0.062) | 39.5 | 150 | E-2021 | none (no thresholds) |
+| Cowpea | 20.7 | 0.062 (0.055–0.068) | 36.8 | 90 | E-2022 | 10/25/50 % at 22.31 / 24.73 / 28.76 °C |
+| Tomato | 18.1 | 0.062 (0.059–0.064) | 34.2 | 100 | E-2023 | none (no thresholds) |
+| Potato | 21.7 | 0.253 (0.234–0.285) | 25.7 | 100 | E-2024 | 10/25/50 % at 22.10 / 22.69 / 23.68 °C |
+
+**Flags carried from the crop-model session:**
+- F4 tomato: yield level high at cool sites.
+- F5 tomato: the rainy season is extrapolated.
+- F6 cowpea: the cliff depends on the cultivar.
+- F7 potato: a threshold crop.
+- F8 potato: irrigated failures at Kiboko.
+- F9 cotton: the season is short at hot sites.
+- F12 cowpea: one chamber study shows a gain where the model loses about a third.
+- F13 tomato: the field size agrees above 26 °C, but confounded.
+- F14 cotton and potato: no season-long field contrast.
+- F16 all four: the optimum is low.
+
+The fit quality, the two-slope alternatives and the rain-fed fits are in the notes and in E-2021 to E-2024.
+
+## Sniff test (stream B, 24 Dec 2026)
+
+Values were entered as given, with the flags below. No value was changed.
+
+| Crop | Check | Finding |
+|---|---|---|
+| Cotton | Season means of 26–30 °C, common in SSA | The row charges 20–44 %. Blanc et al. (2008, Mali) found no heat damage up to a seasonal mean Tmax of 35.6 °C. The rain-fed fit (base 28.0 °C) sits closer to that. **Flag: base low.** |
+| Cotton | Field warming | Pettigrew (2008), about +1 °C in Mississippi: lint −10 % in 2 of 3 years. That falls between the irrigated slope (5.9 %/°C) and the rain-fed one (10.8 %/°C). **Consistent in size.** |
+| Cowpea | Optimum in crop_thresholds | Concern 24–31.5 °C; EcoCrop optimum maximum 35 °C. The row charges 20–67 % inside that range, and its extreme tier starts at 28.76 °C. **Flag: base low (20.7 °C).** |
+| Cowpea | Chamber contrast (F12) | Silva et al. (2026): grain weight per plant 13 % higher for +4 °C from a 22.75 °C mean. The row loses about a third. **Conflict.** |
+| Tomato | Near-optimum seasons | The row charges 18–36 % at season means of 21–24 °C. Total loss at 34.2 °C is a cliff, not field-checked. **Flag: base low (18.1 °C).** |
+| Potato | Swiss trials (lead F-0119) | −14.8 %/°C above 16.5 °C. The row starts about 5 °C later and is about twice as steep. **Flag: slope steep.** |
+| Potato | Kim et al. (2017), Korea | −11 %/°C of marketable yield over 19.1–27.7 °C. The model agrees near 23 °C, loses too little below and reaches total loss about 2 °C early above. **Flag: cliff 21.7–25.7 °C.** |
+| All | Use | If the rows are applied as the change between today and a warmer future, the slope matters more than the level. Applied as absolute loss, today's losses at warm sites look too high (F16). |
+
+## Conflicts, for Pete (not decided here)
+
+1. **Thresholds against the function.**
+   - Cowpea's heat_moderate_c is 28 °C, but its loss-defined moderate tier starts at 22.31 °C.
+   - Potato's heat_moderate_c is 27 °C, but its tier starts at 22.10 °C.
+   - The tiers follow the function, as for common bean, so seasons that the thresholds call normal are tiered as heat.
+2. **Field evidence against the model.**
+   - Cotton: Blanc 2008 against a base of 22.6 °C.
+   - Cowpea: Silva 2026 shows a gain.
+   - Potato: the Swiss trials and Kim 2017 show an earlier onset and a gentler slope.
+3. **Method choices open with Pete.** These come from the crop-model session's note.
+   - Irrigated or rain-fed curve, or a later start for the line.
+   - Two-slope forms for cowpea and tomato, which would need a new form.
+   - Upgrading the cotton and potato labels after the targeted search.
+   - A crop-model level for basis and for search_source.
+
+## Not done
+
+- No sunflower or taro rows. They wait for Pete's ruling after decision 0006 (cc4a-crop-models).
+- No cold-side or drought rows.
+
+## References (Crossref-checked 24 Dec 2026)
+
+- Blanc E, Quirion P, Strobl E (2008) The climatic determinants of cotton yields: evidence from a plot in West Africa. Agricultural and Forest Meteorology 148:1093-1100. doi:10.1016/j.agrformet.2008.02.005 (already in sources as S-BLANC2008)
+- Jones JW, Hoogenboom G, Porter CH, Boote KJ, Batchelor WD, Hunt LA and others (2003) The DSSAT cropping system model. European Journal of Agronomy 18(3-4):235-265. doi:10.1016/S1161-0301(02)00107-7
+- Kim YU, Seo BS, Choi DH, Ban HY, Lee BW (2017) Impact of high temperatures on the marketable tuber yield and related traits of potato. European Journal of Agronomy 89:46-52. doi:10.1016/j.eja.2017.06.005
+- Pettigrew WT (2008) The effect of higher temperatures on cotton lint yield production and fiber quality. Crop Science 48(1):278-285. doi:10.2135/cropsci2007.05.0261
+- Silva WO da, Nascimento TL do, Pereira Neto W, Silva JL da, Santos CB dos, Luz TA and others (2026) Genetic diversity and morpho-agronomic characterization of Vigna unguiculata (L.) Walp genotypes under heat stress. Agronomy 16(3):312. doi:10.3390/agronomy16030312 (read by the crop-model session's reading agent, HTML)
