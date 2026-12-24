@@ -24,6 +24,11 @@ decision 0031) does it: the window opens at sowing + s and ends at sowing + min(
 1 January (365-day years); a dekad counts when its midpoint falls on or after the opening and before the end. Tier
 window "cycle" again means that same window.
 
+An argument season=crop (anywhere) takes, cell by cell, the calendar season in which the crop has a cycle: season 1
+where it has one there, else season 2. Without it every cell reads season 1, as before. Added 24 Dec 2026 for pigeon
+pea, which cc4a-hazards calendar v15 (decision 0043; Pete, 24 Dec 2026, "Yes, season 2") sows in season 2 only in
+two-season cells, leaving season 1 without a date there; reading season 1 alone would drop those cells.
+
 Tier window "cycle": today's tiers counted over the same window as the metric, sowing to the calendar cycle
 (as Pete ruled for sorghum and pigeon pea on 13 Dec 2026, "A: loss window"). "heat": counted in the calendar's
 heat window (heat_start, heat_days), as groundnut_season_bands.py does. Moderate when Tmax is at or above the
@@ -64,7 +69,8 @@ def wq(v, wt, qs):
 def main(argv):
     win = next((a for a in argv if a.startswith("window=")), "window=0,1")
     dwin = next((a for a in argv if a.startswith("days=")), None)
-    argv = [a for a in argv if not a.startswith(("window=", "days="))]
+    by_crop = "season=crop" in argv
+    argv = [a for a in argv if not a.startswith(("window=", "days=", "season="))]
     wa, wb = (float(x) for x in win.split("=")[1].split(","))
     g = zarr.open_group(argv[1], mode="r")
     cal = zarr.open_group(argv[2], mode="r")
@@ -93,8 +99,12 @@ def main(argv):
     w_all = crop_areas(argv[3], glat[land], glon[land], [code])[code]
     names = cal["crop"].attrs["flag_meanings"].split()
     ci = names.index(crop)
-    cyc_all = np.asarray(cal["cycle_days"][ci, 0])[land].astype(float)
-    sow_all = np.asarray(cal["sowing"][0])[land].astype(np.int64)
+    cyc2 = np.asarray(cal["cycle_days"][ci])[:, land].astype(float)
+    # season index per cell: 0 everywhere, or (season=crop) the first season in which the crop has a cycle
+    si = np.where(cyc2[0] > 0, 0, 1) if by_crop else np.zeros(cyc2.shape[1], dtype=int)
+    pick = lambda a: np.take_along_axis(a, si[None, :], axis=0)[0]
+    cyc_all = pick(cyc2)
+    sow_all = pick(np.asarray(cal["sowing"][:])[:, land]).astype(np.int64)
     keep = (w_all > 0) & (cyc_all > 0) & (sow_all >= 0)
     cells = np.flatnonzero(land.ravel())[keep]
     w = w_all[keep]
@@ -114,10 +124,13 @@ def main(argv):
         mo = np.floor(wa * C + 1e-9).astype(int)
         mL = np.maximum(np.ceil(wb * C - 1e-9).astype(int) - mo, 1)
     if tier_win == "heat":
-        to = np.rint(np.asarray(cal["heat_start"][ci, 0])[land][keep] / 10).astype(int)
-        tl = np.maximum(np.rint(np.asarray(cal["heat_days"][ci, 0])[land][keep] / 10).astype(int), 1)
+        to = np.rint(pick(np.asarray(cal["heat_start"][ci])[:, land])[keep] / 10).astype(int)
+        tl = np.maximum(np.rint(pick(np.asarray(cal["heat_days"][ci])[:, land])[keep] / 10).astype(int), 1)
     else:
         to, tl = mo, mL
+    if by_crop:
+        say(f"season=crop: season 1 in {int((si[keep] == 0).sum())} cells ({w[si[keep] == 0].sum():,.0f} ha), "
+            f"season 2 in {int((si[keep] == 1).sum())} cells ({w[si[keep] == 1].sum():,.0f} ha)")
     say(f"{region}: {first_year}-{first_year + years - 1}; {crop} cells {n}, area {w.sum():,.0f} ha; cycle "
         f"{np.median(cyc_all[keep]):.0f} d median (10-90 % {np.percentile(cyc_all[keep], 10):.0f}-"
         f"{np.percentile(cyc_all[keep], 90):.0f}); metric window {wa:g}-{wb:g} {'days, cut at the cycle' if dwin else 'of the cycle'} (dekads {np.median(mo):.0f}-"

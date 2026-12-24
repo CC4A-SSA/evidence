@@ -274,6 +274,30 @@ cc4a-hazards changed its onset rule to keep the two wettest rises (onset v3, its
 
 **Not rechecked here.** The sugarcane heat bands are loss-defined from the function, not from a store. Its note cites the Sahel perennials store 426e325e22def2e1 only for the share of crop-years at or above 1,054 degree days (0.24 %), and that share was not recounted on perennials 2bb040ce5bb3ea9f. The soybean and common bean bands are also loss-defined and cite no store.
 
+## Amendment, 24 Dec 2026 (later): pigeon pea bands on calendar v15 (240 days, season 2)
+
+cc4a-hazards gave pigeon pea a literature length of 240 days from sowing everywhere and sows it in season 2 only (the short rains, October) in two-season cells (calendar v15, its decision 0043, local commit 80a3740; Pete, 24 Dec 2026, "Yes, 240 days" and "Yes, season 2"). Only pigeon pea changed. The orchestrator relayed the recompute under Pete's standing go of 23 Dec 2026.
+
+| Region | Calendar | Seasons | Perennials | Dekad cube (unchanged) |
+|---|---|---|---|---|
+| Kenya | 4cfeefae91fbf0c3 | 170f69ce5ff3cd5d | af44825083a87b03 | b1a8c8663cc28490 |
+| Sahel | f71a23f6612680ac | b66d87edb65a5c10 | 965e99ba27434cd5 | no pigeon pea area (MapSPAM 2020) |
+
+**Method unchanged, one reading fix.** Same script (`season_dd_bands.py`), window 0.5–0.9 of the cycle, tiers counted in that window at 26 / 33 / 40 °C, sine degree days above 32.5 °C. The script read every cell's sowing and cycle from season 1. Calendar v15 leaves season 1 without a date where pigeon pea is sown in season 2, so those cells (2,141 cells, 110.6 kha of the 161.6 kha) would have dropped out. A new option, `season=crop`, takes each cell's sowing and cycle from the season in which the calendar gives the crop a cycle (season 1 where it has one, else season 2). On the v14 calendar it reproduces the earlier pigeon pea bands exactly. Other crops are run without it and are unchanged.
+
+| Kenya pigeon pea | v14 (120 d, season 1) | v15 (240 d, season 2 in two-season cells) |
+|---|---|---|
+| Window after sowing | dekads 6–10, 50 days | dekads 12–21, 100 days |
+| Window in the year (share of area) | mostly May–July (opens May 69 %) | February–May (opens February 71 %, March 20 %, April 8 %) |
+| Tier shares, none / moderate / severe / extreme | 20.0 / 72.9 / 7.1 % / none | 8.0 / 66.4 / 25.6 % / none |
+| Moderate band (p25 / median / p75, degree days) | 0 / 0 / 0 | 0 / 0 / 0 |
+| Severe band | 1.2 / 2.3 / 4.6 | 1.6 / 3.5 / 8.3 |
+| Extreme band | placeholder 24.4 / 29.3 / 36.8 (sorghum) | unchanged placeholder; still no extreme season-year |
+
+**Reality check.** No band changes order: moderate stays at zero, severe rises but stays far below the extreme placeholder. The severe tier loss in `tables/hazard_loss.csv` goes from 6 % (3–18 %) to 8 % (4–30 %; central and low at k 0.025, high at k 0.0425 on p75), still below the other crops' severe heat tiers (14 to 39 % central). A severe season needs at least 5 days at or above 33 °C in the window; one season in four reaching that in February to May on the eastern Kenya lowlands, where most of the area is, is plausible, since February and March are the hottest months there. Part of the rise comes from the window being twice as long (5 hot days are easier to reach in 100 days than in 50).
+
+**Flag, Pending expert review (method not changed).** The 0.5–0.9 fraction was set for sorghum and carried to pigeon pea on a 120-day cycle (amendments of 9 and 15 Dec 2026), to hold flowering and pod filling. On a 240-day crop sown in October it now sits in a different part of the year: the hot end of the dry season (February) into the long rains (March–May), 100 days instead of 50. Whether 0.5–0.9 still holds the heat-sensitive stages of a long-duration type in Kenya is not checked; near the equator its flowering follows temperature, so it moves with altitude (cc4a-hazards 0043, citing Omanga et al. 1996 and Silim et al. 2007). The sorghum proxy rate is applied per degree day over the longer window. The crop also stands through the long rains beside the long-rains maize, which the calendar does not model (0043 flag).
+
 ## References
 
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
