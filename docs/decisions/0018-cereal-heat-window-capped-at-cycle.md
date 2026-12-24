@@ -90,6 +90,10 @@ The cc4a-hazards seasons v4 stores were built from this repository at commit da8
 2. Whether the Sahel's hot tail, above 120 degree days, needs its own rate (as groundnut's second slope) or a cap. Crop-model runs could test this.
 3. Wheat and barley calendars: their bands are maize's until they have their own.
 
+## Amendment, 24 Dec 2026: rechecked on the onset v3 stores
+
+The maize and general heat bands were recomputed on calendar v14 after the onset v3 change: Sahel c6ed314959cde62d, Kenya b7898465a80665fb, on the same dekad cubes. They are identical to 0.1 degree day. The 240-day maize cycle cap (cc4a-hazards decision 0039) changed 242 Kenyan cells, and none of them changes a window capped at 150 days. Details are in decision 0013, amendment of 24 Dec 2026.
+
 ## References
 
 Crossref-checked on 17 Dec 2026.

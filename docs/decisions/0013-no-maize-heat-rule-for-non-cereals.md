@@ -249,6 +249,31 @@ Pete, 24 Dec 2026, "Yes, labelled". The `deferred_evidence` heat rows of cotton,
 - Later the same day cowpea went back to its `deferred_evidence` placeholder until a threshold-shaped refit (Pete, "Yes, hold and refit"; decision 0028).
 - Later still, the threshold refit replaced that placeholder: `piecewise` above 31.35 °C season mean, 0.36 per °C, against the 26–30 °C plateau yield, labelled model only (Pete, "Yes, option A"; decision 0028, E-2025).
 
+## Amendment, 24 Dec 2026: heat tier bands rechecked on the onset v3 stores
+
+cc4a-hazards changed its onset rule to keep the two wettest rises (onset v3, its decision 0042, commit 3f705e1; Pete, 24 Dec 2026, "Yes, adopt wettest"). The orchestrator relayed this under Pete's standing go of 23 Dec 2026. The heat tier bands that cite hazard stores were recomputed with the same method and script (`analysis/loss_defined_tiers/season_dd_bands.py`). Only the calendar store changed.
+
+| Region | Calendar before | Calendar now (v14) | Onset now | Dekad cube (unchanged) |
+|---|---|---|---|---|
+| Sahel | 15aaaa53f19caaea (v7) | c6ed314959cde62d | 31f6c03219c81e89 | 867ec06078cb50f8 |
+| Kenya | 0d8698cd7f05a252 (v7) | b7898465a80665fb | 08b92412fa87b5b5 | b1a8c8663cc28490 |
+
+**Rows rechecked.** These are the general and maize heat rows (days 0–150, decision 0018), and the sorghum, pigeon pea, groundnut and pearl millet heat rows. Each was run on both regions, against both the old and the new calendar.
+
+**Result.**
+- The old calendars reproduce the bands in `data/hazard_loss_rule.csv` exactly.
+- The new calendars give the same p25, median, p75 and tier shares in every tier and region, to 0.1 degree day and 0.1 %. The largest shift is 0.0. No tier changes order.
+
+**Why nothing moves.**
+- In the Sahel, no calendar cell changed.
+- In Kenya, sowing changed in 13 season-1 cells and 102 season-2 cells. The bands read season 1 only.
+- Maize cycle days changed in 242 Kenyan cells (the 240-day cap, cc4a-hazards decision 0039). The maize window is capped at 150 days anyway, so the bands do not change.
+- Calendar v14 also carries the rice, yam and maize changes of cc4a-hazards decisions 0033–0041. None touches these rows' season-1 sowing or windows at the 0.1 precision used.
+
+**Text.** Each of the 18 rows' notes now says it was rechecked on the new keys. The old keys stay as the record of the first computation, so the text and the values agree.
+
+**Not rechecked here.** The sugarcane heat bands are loss-defined from the function, not from a store. Its note cites the Sahel perennials store 426e325e22def2e1 only for the share of crop-years at or above 1,054 degree days (0.24 %), and that share was not recounted on perennials 2bb040ce5bb3ea9f. The soybean and common bean bands are also loss-defined and cite no store.
+
 ## References
 
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
