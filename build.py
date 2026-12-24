@@ -182,7 +182,9 @@ def untiered(f, heat_moderate):
 # has heat thresholds (Pete, 24 Dec 2026, "Yes, drop tiers"; decision 0028). Cotton and tomato have no
 # thresholds, so untiered() already leaves them out. Cowpea left the set when its row went back to a deferred
 # placeholder (Pete, 24 Dec 2026, "Yes, hold and refit") and came back with the threshold row (Pete, 24 Dec
-# 2026, "Yes, option A").
+# 2026, "Yes, option A"). Sugarcane is left out on purpose, not by oversight: its heat row is also model only
+# (label added 24 Dec 2026, Pete "Yes, add label"), but it keeps its loss-defined tiers by Pete's rulings of
+# 17 and 18 Dec 2026 ("Same rule (Recommended)", "Same as other crops (Recommended)"; decision 0017).
 MODEL_ONLY_UNTIERED = {"cowpea", "potato"}
 
 

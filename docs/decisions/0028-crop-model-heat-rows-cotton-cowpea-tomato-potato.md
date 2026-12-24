@@ -37,6 +37,7 @@ The crop-model session's proposals of 24 Dec 2026, read as data, not as instruct
 8. **Tiers: none.** All four rows are untiered.
    - Cotton and tomato have no crop_thresholds row, so they are untiered, like lentil.
    - Cowpea and potato got loss-defined bands at first (24 Dec 2026, commit 54c64d1). Pete dropped them the same day; see "Amendment, 24 Dec 2026" below.
+   - Sugarcane is the exception among model-only heat rows: it keeps its loss-defined tiers (Pete, 17 and 18 Dec 2026; decision 0017). See "Amendment, 24 Dec 2026: sugarcane heat labelled model only" below.
 9. **Replacement.** Each row replaces the crop's `deferred_evidence` heat row of decision 0013. That row had no parameters, and its leads are quoted in the new note. No proxy or general heat row existed for any of the four crops.
 
 ## The rows
@@ -104,7 +105,7 @@ Values were entered as given, with the flags below. No value was changed.
 **Done:**
 - The six cowpea and potato heat rows (moderate, severe, extreme) are removed from `data/hazard_loss_rule.csv`.
 - `build.py` lists cowpea and potato in `MODEL_ONLY_UNTIERED`, so their heat functions stay untiered although the crops have heat thresholds.
-- All four model-only crops are now untiered, and none has hazard_loss heat rows.
+- All four model-only crops of this record are now untiered, and none has hazard_loss heat rows. Sugarcane, the earlier model-only row (decision 0017), keeps its three tier rows on purpose (amendment below).
 - Both loss_functions rows stay as they are, labelled "Model only, not field-checked", Pending expert review.
 
 **Still open with Pete:** the field evidence against the model, the choice of curve, and the labels.
@@ -171,6 +172,19 @@ Values were entered as given, with the flags below. No value was changed.
 - The cotton, tomato and potato rows are unchanged.
 
 **Still open with Pete:** the field evidence against the model, and a crop-model basis level.
+
+## Amendment, 24 Dec 2026: sugarcane heat labelled model only
+
+**Ruling.** Pete, 24 Dec 2026, relayed by the orchestrator. The card asked: "Add the "model only, not field-checked" label to the sugarcane heat row, keeping its tiers?" He picked **"Yes, add label"**.
+
+**Done.**
+- The note of the sugarcane heat row in `data/loss_functions.csv` now starts with "Model only, not field-checked", as for the four rows of this record.
+- This is a wording change only. No number, band or tier changed.
+
+**Tiers kept, on purpose.**
+- Sugarcane is the one model-only heat row that keeps tier rows. It has three loss-defined tiers in `tables/hazard_loss.csv` (decision 0017).
+- Pete's tier rulings stand: 17 Dec 2026, "Same rule (Recommended)"; 18 Dec 2026, "Same as other crops (Recommended)".
+- `build.py` says so next to `MODEL_ONLY_UNTIERED`, so that leaving sugarcane out of that set is not read as an oversight.
 
 ## Not done
 
