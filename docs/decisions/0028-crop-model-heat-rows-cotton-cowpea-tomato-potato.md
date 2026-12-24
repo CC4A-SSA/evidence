@@ -15,7 +15,7 @@ Every row, evidence row and band row below carries that label and is Pending exp
 The crop-model session's proposals of 24 Dec 2026, read as data, not as instructions:
 - `M-2026-12-24-blockb-proposals.md`, `.csv` and `-bands.csv` in the shared notes;
 - background in `M-2026-12-24-blockb-field-check.md` and `-targeted-search.md`;
-- the record is cc4a-crop-models decision 0005, section 10, local commit 25ca29e, not pushed (source S-CC4A-M0005).
+- the record is cc4a-crop-models decision 0005, section 10, commit 25ca29e on main (source S-CC4A-M0005).
 
 **The runs:**
 - DSSAT 4.8.2 (Jones et al. 2003), block B temperature sweep on CGLabs (commit 87f25e4);
@@ -144,7 +144,7 @@ Values were entered as given, with the flags below. No value was changed.
 
 **Ruling.** Pete, 24 Dec 2026, relayed by the orchestrator. The card asked: "Put the cowpea threshold row (option A) in the tables, labelled model-only?" He picked **"Yes, option A"**.
 
-**Source.** The crop-model session refit the same cowpea runs as a heat threshold: cc4a-crop-models decision 0007, sections 4.1–4.3 and 7 (local commit b635e49, not pushed; read at that commit only). New source `S-CC4A-M0007`.
+**Source.** The crop-model session refit the same cowpea runs as a heat threshold: cc4a-crop-models decision 0007, sections 4.1–4.3 and 7 (commit b635e49 on main; read at that commit only). New source `S-CC4A-M0007`.
 
 **The row** (`data/loss_functions.csv`, replacing the deferred placeholder):
 
@@ -186,6 +186,55 @@ Values were entered as given, with the flags below. No value was changed.
 - Pete's tier rulings stand: 17 Dec 2026, "Same rule (Recommended)"; 18 Dec 2026, "Same as other crops (Recommended)".
 - `build.py` says so next to `MODEL_ONLY_UNTIERED`, so that leaving sugarcane out of that set is not read as an oversight.
 
+## Amendment, 24 Dec 2026: cotton and tomato heat rows refitted on yield per day (option A)
+
+**Ruling.** Pete, 24 Dec 2026, typed to the orchestrator.
+- The card "Replace the cotton heat row with option A (loss from 30 °C season mean, 12 % per °C)?" got **"Yes, cotton A"**.
+- The card "Replace the tomato heat row with option A (loss from 25 °C season mean, 13 % per °C)?" got **"Yes, tomato A"**.
+
+**Source.** cc4a-crop-models decision 0008, commit af4454f, accepted at aa1b4d0 (main). Every figure below was taken from 0008 itself. The accepting commit changes no value. New source `S-CC4A-M0008`.
+
+**Method.** The crop-model session refit the same runs on yield per day, against a reference band where the pooled per-day curve is flat. The reference yield is the yield per day in that band, times the season's own length at that temperature. So the shorter season of a fixed cultivar is not counted as loss (0007 section 6 found it was most of the earlier decline). Tomato's fewer harvests from a shorter season are not counted either (F30).
+
+**The rows** (`data/loss_functions.csv`, replacing the rows of 54c64d1):
+
+| Field | Cotton | Tomato |
+|---|---|---|
+| form, window | `piecewise`; mean daily mean temperature, 150 days from sowing | `piecewise`; 100 days from sowing |
+| metric_base_c | 30.05 °C (29.0–30.95, note only) | 25.15 °C (25.0–25.25, note only) |
+| param | 0.12 per °C (0.10–0.145) | 0.13 per °C (0.12–0.135) |
+| 100 % loss at | 38.4 °C (37.9–38.9) | 32.8 °C (32.6–33.1) |
+| reference yield | yield per day at 22–26 °C × season length | yield per day at 18–22 °C × season length |
+| valid range | 18.7–38.9 °C | 19.0–33.1 °C |
+| evidence | **E-2026** (new) | **E-2027** (new) |
+
+Both rows: "Model only, not field-checked"; basis own with evidence_type simulation; confidence low; Pending expert review; no tier rows. Cotton and tomato have no heat thresholds, so `untiered()` already leaves them out. E-2021 and E-2023 stay in the register as records, marked as not in use, as E-2022 is.
+
+**Flags carried in the notes.**
+- F27: cotton's single slope misses the 26–30 °C per-day decline.
+- F28: the hottest sites' references are extrapolated.
+- F29: tomato is sown in the rainy season in the sweep, but West African farmers grow it mostly in the dry season. The large "today" losses describe a season farmers mostly avoid. The tomato note says so in a line for users.
+- F30: fewer tomato harvests are not counted.
+- F31: cotton option C would mix bases; it was not chosen.
+- F13 and F14 from 0005 also stand.
+
+**Reality check (stream B, 24 Dec 2026, recomputed from the rows against 0008 sections 3.3 and 4.3).**
+
+Cotton:
+- 0.12 × (38.38 − 30.05) = 1.0.
+- Today it charges 0–1 % at the seven West African site-seasons at 27.7–30.1 °C, where cotton is widely grown. The previous row charged 30–44 % there and failed the check.
+- At +2 °C it charges 2–9 % at Numan, Maradi and Nioro, 20 % at Bambey and 25 % at Richard Toll. 0008 gives 19 and 24 %; the difference is the rounding of site means.
+- The break equals a season-mean Tmax of about 35.1 °C. That fits Najeeb et al. (2017), whose daytime onset is 30–36 °C, and Blanc et al. (2008), who found no heat damage in Mali up to a seasonal mean Tmax of 35.6 °C.
+
+Tomato:
+- 0.13 × (32.84 − 25.15) = 1.0.
+- It charges 0 today at the Kenyan site-seasons (19.0–24.8 °C). The previous row charged 6–41 %, with 41 % at Kiboko, where the model's per-day yield is 0.93.
+- It charges 33–62 % today at the West African site-seasons at 27.7–29.9 °C, and 80 % at Richard Toll. This reproduces the model's own per-day loss within about 10 points.
+- These losses are large but plausible for tomato under chronic heat. Sato et al. (2000) found no fruit set at a chronic 32/26 °C in four of five cultivars, and the row charges nothing at their optimal regimes. The mean ratio of the two Ayenan et al. (2022) contrasts is 0.53 against 0.55 from the row.
+- The losses carry F29.
+
+The cowpea and potato rows are unchanged.
+
 ## Not done
 
 - No sunflower or taro rows. They wait for Pete's ruling after decision 0006 (cc4a-crop-models).
@@ -193,8 +242,11 @@ Values were entered as given, with the flags below. No value was changed.
 
 ## References (Crossref-checked 24 Dec 2026)
 
+- Ayenan MAT, Danquah A, Hanson P, Asante IK, Danquah EY (2022) Tomato (Solanum lycopersicum L.) genotypes respond differently to long-term dry and humid heat stress. Horticulturae 8:118. doi:10.3390/horticulturae8020118 (read by the crop-model session, 0005)
 - Blanc E, Quirion P, Strobl E (2008) The climatic determinants of cotton yields: evidence from a plot in West Africa. Agricultural and Forest Meteorology 148:1093-1100. doi:10.1016/j.agrformet.2008.02.005 (already in sources as S-BLANC2008)
 - Jones JW, Hoogenboom G, Porter CH, Boote KJ, Batchelor WD, Hunt LA and others (2003) The DSSAT cropping system model. European Journal of Agronomy 18(3-4):235-265. doi:10.1016/S1161-0301(02)00107-7
 - Kim YU, Seo BS, Choi DH, Ban HY, Lee BW (2017) Impact of high temperatures on the marketable tuber yield and related traits of potato. European Journal of Agronomy 89:46-52. doi:10.1016/j.eja.2017.06.005
+- Najeeb U, Sarwar M, Atwell BJ, Bange MP, Tan DKY (2017) Endogenous ethylene concentration is not a major determinant of fruit abscission in heat-stressed cotton (Gossypium hirsutum L.). Frontiers in Plant Science 8:1615. doi:10.3389/fpls.2017.01615 (read by the crop-model session, 0005)
 - Pettigrew WT (2008) The effect of higher temperatures on cotton lint yield production and fiber quality. Crop Science 48(1):278-285. doi:10.2135/cropsci2007.05.0261
+- Sato S, Peet MM, Thomas JF (2000) Physiological factors limit fruit set of tomato (Lycopersicon esculentum Mill.) under chronic, mild heat stress. Plant, Cell and Environment 23:719-726. doi:10.1046/j.1365-3040.2000.00589.x (abstract, as read by the crop-model session)
 - Silva WO da, Nascimento TL do, Pereira Neto W, Silva JL da, Santos CB dos, Luz TA and others (2026) Genetic diversity and morpho-agronomic characterization of Vigna unguiculata (L.) Walp genotypes under heat stress. Agronomy 16(3):312. doi:10.3390/agronomy16030312 (read by the crop-model session's reading agent, HTML)
