@@ -44,7 +44,7 @@ The crop-model session's proposals of 24 Dec 2026, read as data, not as instruct
 | Crop | metric_base_c (°C) | p per °C (low–high) | 100 % loss at (°C) | Window (days) | Evidence | Tiers |
 |---|---|---|---|---|---|---|
 | Cotton | 22.6 | 0.059 (0.056–0.062) | 39.5 | 150 | E-2021 | none (no thresholds) |
-| Cowpea | 20.7 | 0.062 (0.055–0.068) | 36.8 | 90 | E-2022 | none (dropped 24 Dec 2026; the dropped edges were 22.31 / 24.73 / 28.76 °C) |
+| Cowpea (held out 24 Dec 2026, see below) | 20.7 | 0.062 (0.055–0.068) | 36.8 | 90 | E-2022 (not in use) | none (dropped 24 Dec 2026; the dropped edges were 22.31 / 24.73 / 28.76 °C) |
 | Tomato | 18.1 | 0.062 (0.059–0.064) | 34.2 | 100 | E-2023 | none (no thresholds) |
 | Potato | 21.7 | 0.253 (0.234–0.285) | 25.7 | 100 | E-2024 | none (dropped 24 Dec 2026; the dropped edges were 22.10 / 22.69 / 23.68 °C) |
 
@@ -108,6 +108,36 @@ Values were entered as given, with the flags below. No value was changed.
 - Both loss_functions rows stay as they are, labelled "Model only, not field-checked", Pending expert review.
 
 **Still open with Pete:** the field evidence against the model, the choice of curve, and the labels.
+
+## Amendment, 24 Dec 2026 (later): cowpea heat row held out until refitted as a threshold
+
+**Ruling.** Pete, 24 Dec 2026, relayed by the orchestrator. Before the card he wrote: "do we beleive that cowpea model? I see cowpea growing in hot semi-arid areas of kenya a lot 20.7 sounds like nonsense to be". The card asked: "Hold the cowpea heat row out until the crop-model session refits it as a heat threshold?" He picked **"Yes, hold and refit"**.
+
+**Done:**
+- The cowpea heat row in `data/loss_functions.csv` is back to the `deferred_evidence` placeholder it was before commit 54c64d1, with no parameters. Its note says a threshold-shaped refit is pending from the crop-model session.
+- E-2022 stays in the evidence register, marked as not in use.
+- Cowpea leaves `MODEL_ONLY_UNTIERED` in `build.py`, because a deferred row has no tiers anyway.
+- The cotton, tomato and potato rows are unchanged.
+
+**Reason given to Pete.** This is the orchestrator's reading of the crop-model session's outputs. The crop-model session has not yet confirmed it, so it is recorded as a reading pending that check, not as fact.
+- The model curve peaks near 20 °C season mean and falls to a relative yield of about 0.57 by 26 °C. It then stays flat to about 30 °C and collapses from 31 to 34 °C.
+- The fall from 20 to 26 °C is probably season length under a fixed cultivar, not heat damage. Median irrigated seasons run 83–113 days at hot sites and 125–162 days at cool Kenyan sites (cc4a-crop-models decision 0004, section 5.2, checked here).
+- The heat signal is the cliff above about 31 °C season mean.
+
+**Reality check by stream B, against the crop-model session's band table (`M-2026-12-24-blockb-proposals-bands.csv`, irrigated medians):**
+
+| Season mean (°C) | Loss |
+|---|---|
+| 20–22 | 3 % |
+| 24–26 | 34 % |
+| 26–28 | 43 % |
+| 28–30 | 43 % |
+| 30–32 | 44 % |
+| 32–34 | 78 % |
+| 34–36 | 100 % |
+
+- The table supports the reading, with one difference: the flat stretch runs to 32 °C, and the collapse is between 32 and 36 °C.
+- Pete's field observation fits the reading. Cowpea grown at hot semi-arid season means of 26–30 °C sits on the flat stretch, and a 20.7 °C base charges it 33–58 %.
 
 ## Not done
 

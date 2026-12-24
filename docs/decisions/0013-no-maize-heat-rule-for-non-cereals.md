@@ -246,6 +246,7 @@ Pete, 24 Dec 2026, "Yes, labelled". The `deferred_evidence` heat rows of cotton,
 - The leads of the old rows are kept in the new notes.
 - The refusal of 23 Dec 2026 for cowpea and potato stands for field evidence: none was found that supports a slope. The new rows rest on the models alone.
 - The method, the sniff test and the conflicts are in decision 0028.
+- Later the same day cowpea went back to its `deferred_evidence` placeholder until a threshold-shaped refit (Pete, "Yes, hold and refit"; decision 0028).
 
 ## References
 
