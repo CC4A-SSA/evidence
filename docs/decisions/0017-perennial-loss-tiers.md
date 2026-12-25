@@ -243,6 +243,15 @@ Pending expert review.
 - the arabica heat row of `data/loss_functions.csv`;
 - `analysis/arabica_heat/README.md`.
 
+## Amendment, 25 Dec 2026: sugarcane hot crop-year share recounted on the onset v4 stores
+
+The sugarcane heat notes cite the share of crop-years at or above the 10 % edge (1,054 degree days) from the Sahel perennials store 426e325e22def2e1. After cc4a-hazards' onset v3 and v4 changes (its decisions 0042 and 0044; v4: Pete, 25 Dec 2026, "Yes, 0.8") it was recounted by stream B on 25 Dec 2026.
+
+- **Method, reproduced first.** Crop-years of `crop_year_degree_days` (sine degree days above 30 °C from season-1 onset over 365 days) at or above 1,053.6, weighted by MapSPAM 2020 sugarcane physical area times `cane_irrigated_share`. This gives 0.24 % on 426e325e22def2e1, the figure in the notes.
+- **Sahel:** 0.24 % on 2bb040ce5bb3ea9f (onset v3), 965e99ba27434cd5 (calendar v15) and 8e609d08b62cf673 (onset v4). Unchanged. Hottest crop-year 1,282 degree days.
+- **Kenya** (perennials 4e3780992d0b6933, onset v4; also af44825083a87b03): 0.00 %. Hottest crop-year 889 degree days.
+- The sugarcane bands are loss-defined from the function and do not depend on the share; no value changed. Notes updated in `data/hazard_loss_rule.csv`.
+
 ## References
 
 All DOIs checked on Crossref on 16 Dec 2026; title and first author matched. "Read" is what stream B or its research agents read. Works already in the evidence register are cited by their E-number in the tables above and are not repeated here unless used beyond that.

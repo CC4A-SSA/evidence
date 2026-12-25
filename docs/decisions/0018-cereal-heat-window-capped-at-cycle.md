@@ -94,6 +94,10 @@ The cc4a-hazards seasons v4 stores were built from this repository at commit da8
 
 The maize and general heat bands were recomputed on calendar v14 after the onset v3 change: Sahel c6ed314959cde62d, Kenya b7898465a80665fb, on the same dekad cubes. They are identical to 0.1 degree day. The 240-day maize cycle cap (cc4a-hazards decision 0039) changed 242 Kenyan cells, and none of them changes a window capped at 150 days. Details are in decision 0013, amendment of 24 Dec 2026.
 
+## Amendment, 25 Dec 2026: rechecked on the onset v4 stores
+
+cc4a-hazards lowered the two-season cut-off from 1.0 to 0.8 across Africa (onset v4, its decision 0044, commit 5a9aaaa; Pete, 25 Dec 2026, "Yes, 0.8"). The orchestrator relayed the recheck under Pete's standing go of 23 Dec 2026. Old stores are kept. The maize and general heat bands were recomputed on Sahel calendar bb4c82de1e9f3d7a and Kenya a7462efe177a07eb (same dekad cubes). Sahel, the bands in the table: severe 28.9 / 40.3 / 53.1 → 29.0 / 40.4 / 53.3 and extreme p25 69.7 → 69.8 degree days; moderate and the tier shares unchanged. Kenya (not used in the table): severe 19.2 / 28.0 / 41.1 → 18.0 / 26.6 / 39.3. The 150-day window and its cap at maturity are unchanged. Full table in decision 0013, amendment of 25 Dec 2026.
+
 ## References
 
 Crossref-checked on 17 Dec 2026.

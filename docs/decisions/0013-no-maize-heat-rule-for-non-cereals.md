@@ -298,6 +298,46 @@ cc4a-hazards gave pigeon pea a literature length of 240 days from sowing everywh
 
 **Flag, Pending expert review (method not changed).** The 0.5–0.9 fraction was set for sorghum and carried to pigeon pea on a 120-day cycle (amendments of 9 and 15 Dec 2026), to hold flowering and pod filling. On a 240-day crop sown in October it now sits in a different part of the year: the hot end of the dry season (February) into the long rains (March–May), 100 days instead of 50. Whether 0.5–0.9 still holds the heat-sensitive stages of a long-duration type in Kenya is not checked; near the equator its flowering follows temperature, so it moves with altitude (cc4a-hazards 0043, citing Omanga et al. 1996 and Silim et al. 2007). The sorghum proxy rate is applied per degree day over the longer window. The crop also stands through the long rains beside the long-rains maize, which the calendar does not model (0043 flag).
 
+## Amendment, 25 Dec 2026: heat tier bands rechecked on the onset v4 stores
+
+cc4a-hazards lowered the two-season cut-off from 1.0 to 0.8 across Africa (onset v4, its decision 0044, commit 5a9aaaa; Pete, 25 Dec 2026, "Yes, 0.8"). The orchestrator relayed the recheck under Pete's standing go of 23 Dec 2026. Old stores are kept. Every heat band that cites a hazard store was recomputed with the same method and script (`season_dd_bands.py`; pigeon pea with `season=crop`), both regions, against calendar v15 and the new calendars. Calendar v15 reproduces the table exactly.
+
+| Region | Calendar before (v15) | Calendar now | Onset now | Zones, seasons, perennials now | Dekad cube (unchanged) |
+|---|---|---|---|---|---|
+| Sahel | f71a23f6612680ac | bb4c82de1e9f3d7a | 17e49f78acf7ea07 | 3ff92a2215dc43f1, 74b6da4c30a5483d, 8e609d08b62cf673 | 867ec06078cb50f8 |
+| Kenya | 4cfeefae91fbf0c3 | a7462efe177a07eb | d72cf974170c3cdc | 3a716d3636e9510b, 6d9aa721e3c5266d, 4e3780992d0b6933 | b1a8c8663cc28490 |
+
+**Every shift (p25 / median / p75 of degree days; shares of crop-area-years).** Rows in the table use the Sahel bands, except pigeon pea (Kenya).
+
+| Crop, region | Tier | Before | Now |
+|---|---|---|---|
+| Maize and general, Sahel (in the table) | severe | 28.9 / 40.3 / 53.1 | 29.0 / 40.4 / 53.3 |
+| | extreme | 69.7 / 84.9 / 106.9 | 69.8 / 84.9 / 106.9 |
+| | moderate, shares | unchanged | unchanged (1.4 / 8.9 / 57.5 / 32.2 %) |
+| Maize, Kenya (not in the table) | moderate | 2.2 / 4.2 / 7.7 | 2.2 / 4.2 / 7.5 |
+| | severe | 19.2 / 28.0 / 41.1 | 18.0 / 26.6 / 39.3 |
+| | extreme | 71.2 / 86.3 / 112.4 | 70.5 / 86.0 / 112.4 |
+| | shares none / moderate / severe / extreme | 60.0 / 26.1 / 13.3 / 0.6 % | 60.6 / 26.6 / 12.2 / 0.6 % |
+| Pigeon pea, Kenya (in the table) | severe | 1.6 / 3.5 / 8.3 | 1.6 / 3.6 / 8.3 |
+| | shares none / moderate / severe | 8.0 / 66.4 / 25.6 % | 7.8 / 66.3 / 25.9 % |
+| | season 2 area | 110.6 kha, 2,141 cells | 132.5 kha, 2,677 cells |
+| Sorghum, Kenya (not in the table) | shares none / moderate / severe | 93.3 / 6.3 / 0.4 % | 94.6 / 5.2 / 0.3 % |
+| | moderate | 0.4 / 0.9 / 2.0 | 0.4 / 0.8 / 1.9 |
+| | severe | 8.1 / 11.0 / 15.0 | 9.7 / 12.7 / 17.4 |
+| | extreme median | 30.6 | 30.4 |
+| Groundnut, Kenya (not in the table) | moderate p75; severe p25 | 13.8; 89.9 | 13.7; 90.3 |
+| | shares none / moderate | 24.5 / 75.4 % | 24.6 / 75.3 % |
+| Pearl millet, Kenya (not in the table) | moderate median | 0.8 | 0.9 |
+| Sorghum, groundnut, pearl millet, Sahel (in the table) | all | | identical |
+
+**Effect on the tables.** The general bands carry to the other cereals and to the zero-loss roots: severe tier loss 33 % (25–59 %) becomes 33 % (25–60 %); extreme unchanged at 57 % (50–84 %). Pigeon pea's severe tier loss goes from 8 % to 9 % (4–30 %).
+
+**Reality check.** No band changes order. The largest shift in a table value is 0.2 degree days. The Kenya maize severe band falls by about 1.5 degree days because 291 kha of Kenya-run maize gains a second season and season 1's sowing moves; the Kenya bands are not used in the table. The Sahel maize change comes from 144 cells near 7.4° N (52 kha of maize) that gain a second season.
+
+**Flags carried, not fixed (cc4a-hazards 0044).** Season 2 in the cells that gain it is short by the rainfall rule (median 63 days in Ghana, 55 in Côte d'Ivoire), shorter than a maize cycle. DR Congo, Uganda and Ethiopia gain a July season 2 that ASAP does not show. Western Cape gains a winter season 2 (19 kha). The bands read season 1 (pigeon pea: the season the calendar gives it), so season 2's length does not enter them; season 1's sowing does.
+
+**Sugarcane share** (decision 0017 amendment of the same date): recounted, 0.24 % unchanged in the Sahel; 0.00 % on the Kenya store.
+
 ## References
 
 - Lobell DB, Bänziger M, Magorokosho C, Vivek B (2011). Nonlinear heat effects on African maize as evidenced by historical yield trials. *Nature Climate Change* 1(1): 42-45. <https://doi.org/10.1038/nclimate1043>
