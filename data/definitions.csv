@@ -53,13 +53,14 @@ loss_form,vpd_threshold,,,"Heat through growing-season mean VPD (kPa), two lines
 loss_form,linear_dd,,,"Heat: loss = b x degree days above metric_base_c over the heat window, capped at 100 %; the linear form of Lyman et al. 2013 (decision 0005)."
 loss_form,exposure_days,,,"Heat: loss = sum over temperature bins of b_i x days in bin i, capped at 100 %; metric_base_c is the lower edge of the first bin (Jian et al. 2026; decision 0005)."
 loss_form,piecewise,,,"Heat: loss = 0 below a break point, b x (window mean temperature - break) above it, capped at 100 %; metric_base_c is the break point (Tack et al. 2017; decision 0005)."
-loss_form,none,,,No loss from this hazard for this crop (evidence of no effect).
+loss_form,none,,,"No loss from this hazard for this crop: evidence of no effect (basis own or proxy), or, with basis no_evidence, no evidence found and zero assumed (decision 0029)."
 loss_form,deferred_perennial,,,Not computed yet: a perennial whose losses lag and carry over between years; needs a multi-season metric.
 loss_form,deferred_evidence,,,"Not computed yet: the crop has no heat function that may be used. The maize-based general rule is for cereals only (decision 0013); waiting for the crop's own evidence, a proxy from a close crop, or a crop model."
 loss_basis,own,,,Parameters from evidence for this crop.
 loss_basis,proxy,,,"Parameters borrowed from another crop (proxy_commodity), for the reason in the note."
 loss_basis,general,,,"The general rule, derived for maize and applied to this crop. Heat: cereals only (decision 0013)."
 loss_basis,deferred,,,No parameters yet.
+loss_basis,no_evidence,,,"No evidence found for this crop and no proxy used: zero loss is assumed and stated as an assumption, not a finding of no effect (decision 0029)."
 review_status,Pending expert review,,,Proposed; not yet reviewed.
 review_status,accepted,,,Accepted for use.
 search_source,openalex_mistral,,,"OpenAlex through the Mistral evidence pipeline (target file, discover, screen, extract)."
