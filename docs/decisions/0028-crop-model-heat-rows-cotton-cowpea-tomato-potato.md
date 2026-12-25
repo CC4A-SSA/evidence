@@ -235,9 +235,43 @@ Tomato:
 
 The cowpea and potato rows are unchanged.
 
+## Amendment, 25 Dec 2026: sunflower heat row entered (OILCROP, CROPGRO upper bound)
+
+**Ruling.** Pete, 25 Dec 2026, typed to the orchestrator. The card "Use the OILCROP sunflower heat row, with CROPGRO as upper bound, labelled model only?" got **"Yes, OILCROP row"**. Before he answered he was told that no field data were found, the two models' values, that CROPGRO charges 33–45 % today at two Senegal sites, that the Rondanini et al. (2006) excerpt gives 4–6 % per °C, and that OILCROP fails the rebound check (cc4a-crop-models 0006 section 9).
+
+**Source.** cc4a-crop-models decision 0006 sections 6.1, 7, 10 and 11, accepted at 69b1165 (main). Every figure below was taken from 0006 itself. New source `S-CC4A-M0006`; new evidence row **E-2028**.
+
+**Method.** As cotton and tomato option A (amendment above): yield per day against a reference band where the pooled per-day curves are flat (20–24 °C season mean), times the season's own length, so the shorter season of a fixed cultivar is not counted. One-slope piecewise fit to the pooled median by 1 °C bins, 5–95 % bands from 1,000 bootstrap resamples of the 14 site-seasons.
+
+**The row** (`data/loss_functions.csv`, replacing the `deferred_evidence` row of decision 0013):
+
+| Field | Sunflower |
+|---|---|
+| form, window | `piecewise`; mean daily mean temperature, 110 days from sowing (`window_start_days` 0, `window_length_days` 110) |
+| metric_base_c | 28.55 °C (28.1–28.95, note only) |
+| param | central 0.08 per °C (OILCROP Sungold); low 0.07 (OILCROP's own lower band); high 0.128 (CROPGRO Hysun-33 bound, below) |
+| 100 % loss at | central 41.05 °C (40.7–41.4); low 42.8 °C; high 36.37 °C |
+| reference yield | yield per day at 20–24 °C × season length; irrigated, no N limit |
+| valid range | 19.0–41.4 °C (coolest site-season today, 18.95 °C, to the upper band of the central 100 % point) |
+| evidence | E-2028 |
+
+"Model only, not field-checked"; basis own with evidence_type simulation; confidence low; Pending expert review.
+
+**How the upper bound is encoded (0006 section 11.2).** The piecewise form holds one start temperature. The high curve keeps OILCROP's start (28.55 °C) and reaches 100 % where CROPGRO does: 1 / (36.37 − 28.55) = 0.128 per °C. It covers CROPGRO's 100 % point and stays within 8 points of CROPGRO from 33 °C up. It does not cover CROPGRO's earlier start at 26.85 °C: between 26.85 and 28.55 °C the high curve charges nothing where CROPGRO charges up to 18 points. 0.128 is not a statistical band; it lies above CROPGRO's own bootstrap slope band (0.10–0.115) because it compresses CROPGRO's range into a shorter one.
+
+**Untiered (build).** Sunflower has a heat threshold (25 °C, Concern), so `untiered()` would otherwise give it tier rows from the general bands. It is added to `MODEL_ONLY_UNTIERED` in `build.py`, with cowpea and potato, under the rule of this decision's first amendment (Pete, 24 Dec 2026, "Yes, drop tiers"): crop-model rows carry no tiers until field-checked. 0006 section 11.5 also says "No tier bands". No `hazard_loss` rows change.
+
+**Flags carried in the note.** F32 (the two models differ about two to one at the hot sites; 8–12.8 % per °C is above the Rondanini excerpt's 4–6 % per °C grain-fill rates, a different measure), F33 (CROPGRO Sungold unusable), F36 (Mardin sowing-date lead, no temperatures), F37 (0–2 % charged today at 27.7–28.7 °C where OILCROP's own per-day yield is 5–11 % down; the bound does not cover it), and OILCROP's failed rebound check (3 site-seasons rise again by 10–14 % between 34.7 and 37.3 °C; above about 35 °C the central row has the least model support).
+
+**Reality check (stream B, 25 Dec 2026, recomputed from the row against 0006 sections 11.3–11.4).**
+- 0.08 × (41.05 − 28.55) = 1.0; 0.128 × (36.37 − 28.55) = 1.0; 0.07 × (42.84 − 28.55) = 1.0.
+- Today: 0 at the Kenyan and savanna site-seasons up to 28.7 °C; Bambey (29.97 °C) 11 % central, 18 % high; Richard Toll (31.12 °C) 21 % central, 33 % high. 0006 gives 11/18 and 20/33 %; the 1-point difference is rounding of the site mean.
+- At +2 °C: Sotuba (27.70 °C) 9 %, Bambey 27 %, Richard Toll 37 %, as 0006.
+- Against the other model rows: 8 % per °C is below cotton (12 %) and tomato (13 %), as expected for a crop grown into hot dry seasons; but it is above the only literature rate in hand (Rondanini, F32). Sunflower is a minor crop at the hot Sahel sites; most African sunflower is in Tanzania, Uganda and South Africa, at season means where the row charges nothing today. Plausible, untested.
+
 ## Not done
 
-- No sunflower or taro rows. They wait for Pete's ruling after decision 0006 (cc4a-crop-models).
+- No sunflower or taro rows. They wait for Pete's ruling after decision 0006 (cc4a-crop-models). Sunflower: entered 25 Dec 2026 (amendment above). Taro: no row; the other_roots heat row is reworded as "no evidence found, zero assumed" (decision 0029).
 - No cold-side or drought rows.
 
 ## References (Crossref-checked 24 Dec 2026)
@@ -248,5 +282,7 @@ The cowpea and potato rows are unchanged.
 - Kim YU, Seo BS, Choi DH, Ban HY, Lee BW (2017) Impact of high temperatures on the marketable tuber yield and related traits of potato. European Journal of Agronomy 89:46-52. doi:10.1016/j.eja.2017.06.005
 - Najeeb U, Sarwar M, Atwell BJ, Bange MP, Tan DKY (2017) Endogenous ethylene concentration is not a major determinant of fruit abscission in heat-stressed cotton (Gossypium hirsutum L.). Frontiers in Plant Science 8:1615. doi:10.3389/fpls.2017.01615 (read by the crop-model session, 0005)
 - Pettigrew WT (2008) The effect of higher temperatures on cotton lint yield production and fiber quality. Crop Science 48(1):278-285. doi:10.2135/cropsci2007.05.0261
+- Rondanini D, Mantese A, Savin R, Hall AJ (2006) Responses of sunflower yield and grain quality to alternating day/night high temperature regimes during grain filling: effects of timing, duration and intensity of exposure to stress. Field Crops Research 96:48-62. doi:10.1016/j.fcr.2005.05.006 (excerpt only, read by the crop-model session; Crossref-checked 25 Dec 2026)
+- Villalobos FJ, Hall AJ, Ritchie JT, Orgaz F (1996) OILCROP-SUN: a development, growth, and yield model of the sunflower crop. Agronomy Journal 88:403-415. doi:10.2134/agronj1996.00021962008800030008x (Crossref-checked 25 Dec 2026)
 - Sato S, Peet MM, Thomas JF (2000) Physiological factors limit fruit set of tomato (Lycopersicon esculentum Mill.) under chronic, mild heat stress. Plant, Cell and Environment 23:719-726. doi:10.1046/j.1365-3040.2000.00589.x (abstract, as read by the crop-model session)
 - Silva WO da, Nascimento TL do, Pereira Neto W, Silva JL da, Santos CB dos, Luz TA and others (2026) Genetic diversity and morpho-agronomic characterization of Vigna unguiculata (L.) Walp genotypes under heat stress. Agronomy 16(3):312. doi:10.3390/agronomy16030312 (read by the crop-model session's reading agent, HTML)

@@ -185,7 +185,9 @@ def untiered(f, heat_moderate):
 # 2026, "Yes, option A"). Sugarcane is left out on purpose, not by oversight: its heat row is also model only
 # (label added 24 Dec 2026, Pete "Yes, add label"), but it keeps its loss-defined tiers by Pete's rulings of
 # 17 and 18 Dec 2026 ("Same rule (Recommended)", "Same as other crops (Recommended)"; decision 0017).
-MODEL_ONLY_UNTIERED = {"cowpea", "potato"}
+# Sunflower joined on 25 Dec 2026 with its model-only OILCROP row (Pete, "Yes, OILCROP row"; decision 0028):
+# it has a Concern heat threshold (25 C) but, like cowpea and potato, no tiers until field-checked.
+MODEL_ONLY_UNTIERED = {"cowpea", "potato", "sunflower"}
 
 
 def hazard_loss(functions, bands, heat_moderate=None, edges=None, band_set="B2", extreme_at=None):
