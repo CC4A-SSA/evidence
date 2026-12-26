@@ -49,7 +49,7 @@ onion,crop,vegetable,onion
 other_cereals,crop,cereal,"other cereals (teff, fonio; MapSPAM ocer)"
 other_fibre_crops,crop,fibre,"other fibre crops (sisal, jute; MapSPAM ofib)"
 other_oil_crops,crop,oilseed,other oil crops (MapSPAM ooil)
-other_pulses,crop,legume,other pulses (MapSPAM opul)
+other_pulses,crop,legume,"other pulses (bambara groundnut, mung bean and other pulses without a map of their own; MapSPAM opul)"
 other_roots,crop,root_tuber,"other roots and tubers (taro, cocoyam; MapSPAM orts)"
 plantain,crop,fruit,plantain
 rapeseed,crop,oilseed,rapeseed
