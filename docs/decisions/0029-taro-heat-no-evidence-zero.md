@@ -36,7 +36,7 @@ That wording claimed more than the evidence holds:
    - The dictionary's `basis` description names the new level.
    - Why a new level: `own` would say the parameters come from taro evidence, `proxy` would keep the cassava claim, and `deferred` means "no parameters yet" for rows waiting on evidence (form `deferred_evidence`). Pete chose a stated zero, not a deferral.
 4. **Tiers.** The `other_roots` heat tier rows in `tables/hazard_loss.csv` stay at 0 % loss on the general bands (band set 0001). Their evidence ids lose E-0516 and keep the band evidence (E-0006, E-0007, E-0122 to E-0124). No value changes.
-5. **The yam row is not covered by this ruling** and is left as it is (still "by proxy from cassava").
+5. **The yam row is not covered by this ruling** and is left as it is (still "by proxy from cassava"). Pete kept that proxy on 26 Dec 2026; see the amendment below.
 
 ## Why not the other routes
 
@@ -53,7 +53,28 @@ That wording claimed more than the evidence holds:
 ## Not decided
 
 - A taro or cocoyam heat rate from a field trial, the APSIM taro model, or the soil-temperature lead (each needs a person to fetch or Pete's word to run).
-- Whether yam keeps its cassava proxy (not part of this ruling).
+- ~~Whether yam keeps its cassava proxy (not part of this ruling).~~ Decided 26 Dec 2026: it keeps it (amendment below).
+
+
+## Amendment, 26 Dec 2026: yam keeps the cassava proxy (Pete)
+
+**Question put to Pete** (relayed by the orchestrator): "Keep the yam heat row as a labelled proxy from cassava?"
+
+**Pete's words, 26 Dec 2026:** "Yes, keep proxy".
+
+**Why yam differs from taro.** There is no yam-specific heat evidence either way, as for taro. The difference is the temperature range. Concern Worldwide (2017) optimum growing temperatures, as entered in `data/crop_thresholds_inputs.csv` (columns `ccw_temp_opt_low_c`, `ccw_temp_opt_high_c`):
+
+| Crop | Concern optimum (°C) | Concern pages |
+|---|---|---|
+| Cassava | 22–33 | 47–50 |
+| Yam | 20–33 | 57–59 |
+| Taro | 21–27 | 60–61 |
+
+Yam's range matches cassava's at the warm end (33 °C both), so a proxy from cassava is a defensible label. Taro's optimum ends at 27 °C, 6 °C cooler, which is why taro was not given the cassava proxy and became "No evidence found, zero assumed" (this decision, points 1–4).
+
+**What stays.** The yam heat row in `data/loss_functions.csv` keeps `form` none, `basis` proxy, `proxy_commodity` cassava, evidence E-0516, confidence low, status Pending expert review. No value changes. Its note now points to this amendment.
+
+**What it does not cover.** A matching optimum range is not evidence that yam yield does not fall with heat; cassava's zero is itself a deliberate zero. A yam heat rate from field trials or a crop model remains open.
 
 ## References (Crossref-checked 25 Dec 2026: title, authors, journal, year; initials only where 0006 gives them)
 
